@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Greg · Cadastro da fazenda</title>
+<meta name="description" content="Cadastre sua fazenda, equipamentos e cultura com o Greg, o assistente de irrigação do Smart Grower.">
+<meta name="theme-color" content="#002B4A">
+<link rel="icon" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#002B4A;--ink:#0d2b40;--ink2:#2E4A60;--mute:#5a6f7e;--line:#e1e7dc;--bg:#F5F7F0;--green:#4F7A12;--lime:#88B032;--lime2:#eef5df;--orange:#F29F3D;--card:#fff;--sep:var(--sep);--track:var(--track);--ph:#a9b6bf;--panel:#002B4A;--btn:#002B4A;--btnTxt:#fff;--btnG:#4F7A12;--btnGTxt:#fff;--icon:#4F7A12;--page:#e9eee3;--frame:#0b1b27;--err:#c0392b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+/* moldura: tela cheia no celular, aparelho no computador */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px}
+.side{max-width:360px;display:none}
+.side h1{font-size:40px;line-height:1.05;font-weight:900;color:var(--navy);margin:14px 0}
+.side p{font-size:18px;line-height:1.5;color:var(--ink2);margin:0 0 18px}
+.side small{display:block;color:var(--mute);font-size:14px;line-height:1.5}
+.phone{width:390px;height:min(844px,calc(100vh - 48px));background:var(--bg);border-radius:44px;box-shadow:0 0 0 10px var(--frame),0 30px 80px rgba(0,30,50,.35);overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media (min-width:900px){.side{display:block}}
+@media (max-width:520px){.stage{padding:0;display:block;height:100%}.phone{width:100%;height:100%;border-radius:0;box-shadow:none}}
+
+/* topo */
+.top{padding:14px 18px 10px;display:flex;align-items:center;gap:12px;background:var(--bg)}
+.top .ib{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 0 var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.top .ib[hidden]{visibility:hidden;display:flex}
+.prog{flex:1}
+.prog .lbl{font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.02em;display:flex;justify-content:space-between}
+.bar{height:6px;border-radius:9px;background:var(--track);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--green));border-radius:9px;transition:width .5s}
+
+/* conteúdo */
+.scr{flex:1;overflow-y:auto;padding:4px 18px 24px;scroll-behavior:smooth}
+.greg{display:flex;gap:10px;align-items:flex-end;margin:8px 0 18px}
+.greg img{width:52px;height:52px;border-radius:50%;flex:none;border:2px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,.12);background:var(--lime)}
+.bub{background:var(--card);border-radius:20px 20px 20px 6px;padding:12px 15px;font-size:16.5px;line-height:1.45;font-weight:600;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(0,43,74,.06);min-height:46px}
+.bub b{color:var(--navy);font-weight:900}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9fb0bb;margin-right:4px;animation:dt 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.body{animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+h2{font-size:15px;font-weight:900;color:var(--navy);margin:20px 0 10px}
+h2 small{font-weight:700;color:var(--mute);font-size:13px;margin-left:6px}
+.hint{font-size:13.5px;color:var(--mute);margin:6px 2px 0;line-height:1.4}
+
+/* opções */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{background:var(--card);border:2px solid transparent;border-radius:18px;padding:14px 12px;text-align:left;box-shadow:0 1px 0 var(--line);display:flex;flex-direction:column;gap:6px;min-height:64px;transition:border-color .15s,transform .1s}
+.opt:active{transform:scale(.98)}
+.opt .t{font-weight:900;font-size:15.5px;color:var(--navy);line-height:1.2}
+.opt .d{font-size:12.5px;color:var(--mute);line-height:1.35;font-weight:600}
+.opt svg{width:34px;height:34px}
+.opt.on{border-color:var(--lime);background:var(--lime2)}
+.opt.row{flex-direction:row;align-items:center;gap:12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid transparent;background:var(--card);border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 1px 0 var(--line);min-height:44px}
+.chip.on{border-color:var(--lime);background:var(--lime2);color:var(--navy)}
+.chip.sm{padding:8px 13px;font-size:14px;min-height:40px}
+
+.field{background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line);padding:10px 14px;display:block;border:2px solid transparent}
+.field:focus-within{border-color:var(--lime)}
+.field span{display:block;font-size:12px;font-weight:800;color:var(--mute)}
+.field input,.field select{width:100%;border:0;outline:0;background:transparent;font-size:17px;font-weight:700;padding:4px 0 2px;color:var(--navy)}
+.field input::placeholder{color:var(--ph);font-weight:600}
+.fields{display:flex;flex-direction:column;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* stepper e slider */
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 1px 0 var(--line)}
+.step .l{font-weight:800;font-size:15px;color:var(--navy)}
+.step .l small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.step .c{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;border:0;background:var(--lime2);font-size:22px;font-weight:900;color:var(--green)}
+.step output{min-width:52px;text-align:center;font-size:20px;font-weight:900;color:var(--navy)}
+.rng{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 1px 0 var(--line)}
+.rng .h{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:var(--navy)}
+.rng .h b{font-size:20px;font-weight:900}
+.rng input{width:100%;accent-color:var(--green);height:32px}
+.rng .s{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700}
+
+/* cartão de cálculo */
+.calc{background:var(--panel);color:#fff;border-radius:20px;padding:14px 16px;margin-top:16px}
+.calc .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.calc .k div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.calc .k b{display:block;font-size:20px;font-weight:900;color:#d6f08f}
+.calc .k span{font-size:11.5px;font-weight:700;color:#b8cad6}
+.calc .t{font-size:12px;font-weight:900;letter-spacing:.06em;color:#b8cad6}
+.spec{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 1px 0 var(--line);font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.spec b{color:var(--navy)}
+.spec a{color:var(--green);font-weight:800}
+
+/* rodapé */
+.foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;flex-direction:column;gap:8px}
+.cta{width:100%;min-height:56px;border-radius:999px;border:0;background:var(--btn);color:var(--btnTxt);font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s}
+.cta:disabled{opacity:.35;cursor:not-allowed}
+.cta.g{background:var(--btnG);color:var(--btnGTxt)}
+.ghost{background:transparent;border:0;font-weight:800;color:var(--green);font-size:15px;min-height:40px}
+
+/* boas-vindas */
+.hero{text-align:center;padding:10px 6px}
+.hero .fig{height:200px;display:block;margin:4px auto 0;filter:drop-shadow(0 16px 20px rgba(0,43,74,.18))}
+.hero h1{font-size:30px;line-height:1.08;font-weight:900;color:var(--navy);margin:14px 0 8px}
+.hero p{font-size:16.5px;line-height:1.5;color:var(--ink2);margin:0}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:18px;text-align:left}
+.steps div{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;box-shadow:0 1px 0 var(--line)}
+.steps em{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--lime2);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.logo{height:34px;display:block;margin:6px auto 0}
+
+/* código */
+.code{display:flex;gap:8px;justify-content:center}
+.code input{width:46px;height:58px;text-align:center;font-size:26px;font-weight:900;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--navy)}
+.code input:focus{border-color:var(--lime);outline:0}
+
+/* lista de busca */
+.search{position:relative}
+.sugs{display:flex;flex-direction:column;background:var(--card);border-radius:14px;margin-top:6px;box-shadow:0 1px 0 var(--line);overflow:hidden}
+.sugs button{border:0;background:var(--card);text-align:left;padding:12px 14px;font-weight:800;border-top:1px solid var(--sep);min-height:44px}
+.sugs button:first-child{border-top:0}
+.sugs button small{color:var(--mute);font-weight:700;margin-left:6px}
+
+/* resumo / pagamento */
+.sum{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line);overflow:hidden}
+.sum .r{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--sep);font-size:14.5px}
+.sum .r:first-child{border-top:0}
+.sum .r b{color:var(--navy)}
+.sum .r span{color:var(--mute);font-weight:700;text-align:right}
+.price{background:linear-gradient(135deg,#0b3a5e,var(--panel));color:#fff;border-radius:20px;padding:16px}
+.price .big{font-size:34px;font-weight:900;line-height:1}
+.price .big small{font-size:15px;font-weight:800;color:#b8cad6}
+.price p{margin:8px 0 0;font-size:13.5px;color:#cfdde6;line-height:1.45}
+.badge{display:inline-block;background:#d6f08f;color:#002B4A;font-weight:900;font-size:12px;border-radius:999px;padding:4px 10px;letter-spacing:.02em}
+.lock{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:10px}
+.lock svg{flex:none;margin-top:1px}
+.pix{background:var(--card);border-radius:18px;padding:16px;text-align:center;box-shadow:0 1px 0 var(--line)}
+.pix .qr{width:170px;height:170px;margin:6px auto 10px;display:block}
+.copy{border:2px dashed var(--line);border-radius:12px;padding:10px;font-family:monospace;font-size:12px;word-break:break-all;color:var(--mute)}
+.sim{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
+
+/* equipamentos adicionados */
+.eq{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px;box-shadow:0 1px 0 var(--line)}
+.eq .ic{width:44px;height:44px;border-radius:12px;background:var(--lime2);display:flex;align-items:center;justify-content:center;flex:none}
+.eq .ic svg{width:28px;height:28px}
+.eq b{display:block;color:var(--navy);font-size:15.5px}
+.eq span{font-size:12.5px;color:var(--mute);font-weight:700}
+.eq .x{margin-left:auto;border:0;background:transparent;color:var(--mute);font-weight:800;font-size:13px;min-height:40px}
+
+/* final */
+.done{text-align:center}
+.donev{margin:-4px -18px 0;aspect-ratio:16/9;position:relative;overflow:hidden;background:#dceaf3}
+.donev video{width:100%;height:100%;object-fit:cover;object-position:100% 35%;display:block}
+.donev::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,var(--bg))}
+@media (prefers-reduced-motion:reduce){.donev video{display:none}.donev{background:#dceaf3 url(img/greg-banner-poster.jpg) 100% 35%/cover}}
+.big2{font-size:28px;font-weight:900;color:var(--navy);line-height:1.1;margin:10px 0 6px}
+.chan{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.chan a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:999px;font-weight:900;font-size:17px;text-decoration:none}
+.chan .wa{background:#1f9d55;color:#fff}
+.chan .tg{background:var(--card);color:var(--navy);border:2px solid var(--navy)}
+.ask{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
+.ask div{background:var(--card);border-radius:16px 16px 16px 6px;padding:10px 14px;font-weight:700;box-shadow:0 1px 0 var(--line);font-size:15px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(900px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+html[data-theme=dark]{--navy:#eaf3f8;--ink:#d4e2ea;--ink2:#b5c8d4;--mute:#8fa6b5;--line:rgba(255,255,255,.05);--bg:#0a1c29;--card:#12293a;--green:#a9d14f;--lime2:rgba(136,176,50,.17);--sep:rgba(255,255,255,.07);--track:#1d3a4f;--ph:#5f7a8c;--panel:#06192a;--btn:#88B032;--btnTxt:#082012;--btnG:#88B032;--btnGTxt:#082012;--icon:#a9d14f;--page:#05121c;--frame:#000}
+html[data-theme=dark] .calc,html[data-theme=dark] .price{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html[data-theme=dark] .field input[type=date]{color-scheme:dark}
+html[data-theme=dark] .lg-l{display:none!important}html:not([data-theme=dark]) .lg-d{display:none!important}
+.opt svg,.eq .ic svg{color:var(--icon)}
+.top{flex-direction:column;align-items:stretch;gap:8px}
+.top .row{display:flex;align-items:center;justify-content:space-between}
+.top .row img{height:28px;display:block}
+.top .ib{color:var(--navy)}
+.qr{background:#fff;border-radius:12px;padding:8px}
+.theme .chip{display:inline-flex;align-items:center;gap:8px}
+.theme{display:flex;gap:6px;justify-content:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <img class="lg-l" src="img/logo-smart-grower.svg" alt="Smart Grower" style="height:44px"><img class="lg-d" src="img/logo-smart-grower-branco.svg" alt="Smart Grower" style="height:44px">
+    <h1>Cadastro com o Greg, passo a passo.</h1>
+    <p>Protótipo do app em que o produtor cria a conta, cadastra a fazenda, os equipamentos e a cultura, e escolhe a forma de pagamento. Depois, é só conversar com o Greg no WhatsApp ou no Telegram.</p>
+    <small>Os modelos de pivô, gotejamento, microaspersão, carretel e aspersão já vêm com os dados das fichas dos fabricantes. O produtor só ajusta o que é dele.</small>
+    <small style="margin-top:10px">Valores de cobrança são de simulação. O pagamento passa por um gateway e o número do cartão não fica com o Smart Grower.</small>
+  </aside>
+  <main class="phone" id="app" aria-live="polite">
+    <div class="top" id="top"></div>
+    <div class="scr" id="scr"></div>
+    <div class="foot" id="foot"></div>
+  </main>
+</div>
+
+<script>
+{
+/* ===================== ícones ===================== */
+const IC={
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ pivo:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="3" fill="currentColor"/><path d="M20 20L33 11"/><circle cx="27" cy="15" r="1.6" fill="currentColor"/><circle cx="33" cy="11" r="1.6" fill="currentColor"/></svg>',
+ linear:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="7" width="30" height="26" rx="3" stroke-dasharray="3 3"/><path d="M5 20h30"/><circle cx="12" cy="20" r="1.8" fill="currentColor"/><circle cx="20" cy="20" r="1.8" fill="currentColor"/><circle cx="28" cy="20" r="1.8" fill="currentColor"/><path d="M20 24v6M17 27l3 3 3-3"/></svg>',
+ gota:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14h32M4 26h32"/><path d="M12 17c0 0-2 3-2 4.2a2 2 0 004 0C14 20 12 17 12 17zM26 29c0 0-2 3-2 4.2a2 2 0 004 0C28 32 26 29 26 29z" fill="currentColor"/></svg>',
+ micro:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 36V22"/><circle cx="20" cy="20" r="2.5" fill="currentColor"/><path d="M20 17c-3-6-9-8-13-7M20 17c3-6 9-8 13-7M20 15V5"/></svg>',
+ carretel:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="24" r="8"/><circle cx="13" cy="24" r="3"/><path d="M21 24h10M31 24l3-9M28 12c3 0 6 1 8 3"/><path d="M8 33l-2 3M18 33l2 3"/></svg>',
+ asp:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 34h28"/><path d="M12 34V20M28 34V20"/><path d="M12 18c-4-3-7-3-9-2M12 18c4-3 7-3 9-2M28 18c-4-3-7-3-9-2M28 18c4-3 7-3 9-2"/></svg>',
+ lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a6f7e" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+ card:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="9" width="32" height="22" rx="4"/><path d="M4 16h32M9 25h8"/></svg>',
+ pixi:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 4l7 7-7 7-7-7zM20 22l7 7-7 7-7-7zM4 20l7-7 7 7-7 7zM22 20l7-7 7 7-7 7z"/></svg>',
+ gps:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+ wa:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
+ sun:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+ moon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',
+ tg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3L18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-1 .5l.3-4.8 8.7-7.9c.4-.3-.1-.5-.6-.2L6.6 12.9 2 11.5c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.3 1.2z"/></svg>'
+};
+const CULT_IC=c=>`<svg viewBox="0 0 40 40" fill="none" stroke="${c||'#4F7A12'}" stroke-width="2.2" stroke-linecap="round"><path d="M20 36V14"/><path d="M20 22c-6 0-10-4-10-10 6 0 10 4 10 10zM20 18c0-6 4-10 10-10 0 6-4 10-10 10z" fill="${c||'#4F7A12'}" fill-opacity=".18"/></svg>`;
+
+/* ===================== catálogo de equipamentos =====================
+   Dados das fichas e páginas dos fabricantes. Onde a ficha não traz a lista
+   completa, os valores são os usuais e o app pede para conferir na placa. */
+const CAT={
+ pivo:{nome:'Pivô central',icon:'pivo',desc:'Torre central e lances que giram',marcas:[
+  {id:'valley',nome:'Valley',modelos:[
+   {id:'8000',nome:'Série 8000 / 8120',ficha:'Tubos 6 5/8", 8 5/8" e 10". Até 24 lances, máquina de até 853 m. Perfis padrão, baixo, alto e super alto.',tubos:['6 5/8"','8 5/8"','10"'],lances:[41,49,55,61],maxLen:853,alturas:['Padrão','Baixo','Alto','Super alto'],url:'https://valleyirrigation.com/8000'},
+   {id:'7000',nome:'Série 7000',ficha:'Linha de custo menor para terrenos menos exigentes. Perfis padrão, baixo e alto. Redutor Valley ou VS-7000.',tubos:['6 5/8"','8 5/8"'],lances:[41,49,55],maxLen:610,alturas:['Padrão','Baixo','Alto'],url:'https://valleyirrigation.com/7000'},
+   {id:'small',nome:'Pivô para pequenas áreas',ficha:'Para áreas de até 24 ha. Espaçamento de saídas de 192 ou 288 cm, perfil padrão.',tubos:['6 5/8"'],lances:[41,49],maxLen:280,alturas:['Padrão'],url:'https://emea.valleyirrigation.com/small-field-center-pivots'}]},
+  {id:'zimmatic',nome:'Lindsay Zimmatic',modelos:[
+   {id:'9500p',nome:'9500P',ficha:'O mais robusto da Zimmatic. Lances de 34 a 61 m, sem limite de comprimento. Balanço de 3,4 a 27 m. Torres baixa, padrão, média, alta e ultra-alta.',tubos:['5 9/16"','6 5/8"','8"','8 5/8"','10"'],lances:[34,41,48,55,61],maxLen:900,alturas:['Baixa','Padrão','Média','Alta','Ultra-alta'],url:'https://lindsay.com/mea/en/irrigation/brands/zimmatic/products/pivots-laterals/9500p-center-pivot'},
+   {id:'8500p',nome:'8500P',ficha:'Pivô de alta resistência com bom custo. Torres baixa, padrão, média e alta.',tubos:['6 5/8"','8"','8 5/8"'],lances:[41,48,55],maxLen:700,alturas:['Baixa','Padrão','Média','Alta'],url:'https://www.lindsay.com/usca/en/irrigation/brands/zimmatic/products/pivots-laterals'},
+   {id:'7500p',nome:'7500P',ficha:'Compacto, para áreas pequenas. Máquina de até 265 m na versão compacta, opção rebocável.',tubos:['4 1/2"','5 9/16"'],lances:[34,41,48],maxLen:265,alturas:['Padrão'],url:'https://www.lindsay.com/usca/en/irrigation/brands/zimmatic/products/pivots-laterals/7500p-center-pivot'}]},
+  {id:'reinke',nome:'Reinke',modelos:[
+   {id:'e2',nome:'Electrogator II',ficha:'Tubos 6", 6 5/8", 8 5/8" e 10". Máquina de até 853 m. Torres de 1,5 m, 2,7 m, 4,3 m e 6,1 m.',tubos:['6"','6 5/8"','8 5/8"','10"'],lances:[36,42,48,53,59],maxLen:853,alturas:['1,5 m (baixa)','2,7 m (padrão)','4,3 m (Sugargator)','6,1 m (Supergator)'],url:'https://reinke.com/products/center-pivot/electrogator-r-ii'},
+   {id:'alumi',nome:'Alumigator',ficha:'Único pivô de alumínio, para água e solo corrosivos. Lances de 36 a 49 m, máquina de até 475 m.',tubos:['6"','8"'],lances:[36,42,43,48,49],maxLen:475,alturas:['2,7 m (padrão)'],url:'https://www.reinke.com/alumigatorreg.html'},
+   {id:'mini',nome:'Minigator',ficha:'Tubo de 4 1/2" para áreas menores. Lances de 36 a 59 m, máquina de até 396 m.',tubos:['4 1/2"'],lances:[36,42,48,53,59],maxLen:396,alturas:['1,5 m (baixa)','2,7 m (padrão)'],url:'https://www.reinke.com/minigatorreg.html'}]},
+  {id:'irrigabras',nome:'Irrigabras',modelos:[
+   {id:'fixo',nome:'Pivô central fixo',ficha:'Lances de 41,7 m, 47,5 m e 53,3 m. Balanço de 12,6 m, 18,7 m ou 24,2 m. Torres 280, 380 e 480.',tubos:['6 5/8"','8 5/8"'],lances:[41.7,47.5,53.3],balancos:[12.6,18.7,24.2],maxLen:800,alturas:['Torre 280','Torre 380','Torre 480'],url:'http://irrigabras1.tempsite.ws/produtos-pivos.html'},
+   {id:'reboc',nome:'Pivô rebocável',ficha:'Mesmo lance do fixo, com centro rebocável para irrigar duas ou mais áreas.',tubos:['6 5/8"'],lances:[41.7,47.5,53.3],balancos:[12.6,18.7,24.2],maxLen:500,alturas:['Torre 280','Torre 380'],url:'https://www.irrigabras.com.br/post/agricultura-familiar'},
+   {id:'minip',nome:'Minipivô',ficha:'Para áreas de até 20 ha, fixo ou rebocável.',tubos:['5 9/16"','6 5/8"'],lances:[41.7,47.5],balancos:[12.6,18.7],maxLen:250,alturas:['Torre 280'],url:'https://www.irrigabras.com.br/post/agricultura-familiar'}]},
+  {id:'fockink',nome:'Fockink',modelos:[
+   {id:'af3000',nome:'AF 3000 (S2)',ficha:'Linha principal da Fockink, tubos de 6 5/8" e 8 5/8". Monitoramento online por IoT.',tubos:['6 5/8"','8 5/8"'],lances:[41,47,53,59],maxLen:800,alturas:['Padrão','Alta'],url:'https://broto.com.br/fockink-sistema-de-irrigac-o-completo.html'},
+   {id:'max12',nome:'Pivô MAX 12',ficha:'O maior pivô da linha: até 350 ha com lâmina de até 7 mm.',tubos:['8 5/8"','10"'],lances:[47,53,59],maxLen:1060,alturas:['Padrão','Alta'],url:'https://broto.com.br/fockink-sistema-de-irrigac-o-completo.html'}]},
+  {id:'outro',nome:'Outra marca',modelos:[{id:'gen',nome:'Pivô de outra marca',ficha:'Sem ficha no catálogo. Informe as medidas da placa do equipamento.',tubos:['5 9/16"','6 5/8"','8"','8 5/8"','10"'],lances:[35,41,47,53,59],maxLen:1000,alturas:['Baixa','Padrão','Alta']}]}
+ ]},
+ gotejo:{nome:'Gotejamento',icon:'gota',desc:'Tubo ou fita com gotejadores',marcas:[
+  {id:'netafim',nome:'Netafim',modelos:[
+   {id:'dnpc',nome:'DripNet PC',ficha:'Gotejador autocompensante. Vazões de 0,4 a 3,8 L/h. Compensa de 0,5 a 4,0 bar.',vazoes:[0.4,0.6,1.0,1.6,2.0,3.0,3.8],esp:[0.2,0.3,0.4,0.5,0.6,0.75,1.0],url:'https://www.netafimusa.com/en-za/agriculture/products-and-solutions/product-offering/drip-irrigation-products/dripnet/dripnet-pc/'},
+   {id:'uniram',nome:'UniRam',ficha:'Autocompensante de parede grossa para culturas perenes. Confira a vazão na bobina.',vazoes:[1.0,1.6,2.3,3.5],esp:[0.4,0.5,0.6,0.75,1.0],conf:true,url:'https://www.netafim.com/globalassets/products/drippers-and-dripperlines/uniram/uniram-rc/uniram-rc-product-sheets.pdf'}]},
+  {id:'rivulis',nome:'Rivulis',modelos:[
+   {id:'ttape',nome:'T-Tape (fita)',ficha:'Fita com gotejador integrado. Vazões de 0,25 a 2,0 L/h, espaçamento de 10 a 75 cm, diâmetros 16, 22, 29 e 35 mm.',vazoes:[0.25,0.33,0.5,0.75,1.0,1.25,2.0],esp:[0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.6,0.75],url:'https://www.agrinet.co.za/media/agrinet_downloadables/Technical%20Sheets/Rivulis.T-Tape.pdf'},
+   {id:'d5000',nome:'D5000 PC',ficha:'Tubo autocompensante, para linhas longas e terreno inclinado. Confira a vazão na bobina.',vazoes:[1.0,1.6,2.0,3.0],esp:[0.3,0.4,0.5,0.6,0.75,1.0],conf:true,url:'https://www.nawodnienia.eu/files/654405103/d5000int.pdf'}]},
+  {id:'toro',nome:'Toro',modelos:[{id:'aqt',nome:'Aqua-Traxx (fita)',ficha:'Fita gotejadora com três diâmetros e seis espessuras de parede. Confira a vazão na bobina.',vazoes:[0.5,0.75,1.0,1.5],esp:[0.1,0.2,0.3,0.4],conf:true,url:'https://cdn.shopify.com/s/files/1/0380/8365/7867/files/PBX-Brochure.pdf'}]},
+  {id:'outro',nome:'Outra marca',modelos:[{id:'gen',nome:'Gotejador de outra marca',ficha:'Informe a vazão e o espaçamento impressos no tubo.',vazoes:[0.5,1.0,1.6,2.0,3.0,4.0],esp:[0.2,0.3,0.4,0.5,0.75,1.0],conf:true}]}
+ ]},
+ micro:{nome:'Microaspersão',icon:'micro',desc:'Microaspersores em pomar e café',marcas:[
+  {id:'netafim',nome:'Netafim',modelos:[{id:'supernet',nome:'SuperNet',ficha:'Microaspersor para pomar. Vazões de 20 a 110 L/h.',vazoes:[20,30,35,40,50,58,70,90,110],url:'https://www.netafim.com/globalassets/products/sprinklers/supernet/supernet-gs_t.pdf'}]},
+  {id:'outro',nome:'Outra marca',modelos:[{id:'gen',nome:'Microaspersor de outra marca',ficha:'Informe a vazão indicada pela cor do bocal.',vazoes:[20,35,50,70,90,120,160],conf:true}]}
+ ]},
+ carretel:{nome:'Carretel',icon:'carretel',desc:'Carretel enrolador com canhão',marcas:[
+  {id:'bauer',nome:'Bauer',modelos:[
+   {id:'t61',nome:'Rainstar T61',ficha:'Tubo de 85, 90 ou 100 mm, de 300 a 450 m. Vazão de 14 a 73 m³/h.',tubos:['85 mm','90 mm','100 mm'],comp:[300,330,370,400,450],vazao:[14,73],url:'https://www.bauer-at.com/wp-content/uploads/BAUER_Rainstar_EN.pdf'},
+   {id:'t51',nome:'Rainstar T51',ficha:'Tubo de 75, 85 ou 90 mm, de 330 a 420 m. Vazão de 14 a 69 m³/h.',tubos:['75 mm','85 mm','90 mm'],comp:[330,360,390,420],vazao:[14,69],url:'https://www.bauer-at.com/wp-content/uploads/BAUER_Rainstar_EN.pdf'}]},
+  {id:'irrigabras',nome:'Irrigabras',modelos:[{id:'carr',nome:'Carretel irrigador',ficha:'Fabricado no Brasil com tecnologia italiana. Enrolamento de até 200 m/h para efluentes.',tubos:['75 mm','90 mm','110 mm'],comp:[250,300,350,400],vazao:[10,80],conf:true,url:'https://broto.com.br/media/datasheet/files/links/C/o/Conheça o Carretel Irrigador Irrigabras.pdf'}]},
+  {id:'outro',nome:'Outra marca',modelos:[{id:'gen',nome:'Carretel de outra marca',ficha:'Informe o diâmetro e o comprimento do tubo.',tubos:['63 mm','75 mm','90 mm','110 mm'],comp:[200,250,300,350,400],vazao:[8,90],conf:true}]}
+ ]},
+ asp:{nome:'Aspersão convencional',icon:'asp',desc:'Aspersores fixos ou móveis',marcas:[
+  {id:'senninger',nome:'Senninger (Hunter)',modelos:[{id:'8025',nome:'Aspersor 8025HR',ficha:'Bocais de 9,5 a 12,7 mm. De 5,7 a 13,2 m³/h, pressão de 2,8 a 4,8 bar.',vazoes:[5.7,6.7,7.7,8.8,10.0],url:'https://agriculture.hunterirrigation.com/pt/node/67231'}]},
+  {id:'outro',nome:'Outra marca',modelos:[{id:'gen',nome:'Aspersor de outra marca',ficha:'Informe a vazão de cada aspersor.',vazoes:[0.5,1.0,1.5,2.0,3.0,5.0],conf:true}]}
+ ]},
+ linear:{nome:'Linear',icon:'linear',desc:'Lances que andam em linha reta',marcas:[
+  {id:'valley',nome:'Valley',modelos:[{id:'lin',nome:'Linear 8120',ficha:'Mesma estrutura do pivô 8120, deslocamento lateral.',tubos:['6 5/8"','8 5/8"'],lances:[41,49,55,61],maxLen:800,alturas:['Padrão','Alto'],url:'https://www.potatopro.com/product-group/产品/valley-irrigation'}]},
+  {id:'reinke',nome:'Reinke',modelos:[{id:'maxi',nome:'Maxigator',ficha:'Tubos 6", 6 5/8", 8 5/8" e 10". Inclinação de até 5% no sentido do avanço.',tubos:['6"','6 5/8"','8 5/8"','10"'],lances:[42,48,53,59],maxLen:800,alturas:['2,7 m (padrão)'],url:'https://reinke.com/products/lateral-move/maxigator'}]},
+  {id:'outro',nome:'Outra marca',modelos:[{id:'gen',nome:'Linear de outra marca',ficha:'Informe as medidas da placa.',tubos:['6 5/8"','8 5/8"'],lances:[41,47,53,59],maxLen:900,alturas:['Padrão']}]}
+ ]}
+};
+const EMISSORES=[
+ {id:'iwob',nome:'Senninger i-Wob2',d:'0,4 a 1,0 bar · 0,2 a 4,2 m³/h'},
+ {id:'xiwob',nome:'Senninger Xi-Wob',d:'0,7 a 1,0 bar · gota média'},
+ {id:'ldn',nome:'Senninger LDN',d:'0,7 a 3,4 bar · spray'},
+ {id:'r3000',nome:'Nelson R3000 Rotator',d:'Rotativo, maior raio de alcance'},
+ {id:'s3000',nome:'Nelson S3000 Spinner',d:'0,7 a 1,4 bar · gota suave'},
+ {id:'o3000',nome:'Nelson O3000 Orbitor',d:'0,7 a 1,4 bar · raio de 9 m'},
+ {id:'d3000',nome:'Nelson D3000',d:'Spray fixo'},
+ {id:'nsei',nome:'Não sei',d:'O Greg confirma com a revenda'}];
+const CANHOES=[
+ {id:'none',nome:'Sem canhão',raio:0},
+ {id:'sr75',nome:'Nelson SR75',d:'7 a 23 m³/h · raio de 21 a 28 m',raio:24},
+ {id:'sr100',nome:'Nelson SR100',d:'11 a 34 m³/h · raio de 28 a 37 m',raio:32},
+ {id:'outro',nome:'Outro canhão',d:'Raio estimado de 25 m',raio:25}];
+
+const CULTURAS=[
+ {id:'soja',n:'Soja',c:115,cor:'#6b8e23'},{id:'milho',n:'Milho',c:125,cor:'#c9a227'},{id:'feijao',n:'Feijão',c:90,cor:'#8b5a2b'},
+ {id:'algodao',n:'Algodão',c:160,cor:'#8a9aa6'},{id:'trigo',n:'Trigo',c:110,cor:'#c49a3a'},{id:'batata',n:'Batata',c:110,cor:'#a0783c'},
+ {id:'tomate',n:'Tomate',c:120,cor:'#d1453b'},{id:'cebola',n:'Cebola',c:130,cor:'#a05c8a'},{id:'alho',n:'Alho',c:140,cor:'#9aa0a6'},
+ {id:'cafe',n:'Café',c:365,cor:'#6f4e37'},{id:'cana',n:'Cana',c:365,cor:'#4F7A12'},{id:'citros',n:'Citros',c:365,cor:'#e39b1c'},
+ {id:'pasto',n:'Pastagem',c:365,cor:'#5b8c2a'},{id:'sorgo',n:'Sorgo',c:110,cor:'#b0562a'},{id:'cenoura',n:'Cenoura',c:100,cor:'#e07b25'},
+ {id:'outra',n:'Outra',c:120,cor:'#4F7A12'}];
+const UFS=['MG','GO','BA','SP','MT','MS','PR','RS','DF','TO','SC','PE','CE','ES','RJ','PI','MA','RN','PB','SE','AL','PA','RO','AC','AM','AP','RR'];
+const CIDADES={MG:['Unaí','Paracatu','Patos de Minas','Uberlândia','Uberaba','Araxá','Janaúba','Jaíba','Buritis','Rio Paranaíba','São Gotardo','Guaxupé','Patrocínio','Formoso'],
+ GO:['Cristalina','Rio Verde','Jataí','Catalão','Luziânia','Ipameri','Morrinhos','Itaberaí','Silvânia','Paraúna'],
+ BA:['Barreiras','Luís Eduardo Magalhães','São Desidério','Juazeiro','Mucugê','Ibicoara','Formosa do Rio Preto','Correntina'],
+ SP:['Casa Branca','Itapeva','Guaíra','Avaré','Itaí','Paranapanema','Botucatu','Mogi Mirim'],
+ MT:['Sorriso','Primavera do Leste','Campo Verde','Lucas do Rio Verde','Rondonópolis','Sapezal'],
+ MS:['Chapadão do Sul','Costa Rica','São Gabriel do Oeste','Dourados','Maracaju'],
+ PR:['Ponta Grossa','Castro','Tibagi','Guarapuava','Cascavel'],RS:['Cruz Alta','Santa Maria','Passo Fundo','Uruguaiana','São Borja'],DF:['Brasília (PAD-DF)']};
+
+/* ===================== estado ===================== */
+const S={i:0,nome:'',zap:'',perfil:'',codigo:['','','','','',''],codeOk:false,
+ fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',
+ eqs:[],cur:null,eqStep:0,
+ plano:'trial',pag:'cartao',doc:'',cc:{num:'',nome:'',val:'',cvv:''},pixPack:90};
+const TOT=7;
+const fmt=(n,d=0)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const first=()=>(S.nome.trim().split(' ')[0]||'');
+const $=s=>document.querySelector(s);
+
+/* ===================== cálculos ===================== */
+function calcPivo(e){
+ const r=e.torres*e.lance+(e.balanco||0)+(CANHOES.find(c=>c.id===e.canhao)||{raio:0}).raio*0.8;
+ const frac=e.setor/360;
+ const area=Math.PI*r*r*frac/10000;
+ const volta=e.volta*frac;
+ const lam=e.vazao*volta/(area*10); // mm a 100%
+ return {r,area,lam,volta};
+}
+function calcLinear(e){const larg=e.torres*e.lance+(e.balanco||0);const area=larg*e.comprimento/10000;const lam=e.vazao*e.volta/(area*10);return{r:larg,area,lam,volta:e.volta}}
+function calcGot(e){const mmh=e.q/(e.esp*e.entre);const vaz=e.q*(e.area*10000)/(e.esp*e.entre)/1000;return{mmh,vaz}}
+function calcMicro(e){const mmh=e.q/(e.esp*e.entre);const vaz=e.q*(e.area*10000)/(e.esp*e.entre)/1000;return{mmh,vaz}}
+function calcCar(e){const mm=e.vazao*1000/(e.vel*e.faixa);const area=e.comp*e.faixa/10000;return{mm,area}}
+function calcAsp(e){const mmh=e.q*1000/(e.a*e.b);return{mmh}}
+function areaEq(e){
+ if(e.tipo==='pivo')return calcPivo(e).area;
+ if(e.tipo==='linear')return calcLinear(e).area;
+ if(e.tipo==='carretel')return calcCar(e).area;
+ return e.area||0;
+}
+function resumoEq(e){
+ if(e.tipo==='pivo'){const c=calcPivo(e);return `${fmt(c.area,1)} ha · ${fmt(c.lam,1)} mm a 100%`}
+ if(e.tipo==='linear'){const c=calcLinear(e);return `${fmt(c.area,1)} ha · ${fmt(c.lam,1)} mm a 100%`}
+ if(e.tipo==='gotejo'){const c=calcGot(e);return `${fmt(e.area,1)} ha · ${fmt(c.mmh,2)} mm/h`}
+ if(e.tipo==='micro'){const c=calcMicro(e);return `${fmt(e.area,1)} ha · ${fmt(c.mmh,2)} mm/h`}
+ if(e.tipo==='carretel'){const c=calcCar(e);return `${fmt(c.area,1)} ha por faixa · ${fmt(c.mm,1)} mm`}
+ if(e.tipo==='asp'){const c=calcAsp(e);return `${fmt(e.area,1)} ha · ${fmt(c.mmh,1)} mm/h`}
+ return '';
+}
+function novoEq(tipo){
+ const base={tipo,marca:null,modelo:null,nome:'',cultura:'',plantio:'',ciclo:'medio'};
+ if(tipo==='pivo')return Object.assign(base,{torres:7,lance:0,balanco:0,tubo:'',altura:'',setor:360,volta:20,vazao:0,emissor:'',canhao:'none'});
+ if(tipo==='linear')return Object.assign(base,{torres:8,lance:0,balanco:0,tubo:'',altura:'',comprimento:1000,volta:20,vazao:0,emissor:''});
+ if(tipo==='gotejo')return Object.assign(base,{q:0,esp:0,entre:1.5,area:5,setores:4});
+ if(tipo==='micro')return Object.assign(base,{q:0,esp:4,entre:7,area:10,setores:3});
+ if(tipo==='carretel')return Object.assign(base,{tubo:'',comp:0,vazao:40,faixa:72,vel:30,area:0});
+ if(tipo==='asp')return Object.assign(base,{q:0,a:12,b:18,area:5});
+ return base;
+}
+const modeloObj=e=>{const m=CAT[e.tipo].marcas.find(x=>x.id===e.marca);return m&&m.modelos.find(x=>x.id===e.modelo)};
+const marcaObj=e=>CAT[e.tipo].marcas.find(x=>x.id===e.marca);
+
+/* ===================== fala do Greg (com digitação) ===================== */
+let typed='';
+function fala(html){
+ return `<div class="greg"><img src="img/greg-head.png" alt="Greg"><div class="bub" id="bub" data-txt="${esc(html)}">${typed===html?html:'<span class="dots"><i></i><i></i><i></i></span>'}</div></div>`;
+}
+function animaFala(){
+ const b=$('#bub');if(!b)return;const html=b.dataset.txt;if(typed===html)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>{b.innerHTML=html;typed=html;},reduce?0:550);
+}
+
+/* ===================== telas ===================== */
+const SCREENS=[];
+function topo(stepNo,label){
+ const pct=Math.round(stepNo/TOT*100);const dark=document.documentElement.dataset.theme==='dark';
+ return `<div class="row"><button class="ib" data-a="back" aria-label="Voltar" ${S.i===0?'hidden':''}>${IC.back}</button>
+ <img class="lg-l" src="img/logo-smart-grower.svg" alt="Smart Grower"><img class="lg-d" src="img/logo-smart-grower-branco.svg" alt="Smart Grower">
+ <button class="ib" data-a="tema" aria-label="${dark?'Usar tema claro':'Usar tema escuro'}">${dark?IC.sun:IC.moon}</button></div>
+ <div class="prog"><div class="lbl"><span>${label}</span><span>${stepNo?`Passo ${stepNo} de ${TOT}`:''}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+}
+function setTema(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('greg-tema',t)}catch(_){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0a1c29':'#002B4A'}
+/* 0 boas-vindas */
+SCREENS.push({step:0,label:'Bem-vindo',
+ body:()=>`<div class="hero">
+  <img class="fig" src="img/greg.webp" alt="Greg acenando">
+  <h1>Oi! Eu sou o Greg.</h1>
+  <p>Vou te ajudar a irrigar na medida certa. Primeiro, a gente cadastra a sua fazenda. Leva uns 5 minutos e quase tudo é só tocar.</p>
+  <div class="steps">
+   <div><em>1</em>Seus dados e o seu WhatsApp</div>
+   <div><em>2</em>A fazenda e o tipo de solo</div>
+   <div><em>3</em>Os equipamentos de irrigação</div>
+   <div><em>4</em>A cultura de cada área</div>
+   <div><em>5</em>Plano e pagamento</div>
+  </div>
+  <h2 style="text-align:center;margin-top:18px">Como prefere ver o app?</h2>
+  <div class="theme">${[['light','Fundo claro'],['dark','Fundo escuro']].map(([v,l])=>`<button class="chip ${(document.documentElement.dataset.theme||'light')===v?'on':''}" data-a="temaset" data-v="${v}">${v==='dark'?IC.moon:IC.sun} ${l}</button>`).join('')}</div>
+  <p class="hint" style="text-align:center">Dá para trocar a qualquer momento no botão do topo.</p></div>`,
+ foot:()=>`<button class="cta g" data-a="next">Começar</button><button class="ghost" data-a="jatenho">Já tenho conta no Smart Grower</button>`,
+ ok:()=>true});
+
+/* 1 você */
+SCREENS.push({step:1,label:'Você',
+ body:()=>fala('Pra começar, <b>como você se chama</b> e qual é o seu <b>WhatsApp</b>? É por ele que a gente vai conversar.')+
+ `<div class="body"><div class="fields">
+  <label class="field"><span>Seu nome</span><input id="nome" autocomplete="name" placeholder="Ex.: João Ribeiro" value="${esc(S.nome)}"></label>
+  <label class="field"><span>WhatsApp com DDD</span><input id="zap" inputmode="tel" autocomplete="tel" placeholder="(34) 99999-0000" value="${esc(S.zap)}"></label>
+ </div>
+ <h2>Você é</h2>
+ <div class="chips">${['Produtor','Gerente da fazenda','Operador','Consultor','Revenda'].map(p=>`<button class="chip ${S.perfil===p?'on':''}" data-a="perfil" data-v="${p}">${p}</button>`).join('')}</div>
+ <p class="hint">Se for consultor ou revenda, depois você pode adicionar as fazendas dos seus clientes.</p></div>`,
+ ok:()=>S.nome.trim().length>=2&&S.zap.replace(/\D/g,'').length>=10&&S.perfil});
+
+/* 2 código */
+SCREENS.push({step:1,label:'Você',
+ body:()=>fala(`Prontinho, ${esc(first())}! Mandei um <b>código de 6 números</b> no seu WhatsApp ${esc(S.zap)}. Digita ele aqui.`)+
+ `<div class="body"><div class="code">${S.codigo.map((c,i)=>`<input inputmode="numeric" maxlength="1" data-ci="${i}" value="${c}" aria-label="Dígito ${i+1}">`).join('')}</div>
+ <p class="hint" style="text-align:center;margin-top:14px">Não chegou? <button class="ghost" data-a="reenvia">Reenviar código</button></p>
+ <p class="hint" style="text-align:center"><button class="ghost" data-a="codteste">Usar código de teste (protótipo)</button></p></div>`,
+ ok:()=>S.codigo.join('').length===6});
+
+/* 3 fazenda */
+SCREENS.push({step:2,label:'Fazenda',
+ body:()=>{
+  const lista=(CIDADES[S.uf]||[]).filter(c=>!S.busca||c.toLowerCase().includes(S.busca.toLowerCase())).slice(0,6);
+  return fala('Agora a fazenda. Como ela se chama e <b>onde fica</b>? Com a localização eu puxo o clima certinho da região.')+
+ `<div class="body"><div class="fields"><label class="field"><span>Nome da fazenda</span><input id="faz" placeholder="Ex.: Fazenda Boa Vista" value="${esc(S.fazenda)}"></label></div>
+ <button class="opt row" data-a="gps" style="width:100%;margin-top:10px">${IC.gps}<div><div class="t">${S.gps?'Localização marcada':'Usar minha localização agora'}</div><div class="d">${S.gps?`${S.gps[0].toFixed(4)}, ${S.gps[1].toFixed(4)} · toque para atualizar`:'Melhor se você estiver na fazenda'}</div></div></button>
+ <h2>Estado</h2>
+ <div class="chips">${UFS.slice(0,10).map(u=>`<button class="chip sm ${S.uf===u?'on':''}" data-a="uf" data-v="${u}">${u}</button>`).join('')}
+  <select class="chip sm" data-a="ufmais" aria-label="Outros estados" style="appearance:none"><option value="">Outro…</option>${UFS.slice(10).map(u=>`<option ${S.uf===u?'selected':''}>${u}</option>`).join('')}</select></div>
+ ${S.uf?`<h2>Município</h2>
+ <div class="search"><label class="field"><span>Digite as primeiras letras</span><input id="busca" placeholder="Ex.: Unaí" value="${esc(S.cidade||S.busca)}"></label>
+ ${!S.cidade&&lista.length?`<div class="sugs">${lista.map(c=>`<button data-a="cidade" data-v="${esc(c)}">${esc(c)}<small>${S.uf}</small></button>`).join('')}</div>`:''}
+ ${S.cidade?`<p class="hint">Município: <b>${esc(S.cidade)} – ${S.uf}</b> <button class="ghost" data-a="trocacid">trocar</button></p>`:''}</div>`:''}
+ </div>`},
+ ok:()=>S.fazenda.trim().length>=2&&S.uf&&(S.cidade||S.busca.trim().length>=3)});
+
+/* 4 solo */
+SCREENS.push({step:2,label:'Fazenda',
+ body:()=>fala('E a <b>terra</b>? Escolhe o que mais parece com o solo das áreas irrigadas. Se tiver análise de solo, depois a gente ajusta.')+
+ `<div class="body"><div class="list">${[
+  ['arenoso','Arenoso','Esfarela na mão, não forma bolo. Seca rápido.','#e2c48a'],
+  ['medio','Médio (franco)','Forma um bolo que se desmancha fácil.','#b9874d'],
+  ['argiloso','Argiloso','Gruda na mão, forma rolinho. Segura mais água.','#8a4b2a'],
+  ['nsei','Não sei','O Greg usa o mapa de solos da região.','#c9d2c0']].map(([id,t,d,c])=>
+  `<button class="opt row ${S.solo===id?'on':''}" data-a="solo" data-v="${id}"><span style="width:44px;height:44px;border-radius:12px;background:${c};flex:none;background-image:radial-gradient(rgba(0,0,0,.18) 1.4px,transparent 1.5px);background-size:7px 7px"></span><div><div class="t">${t}</div><div class="d">${d}</div></div></button>`).join('')}</div></div>`,
+ ok:()=>!!S.solo});
+
+/* 5 equipamentos (subfluxo) */
+SCREENS.push({step:3,label:'Equipamentos',
+ body:()=>telaEq(),
+ foot:()=>footEq(),
+ ok:()=>okEq()});
+
+/* 6 cultura */
+SCREENS.push({step:4,label:'Cultura',
+ body:()=>telaCult(),
+ foot:()=>`<button class="cta" data-a="next" ${okCult()?'':'disabled'}>Continuar</button>`,
+ ok:()=>okCult()});
+
+/* 7 plano */
+SCREENS.push({step:5,label:'Plano',
+ body:()=>{
+  const n=S.eqs.length;const ha=S.eqs.reduce((a,e)=>a+areaEq(e),0);
+  const preco=4.9;const mes=preco*30*n;
+  return fala(`Pronto, ${esc(first())}! São <b>${n} ${n>1?'equipamentos':'equipamento'}</b> em ${fmt(ha,1)} ha. Você só paga pelos dias em que pedir recomendação.`)+
+ `<div class="body"><div class="price"><span class="badge">7 DIAS GRÁTIS</span>
+  <div class="big" style="margin-top:10px">R$ ${fmt(preco,2)} <small>por recomendação</small></div>
+  <p>Uma recomendação é um equipamento em um dia. Com ${n} ${n>1?'equipamentos':'equipamento'} recebendo recomendação todo dia, dá cerca de <b>R$ ${fmt(mes,0)} por mês</b>. Em dia de chuva ou sem irrigação, não cobra.</p></div>
+  <h2>Como você prefere pagar?</h2>
+  <div class="grid">
+   <button class="opt ${S.pag==='cartao'?'on':''}" data-a="pag" data-v="cartao">${IC.card}<div class="t">Cartão de crédito</div><div class="d">Cobra no fim do mês só o que usou</div></button>
+   <button class="opt ${S.pag==='pix'?'on':''}" data-a="pag" data-v="pix">${IC.pixi}<div class="t">Créditos via PIX</div><div class="d">Compra um pacote e vai usando</div></button>
+  </div>
+  <p class="sim">Valores de simulação para o protótipo.</p></div>`},
+ ok:()=>!!S.pag});
+
+/* 8 pagamento */
+SCREENS.push({step:6,label:'Pagamento',
+ body:()=>{
+  const docOk=S.doc.replace(/\D/g,'').length;
+  if(S.pag==='cartao')return fala('Agora o cartão. <b>Nada é cobrado nos 7 dias grátis</b>, e eu te aviso no WhatsApp antes da primeira cobrança.')+
+  `<div class="body"><div class="fields">
+   <label class="field"><span>CPF ou CNPJ de quem paga</span><input id="doc" inputmode="numeric" placeholder="000.000.000-00" value="${esc(S.doc)}"></label>
+   <label class="field"><span>Número do cartão</span><input id="ccnum" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" value="${esc(S.cc.num)}"></label>
+   <label class="field"><span>Nome impresso no cartão</span><input id="ccnome" autocomplete="cc-name" placeholder="JOAO R SILVA" value="${esc(S.cc.nome)}"></label>
+   <div class="two"><label class="field"><span>Validade</span><input id="ccval" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" value="${esc(S.cc.val)}"></label>
+   <label class="field"><span>Código (CVV)</span><input id="cccvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" value="${esc(S.cc.cvv)}"></label></div></div>
+   <div class="lock">${IC.lock}<span>Os dados do cartão vão direto para o gateway de pagamento, criptografados. O Smart Grower guarda só um código do cartão e os 4 últimos números.</span></div>
+   <p class="hint"><button class="ghost" data-a="ccteste">Preencher com cartão de teste (protótipo)</button></p></div>`;
+  return fala('Escolhe um <b>pacote de créditos</b>. Cada crédito é uma recomendação de um equipamento em um dia.')+
+  `<div class="body"><div class="grid g3">${[[30,4.9],[90,4.6],[180,4.3]].map(([q,p])=>`<button class="opt ${S.pixPack===q?'on':''}" data-a="pack" data-v="${q}"><div class="t">${q}</div><div class="d">créditos</div><div class="t" style="font-size:14px">R$ ${fmt(q*p,0)}</div><div class="d">R$ ${fmt(p,2)} cada</div></button>`).join('')}</div>
+   <div class="fields" style="margin-top:12px"><label class="field"><span>CPF ou CNPJ de quem paga</span><input id="doc" inputmode="numeric" placeholder="000.000.000-00" value="${esc(S.doc)}"></label></div>
+   ${docOk>=11?`<div class="pix" style="margin-top:12px"><b style="color:var(--navy)">Pague com o PIX</b>${qr()}<div class="copy">00020126580014br.gov.bcb.pix0136exemplo-prototipo-smartgrower520400005303986540${fmt(S.pixPack*[4.9,4.6,4.3][[30,90,180].indexOf(S.pixPack)],2).replace(',','.')}5802BR</div><button class="chip sm" data-a="copiar" style="margin-top:10px">Copiar código PIX</button><p class="hint">Os 7 dias grátis começam agora. Os créditos entram assim que o PIX for pago.</p></div>`:''}
+   <p class="sim">PIX gerado pelo gateway. Código de exemplo, não pague.</p></div>`},
+ ok:()=>{const d=S.doc.replace(/\D/g,'').length>=11;if(S.pag==='pix')return d;const n=S.cc.num.replace(/\D/g,'');return d&&n.length>=15&&S.cc.nome.trim().length>3&&/^\d{2}\/\d{2}$/.test(S.cc.val)&&S.cc.cvv.length>=3}});
+
+/* 9 pronto */
+SCREENS.push({step:7,label:'Tudo pronto',
+ body:()=>`<div class="done body"><div class="donev"><video src="img/greg-banner.mp4" poster="img/greg-banner-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video></div>
+ <div class="big2" style="position:relative;margin-top:-14px">Tudo pronto, ${esc(first())}!</div>
+ <p class="hint" style="font-size:16px">A <b>${esc(S.fazenda)}</b> está cadastrada com ${S.eqs.length} ${S.eqs.length>1?'equipamentos':'equipamento'}. Agora é só me chamar. Pode mandar texto ou áudio.</p>
+ <div class="chan"><a class="wa" href="https://wa.me/5531993490500?text=oi" target="_blank" rel="noopener">${IC.wa}Falar com o Greg no WhatsApp</a>
+ <a class="tg" href="https://t.me/smartgrowerbot" target="_blank" rel="noopener">${IC.tg}Abrir no Telegram</a></div>
+ <h2 style="text-align:left">Experimente perguntar</h2>
+ <div class="ask"><div>Quanto eu irrigo hoje no ${esc(S.eqs[0]?S.eqs[0].nome:'Pivô 1')}?</div><div>Choveu 12 mm aqui na fazenda.</div><div>Como fica a previsão da semana?</div></div>
+ <div class="sum" style="margin-top:16px;text-align:left">${S.eqs.map(e=>`<div class="r"><b>${esc(e.nome)}</b><span>${esc(CULTURAS.find(c=>c.id===e.cultura)?.n||'')} · ${resumoEq(e)}</span></div>`).join('')}</div>
+ </div>`,
+ foot:()=>`<button class="ghost" data-a="reset">Recomeçar o protótipo</button>`,
+ ok:()=>true});
+
+/* ===================== subfluxo de equipamento ===================== */
+function telaEq(){
+ const e=S.cur;
+ if(!e){ // lista
+  if(!S.eqs.length)return fala('Agora a parte que eu mais gosto: os <b>equipamentos</b>. Qual sistema de irrigação você usa? Se tiver mais de um, a gente cadastra um de cada vez.')+gridTipos();
+  return fala(`Show! ${S.eqs.length>1?'Esses são os equipamentos':'Esse é o equipamento'} da ${esc(S.fazenda)}. Tem <b>mais algum</b>?`)+
+   `<div class="body"><div class="list">${S.eqs.map((q,i)=>`<div class="eq"><div class="ic">${IC[CAT[q.tipo].icon]}</div><div><b>${esc(q.nome)}</b><span>${esc(marcaObj(q).nome)} ${esc(modeloObj(q).nome)} · ${resumoEq(q)}</span></div><button class="x" data-a="delEq" data-v="${i}">Remover</button></div>`).join('')}</div>
+   <h2>Adicionar outro</h2>${gridTipos(true)}</div>`;
+ }
+ const t=CAT[e.tipo];
+ if(S.eqStep===0){ // marca
+  return fala(`${t.nome}. De qual <b>fabricante</b>?`)+`<div class="body"><div class="grid">${t.marcas.map(m=>`<button class="opt ${e.marca===m.id?'on':''}" data-a="marca" data-v="${m.id}"><div class="t">${m.nome}</div><div class="d">${m.modelos.length} ${m.modelos.length>1?'modelos':'modelo'}</div></button>`).join('')}</div></div>`;
+ }
+ if(S.eqStep===1){ // modelo
+  const m=marcaObj(e);
+  return fala(`Qual <b>modelo</b> ${m.nome==='Outra marca'?'mais parece com o seu':'da '+esc(m.nome)}? Já tenho a ficha técnica de cada um.`)+`<div class="body"><div class="list">${m.modelos.map(o=>`<button class="opt ${e.modelo===o.id?'on':''}" data-a="modelo" data-v="${o.id}"><div class="t">${o.nome}</div><div class="d">${o.ficha}</div></button>`).join('')}</div></div>`;
+ }
+ if(S.eqStep===2)return configEq(e);
+ if(S.eqStep===3){ // nome
+  const sug=nomesSug(e);
+  return fala(`Por último: como você <b>chama esse equipamento</b> no dia a dia? Vou usar esse nome quando a gente conversar.`)+
+   `<div class="body"><div class="chips">${sug.map(n=>`<button class="chip ${e.nome===n?'on':''}" data-a="eqnome" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+   <div class="fields" style="margin-top:12px"><label class="field"><span>Ou escreva outro nome</span><input id="eqnome" placeholder="Ex.: Pivô da Baixada" value="${sug.includes(e.nome)?'':esc(e.nome)}"></label></div></div>`;
+ }
+}
+function gridTipos(small){
+ return `<div class="${small?'':'body'}"><div class="grid">${Object.entries(CAT).map(([k,t])=>`<button class="opt" data-a="tipo" data-v="${k}">${IC[t.icon]}<div class="t">${t.nome}</div><div class="d">${t.desc}</div></button>`).join('')}</div></div>`;
+}
+function nomesSug(e){
+ const base={pivo:'Pivô',linear:'Linear',gotejo:'Gotejo',micro:'Micro',carretel:'Carretel',asp:'Aspersão'}[e.tipo];
+ const n=S.eqs.filter(q=>q.tipo===e.tipo).length+1;
+ const out=[`${base} ${n}`,`${base} ${String(n).padStart(2,'0')}`];
+ if(e.tipo==='gotejo'||e.tipo==='micro')out.push(`Setor ${String.fromCharCode(64+n)}`);
+ if(e.tipo==='pivo')out.push(`Pivô ${['Sede','Baixada','Córrego','Chapada'][n-1]||n}`);
+ return out;
+}
+function rng(id,label,val,min,max,step,unit,dec){
+ return `<div class="rng"><div class="h"><span>${label}</span><b><output id="o_${id}">${fmt(val,dec||0)}</output> ${unit}</b></div><input type="range" data-r="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><div class="s"><span>${fmt(min,dec||0)}</span><span>${fmt(max,dec||0)}</span></div></div>`;
+}
+function stp(id,label,sub,val){return `<div class="step"><div class="l">${label}<small>${sub}</small></div><div class="c"><button data-a="dec" data-v="${id}" aria-label="Menos">−</button><output id="s_${id}">${val}</output><button data-a="inc" data-v="${id}" aria-label="Mais">+</button></div></div>`}
+function chipsF(id,arr,cur,fmtf){return `<div class="chips">${arr.map(v=>`<button class="chip sm ${String(cur)===String(v)?'on':''}" data-a="set" data-k="${id}" data-v="${esc(v)}">${esc(fmtf?fmtf(v):v)}</button>`).join('')}</div>`}
+function fichaBox(m){return `<div class="spec"><b>Ficha do fabricante:</b> ${m.ficha}${m.conf?' <b>Confira na placa ou na bobina.</b>':''}${m.url?` <a href="${m.url}" target="_blank" rel="noopener">Ver ficha</a>`:''}</div>`}
+
+function configEq(e){
+ const m=modeloObj(e);
+ if(e.tipo==='pivo'||e.tipo==='linear'){
+  if(!e.lance)e.lance=m.lances[Math.floor(m.lances.length/2)];
+  if(!e.tubo)e.tubo=m.tubos[0];
+  if(!e.altura)e.altura=m.alturas[0];
+  if(e.balanco===0&&m.balancos)e.balanco=m.balancos[0];
+  const c=e.tipo==='pivo'?calcPivo(e):calcLinear(e);
+  if(!e.vazao)e.vazao=Math.max(20,Math.round(c.area*10*6/21/5)*5);
+  const c2=e.tipo==='pivo'?calcPivo(e):calcLinear(e);
+  return fala(`Já peguei a ficha do <b>${esc(m.nome)}</b>. Agora só o que é <b>do seu</b> equipamento. Na dúvida, deixa como está que eu ajusto depois.`)+
+  `<div class="body">${fichaBox(m)}
+  <h2>Tamanho</h2>${stp('torres','Torres móveis','Conte as torres com rodas',e.torres)}
+  <h2>Comprimento de cada lance</h2>${chipsF('lance',m.lances,e.lance,v=>fmt(v,1).replace(',0','')+' m')}
+  <h2>Balanço no final</h2>${chipsF('balanco',m.balancos||[0,12,18,24],e.balanco,v=>v?fmt(v,1).replace(',0','')+' m':'Sem balanço')}
+  ${e.tipo==='pivo'?`<h2>Canhão final</h2>${chipsF('canhao',CANHOES.map(x=>x.id),e.canhao,v=>CANHOES.find(x=>x.id===v).nome)}
+  <h2>A área é</h2>${chipsF('setor',[360,270,180,90],e.setor,v=>v===360?'Círculo inteiro':v===180?'Meia-volta':v+'°')}`:`<h2>Comprimento da área</h2>${chipsF('comprimento',[500,800,1000,1500,2000],e.comprimento,v=>fmt(v)+' m')}`}
+  <h2>Água e tempo</h2><div class="fields">
+  ${rng('vazao','Vazão da bomba',e.vazao,20,Math.max(400,Math.round(e.vazao*2/10)*10),5,'m³/h')}
+  ${rng('volta',e.tipo==='pivo'?'Uma volta a 100% leva':'Uma passada a 100% leva',e.volta,6,60,1,'h')}</div>
+  <p class="hint">A vazão sugerida vem do tamanho da área. O tempo de volta está no painel ou no manual do pivô.</p>
+  <h2>Tubulação e torres <small>da ficha</small></h2>${chipsF('tubo',m.tubos,e.tubo)}<div style="height:8px"></div>${chipsF('altura',m.alturas,e.altura)}
+  <h2>Emissores (aspersores do pivô)</h2><div class="list">${EMISSORES.map(x=>`<button class="opt row ${e.emissor===x.id?'on':''}" data-a="set" data-k="emissor" data-v="${x.id}"><div><div class="t">${x.nome}</div><div class="d">${x.d}</div></div></button>`).join('')}</div>
+  <div class="calc"><div class="t">O GREG CALCULOU</div><div class="k">
+   <div><b id="k1">${fmt(c2.r,0)} m</b><span>${e.tipo==='pivo'?'raio irrigado':'largura'}</span></div>
+   <div><b id="k2">${fmt(c2.area,1)} ha</b><span>área irrigada</span></div>
+   <div><b id="k3">${fmt(c2.lam,1)} mm</b><span>lâmina a 100%</span></div></div></div></div>`;
+ }
+ if(e.tipo==='gotejo'||e.tipo==='micro'){
+  if(!e.q)e.q=m.vazoes[Math.floor(m.vazoes.length/2)];
+  if(e.tipo==='gotejo'&&!e.esp)e.esp=m.esp[Math.floor(m.esp.length/2)];
+  const c=e.tipo==='gotejo'?calcGot(e):calcMicro(e);
+  const unit=e.tipo==='gotejo'?'L/h':'L/h';
+  return fala(`Ficha do <b>${esc(m.nome)}</b> carregada. Me diz como ele está montado na sua área.`)+
+  `<div class="body">${fichaBox(m)}
+  <h2>Vazão de cada ${e.tipo==='gotejo'?'gotejador':'microaspersor'}</h2>${chipsF('q',m.vazoes,e.q,v=>fmt(v,v<1?2:1).replace(/,0+$/,'')+' '+unit)}
+  ${e.tipo==='gotejo'?`<h2>Distância entre gotejadores</h2>${chipsF('esp',m.esp,e.esp,v=>fmt(v*100,0)+' cm')}
+  <h2>Distância entre linhas (ruas)</h2>${chipsF('entre',[0.8,1.0,1.2,1.5,2.0,3.0,3.5,4.0],e.entre,v=>fmt(v,1).replace(',0','')+' m')}`:
+  `<h2>Espaçamento entre microaspersores</h2>${chipsF('esp',[2,3,4,5,6],e.esp,v=>v+' m')}
+  <h2>Distância entre linhas (ruas)</h2>${chipsF('entre',[4,5,6,7,8],e.entre,v=>v+' m')}`}
+  <h2>Área e setores</h2><div class="fields">${rng('area','Área irrigada por este sistema',e.area,0.5,200,0.5,'ha',1)}</div><div style="height:10px"></div>${stp('setores','Setores (válvulas)','Áreas que ligam separadas',e.setores)}
+  <div class="calc"><div class="t">O GREG CALCULOU</div><div class="k">
+   <div><b id="k1">${fmt(c.mmh,2)}</b><span>mm por hora</span></div>
+   <div><b id="k2">${fmt(c.vaz/e.setores,1)}</b><span>m³/h por setor</span></div>
+   <div><b id="k3">${fmt(e.area,1)} ha</b><span>área total</span></div></div></div></div>`;
+ }
+ if(e.tipo==='carretel'){
+  if(!e.tubo)e.tubo=m.tubos[0];if(!e.comp)e.comp=m.comp[Math.floor(m.comp.length/2)];
+  e.vazao=Math.min(Math.max(e.vazao,m.vazao[0]),m.vazao[1]);
+  const c=calcCar(e);
+  return fala(`Carretel <b>${esc(m.nome)}</b>. Me diz o tubo e como você costuma regular.`)+
+  `<div class="body">${fichaBox(m)}
+  <h2>Diâmetro do tubo</h2>${chipsF('tubo',m.tubos,e.tubo)}
+  <h2>Comprimento do tubo</h2>${chipsF('comp',m.comp,e.comp,v=>v+' m')}
+  <h2>Largura da faixa molhada</h2>${chipsF('faixa',[48,60,72,84,96],e.faixa,v=>v+' m')}
+  <h2>Regulagem</h2><div class="fields">${rng('vazao','Vazão do canhão',e.vazao,m.vazao[0],m.vazao[1],1,'m³/h')}${rng('vel','Velocidade de recolhimento',e.vel,10,100,1,'m/h')}</div>
+  <div class="calc"><div class="t">O GREG CALCULOU</div><div class="k">
+   <div><b id="k1">${fmt(c.mm,1)} mm</b><span>lâmina por passada</span></div>
+   <div><b id="k2">${fmt(c.area,1)} ha</b><span>por faixa</span></div>
+   <div><b id="k3">${fmt(e.comp/e.vel,1)} h</b><span>por passada</span></div></div></div></div>`;
+ }
+ if(e.tipo==='asp'){
+  if(!e.q)e.q=m.vazoes[Math.floor(m.vazoes.length/2)];
+  const c=calcAsp(e);
+  return fala(`Aspersão com <b>${esc(m.nome)}</b>. Qual a vazão e o espaçamento?`)+
+  `<div class="body">${fichaBox(m)}
+  <h2>Vazão de cada aspersor</h2>${chipsF('q',m.vazoes,e.q,v=>fmt(v,1)+' m³/h')}
+  <h2>Espaçamento</h2>${chipsF('ab',['12x12','12x18','18x18','18x24','24x24'],e.a+'x'+e.b,v=>v.replace('x',' × ')+' m')}
+  <h2>Área</h2><div class="fields">${rng('area','Área irrigada',e.area,0.5,100,0.5,'ha',1)}</div>
+  <div class="calc"><div class="t">O GREG CALCULOU</div><div class="k">
+   <div><b id="k1">${fmt(c.mmh,1)}</b><span>mm por hora</span></div>
+   <div><b id="k2">${e.a}×${e.b}</b><span>espaçamento</span></div>
+   <div><b id="k3">${fmt(e.area,1)} ha</b><span>área</span></div></div></div></div>`;
+ }
+}
+function okEq(){
+ const e=S.cur;
+ if(!e)return S.eqs.length>0;
+ if(S.eqStep===0)return !!e.marca;
+ if(S.eqStep===1)return !!e.modelo;
+ if(S.eqStep===2){if(e.tipo==='pivo'||e.tipo==='linear')return !!e.emissor;return true}
+ if(S.eqStep===3)return e.nome.trim().length>=2;
+ return false;
+}
+function footEq(){
+ const e=S.cur;
+ if(!e)return `<button class="cta" data-a="next" ${S.eqs.length?'':'disabled'}>Continuar</button>`;
+ const lbl=S.eqStep===3?'Salvar equipamento':'Continuar';
+ return `<button class="cta ${S.eqStep===3?'g':''}" data-a="eqnext" ${okEq()?'':'disabled'}>${lbl}</button>`;
+}
+
+/* cultura por equipamento */
+let cultIdx=0;
+function telaCult(){
+ const e=S.eqs[cultIdx];if(!e)return '';
+ const cult=CULTURAS.find(c=>c.id===e.cultura);
+ const hoje=new Date();const d=n=>{const x=new Date(hoje);x.setDate(x.getDate()-n);return x};
+ const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+ const quick=[['Ainda vou plantar',''],['Esta semana',iso(d(3))],['Há 15 dias',iso(d(15))],['Há 1 mês',iso(d(30))],['Há 2 meses',iso(d(60))]];
+ return fala(`${S.eqs.length>1?`(${cultIdx+1} de ${S.eqs.length}) `:''}O que está plantado no <b>${esc(e.nome)}</b>?`)+
+ `<div class="body"><div class="grid g3">${CULTURAS.map(c=>`<button class="opt ${e.cultura===c.id?'on':''}" data-a="cult" data-v="${c.id}" style="align-items:center;text-align:center;padding:10px 6px">${CULT_IC(c.cor)}<div class="t" style="font-size:14px">${c.n}</div></button>`).join('')}</div>
+ ${e.cultura?`<h2>Quando plantou?</h2>${`<div class="chips">${quick.map(([l,v])=>`<button class="chip sm ${e.plantio===v&&(v||e.plantioSet)?'on':''}" data-a="plantio" data-v="${v}">${l}</button>`).join('')}</div>`}
+ <div class="fields" style="margin-top:10px"><label class="field"><span>Ou escolha a data</span><input type="date" id="plantio" value="${esc(e.plantio)}"></label></div>
+ ${cult&&cult.c<300?`<h2>Ciclo da cultivar</h2>${`<div class="chips">${[['precoce','Precoce'],['medio','Médio'],['tardio','Tardio'],['nsei','Não sei']].map(([v,l])=>`<button class="chip sm ${e.ciclo===v?'on':''}" data-a="ciclo" data-v="${v}">${l}</button>`).join('')}</div>`}<p class="hint">${esc(cult.n)} de ciclo médio dura cerca de ${cult.c} dias. Eu ajusto a necessidade de água a cada fase.</p>`:''}`:''}</div>`;
+}
+function okCult(){const e=S.eqs[cultIdx];return e&&e.cultura&&e.plantioSet}
+
+/* QR de exemplo (desenho, não é um PIX real) */
+function qr(){
+ let s='';let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ const N=25,c=170/N;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);let on=f?((x%6===0||y%6===0||(x>1&&x<5&&y>1&&y<5))&&!(x>17&&(x-18)%6!==0&&(y%6!==0)&&!(x>19&&x<23&&y>1&&y<5))):rnd()>.52;
+  if(x>17&&y<7)on=((x===18||x===24||y===0||y===6)||(x>19&&x<23&&y>1&&y<5));
+  if(x<7&&y>17)on=((x===0||x===6||y===18||y===24)||(x>1&&x<5&&y>19&&y<23));
+  if(x<7&&y<7)on=((x===0||x===6||y===0||y===6)||(x>1&&x<5&&y>1&&y<5));
+  if(on)s+=`<rect x="${x*c}" y="${y*c}" width="${c+.3}" height="${c+.3}"/>`}
+ return `<svg class="qr" viewBox="0 0 170 170" fill="#002B4A" role="img" aria-label="QR Code de exemplo">${s}</svg>`;
+}
+
+/* ===================== render ===================== */
+function render(keepScroll){
+ const sc=SCREENS[S.i];
+ $('#top').innerHTML=topo(sc.step,sc.label);
+ const scr=$('#scr');const y=scr.scrollTop;
+ scr.innerHTML=sc.body();
+ $('#foot').innerHTML=sc.foot?sc.foot():`<button class="cta" data-a="next" ${sc.ok()?'':'disabled'}>Continuar</button>`;
+ if(keepScroll)scr.scrollTop=y;else scr.scrollTop=0;
+ animaFala();
+}
+function refreshFoot(){const sc=SCREENS[S.i];$('#foot').innerHTML=sc.foot?sc.foot():`<button class="cta" data-a="next" ${sc.ok()?'':'disabled'}>Continuar</button>`}
+function go(i){S.i=Math.max(0,Math.min(SCREENS.length-1,i));render();if(S.i===SCREENS.length-1){const v=document.querySelector('.donev video');if(v){v.play().catch(()=>{})}}}
+function confete(){const box=document.createElement('div');box.className='confetti';const cols=['#88B032','#F29F3D','#35c6f4','#002B4A','#d6f08f'];for(let k=0;k<40;k++){const i=document.createElement('i');i.style.left=Math.random()*100+'%';i.style.background=cols[k%5];i.style.animationDelay=Math.random()*.6+'s';box.appendChild(i)}$('#app').appendChild(box);setTimeout(()=>box.remove(),3200)}
+
+/* ===================== eventos ===================== */
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;
+ const a=b.dataset.a,v=b.dataset.v;const e=S.cur;
+ switch(a){
+  case 'next':
+   if(S.i===6&&cultIdx<S.eqs.length-1){cultIdx++;render();return}
+   go(S.i+1);return;
+  case 'back':
+   if(S.i===5&&S.cur){if(S.eqStep>0){S.eqStep--;render()}else{S.cur=null;render()}return}
+   if(S.i===6&&cultIdx>0){cultIdx--;render();return}
+   go(S.i-1);return;
+  case 'jatenho':window.open('https://wa.me/5531993490500?text=oi','_blank','noopener');return;
+  case 'perfil':S.perfil=v;render(true);return;
+  case 'reenvia':b.textContent='Código reenviado';return;
+  case 'codteste':S.codigo='482915'.split('');render(true);return;
+  case 'gps':
+   S.gps=[-16.3672+Math.random()*.01,-46.9061+Math.random()*.01];
+   if(!S.uf){S.uf='MG';S.cidade='Unaí'}
+   render(true);return;
+  case 'uf':S.uf=v;S.cidade='';S.busca='';render(true);return;
+  case 'cidade':S.cidade=v;S.busca=v;render(true);return;
+  case 'trocacid':S.cidade='';S.busca='';render(true);setTimeout(()=>$('#busca')&&$('#busca').focus(),50);return;
+  case 'solo':S.solo=v;render(true);return;
+  case 'tipo':S.cur=novoEq(v);S.eqStep=0;render();return;
+  case 'marca':e.marca=v;e.modelo=null;S.eqStep=1;render();return;
+  case 'modelo':
+   e.modelo=v;S.eqStep=2;
+   Object.assign(e,novoEq(e.tipo),{marca:e.marca,modelo:v});
+   render();return;
+  case 'eqnext':
+   if(S.eqStep<3){S.eqStep++;if(S.eqStep===3&&!e.nome)e.nome=nomesSug(e)[0];render();return}
+   S.eqs.push(e);S.cur=null;S.eqStep=0;render();return;
+  case 'eqnome':e.nome=v;render(true);return;
+  case 'delEq':S.eqs.splice(+v,1);render(true);return;
+  case 'set':{
+   const k=b.dataset.k;let val=v;if(!isNaN(+val)&&val!=='')val=+val;
+   if(k==='ab'){const[x,y]=v.split('x');e.a=+x;e.b=+y}else e[k]=val;
+   render(true);return;}
+  case 'inc':case 'dec':{
+   const d=a==='inc'?1:-1;const lim={torres:[1,24],setores:[1,40]}[v];
+   e[v]=Math.max(lim[0],Math.min(lim[1],e[v]+d));render(true);return;}
+  case 'cult':{const q=S.eqs[cultIdx];q.cultura=v;render(true);return}
+  case 'plantio':{const q=S.eqs[cultIdx];q.plantio=v;q.plantioSet=true;render(true);return}
+  case 'ciclo':{const q=S.eqs[cultIdx];q.ciclo=v;render(true);return}
+  case 'pag':S.pag=v;render(true);return;
+  case 'pack':S.pixPack=+v;render(true);return;
+  case 'copiar':try{navigator.clipboard.writeText('codigo-pix-de-exemplo')}catch(_){}b.textContent='Copiado';return;
+  case 'ccteste':S.doc='123.456.789-09';S.cc={num:'4111 1111 1111 1111',nome:'JOAO R SILVA',val:'12/29',cvv:'123'};render(true);return;
+  case 'reset':location.reload();return;
+  case 'tema':setTema(document.documentElement.dataset.theme==='dark'?'light':'dark');render(true);return;
+  case 'temaset':setTema(v);render(true);return;
+ }
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target;
+ if(t.dataset.a==='ufmais'&&t.value){S.uf=t.value;S.cidade='';S.busca='';render(true)}
+ if(t.id==='plantio'){const q=S.eqs[cultIdx];q.plantio=t.value;q.plantioSet=!!t.value;render(true)}
+});
+const mask={
+ zap:v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<8)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`},
+ doc:v=>{const d=v.replace(/\D/g,'').slice(0,14);if(d.length<=11)return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');return d.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')},
+ ccnum:v=>v.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 '),
+ ccval:v=>{const d=v.replace(/\D/g,'').slice(0,4);return d.length>2?d.slice(0,2)+'/'+d.slice(2):d},
+ cccvv:v=>v.replace(/\D/g,'').slice(0,4)
+};
+document.addEventListener('input',ev=>{
+ const t=ev.target;
+ if(mask[t.id]){const p=t.value;t.value=mask[t.id](p)}
+ switch(t.id){
+  case 'nome':S.nome=t.value;break;
+  case 'zap':S.zap=t.value;break;
+  case 'faz':S.fazenda=t.value;break;
+  case 'busca':S.busca=t.value;S.cidade='';{const sc=$('#scr');const pos=t.selectionStart;render(true);const n=$('#busca');n.focus();n.setSelectionRange(pos,pos);sc.scrollTop=sc.scrollTop}break;
+  case 'eqnome':S.cur.nome=t.value;document.querySelectorAll('[data-a="eqnome"]').forEach(c=>c.classList.remove('on'));break;
+  case 'doc':S.doc=t.value;if(S.pag==='pix'&&S.doc.replace(/\D/g,'').length===11){render(true);const n=$('#doc');n.focus();n.setSelectionRange(n.value.length,n.value.length)}break;
+  case 'ccnum':S.cc.num=t.value;break;case 'ccnome':S.cc.nome=t.value.toUpperCase();t.value=S.cc.nome;break;
+  case 'ccval':S.cc.val=t.value;break;case 'cccvv':S.cc.cvv=t.value;break;
+ }
+ if(t.dataset.ci!==undefined){
+  const i=+t.dataset.ci;t.value=t.value.replace(/\D/g,'').slice(-1);S.codigo[i]=t.value;
+  if(t.value&&i<5)document.querySelector(`[data-ci="${i+1}"]`).focus();
+ }
+ if(t.dataset.r){
+  const k=t.dataset.r;S.cur[k]=+t.value;
+  const o=$('#o_'+k);if(o)o.textContent=fmt(+t.value,k==='area'?1:0);
+  atualizaCalc();
+ }
+ refreshFoot();
+});
+document.addEventListener('keydown',ev=>{
+ const t=ev.target;if(t.dataset&&t.dataset.ci!==undefined&&ev.key==='Backspace'&&!t.value){const i=+t.dataset.ci;if(i>0)document.querySelector(`[data-ci="${i-1}"]`).focus()}
+});
+document.addEventListener('paste',ev=>{
+ const t=ev.target;if(t.dataset&&t.dataset.ci!==undefined){const d=(ev.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(d.length===6){ev.preventDefault();S.codigo=d.split('');render(true)}}
+});
+function atualizaCalc(){
+ const e=S.cur;if(!e)return;const set=(id,t)=>{const n=$('#'+id);if(n)n.textContent=t};
+ if(e.tipo==='pivo'||e.tipo==='linear'){const c=e.tipo==='pivo'?calcPivo(e):calcLinear(e);set('k1',fmt(c.r,0)+' m');set('k2',fmt(c.area,1)+' ha');set('k3',fmt(c.lam,1)+' mm')}
+ if(e.tipo==='gotejo'||e.tipo==='micro'){const c=e.tipo==='gotejo'?calcGot(e):calcMicro(e);set('k1',fmt(c.mmh,2));set('k2',fmt(c.vaz/e.setores,1));set('k3',fmt(e.area,1)+' ha')}
+ if(e.tipo==='carretel'){const c=calcCar(e);set('k1',fmt(c.mm,1)+' mm');set('k2',fmt(c.area,1)+' ha');set('k3',fmt(e.comp/e.vel,1)+' h')}
+ if(e.tipo==='asp'){const c=calcAsp(e);set('k1',fmt(c.mmh,1));set('k3',fmt(e.area,1)+' ha')}
+}
+
+{let t=null;try{t=localStorage.getItem('greg-tema')}catch(_){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';setTema(t)}
+render();
+}
+</script>
+</body>
+</html>
