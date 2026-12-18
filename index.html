@@ -274,16 +274,57 @@ html[data-theme=dark] .pk-band{background:rgba(118,118,128,.24)}
 .home-ind{display:none;position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--navy);opacity:.85;transform:translateX(-50%);z-index:60;pointer-events:none}
 .phone{border-radius:54px}
 @media (min-width:521px){.home-ind{display:block}.foot{padding-bottom:26px}}
+.lk{background:none;border:0;color:var(--mute);font-weight:800;font-size:12.5px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:4px}
+
+.pf{margin:12px -18px 0;overflow:hidden}
+.pf-band{position:relative;padding:14px 18px 16px;background-color:var(--c);background-image:radial-gradient(rgba(0,0,0,.2) 1.3px,transparent 1.7px),radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px),radial-gradient(rgba(0,0,0,.12) 2.5px,transparent 3px);background-size:9px 9px,13px 13px,31px 27px;background-position:0 0,5px 6px,11px 3px;box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+.pf-band:first-child{border-top:7px solid #6e9a2c;box-shadow:none}
+.pf-band.vz{background:repeating-linear-gradient(45deg,var(--c) 0 10px,color-mix(in srgb,var(--c),#fff 18%) 10px 12px)}
+.pf-d{position:absolute;top:8px;left:18px;background:rgba(255,255,255,.92);color:#0d2b40;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pf-card{padding:0}
+.pf-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.pf-h b{font-size:16px;font-weight:900;text-align:center}.pf-h span{font-size:13.5px;font-weight:800;white-space:nowrap}
+.pf-h .lk{color:#fff;text-shadow:inherit}
+.pf-er{color:#ffd29a}
+.pf-fd{width:44px;border:0;border-radius:8px;padding:3px 4px;text-align:center;font:inherit;font-weight:900;color:#2b1a0d;background:color-mix(in srgb,var(--c),#fff 82%);text-shadow:none;box-shadow:none}
+.pf-fd:focus{outline:2px solid var(--lime)}
+.pf-band .field{background:color-mix(in srgb,var(--c),#fff 80%)!important;box-shadow:0 2px 6px rgba(0,0,0,.18)!important}
+.pf-band .field span{color:color-mix(in srgb,var(--c),#000 50%)}
+.pf-band .field input{color:#2b1a0d}
+.pf-band .field input::placeholder{color:color-mix(in srgb,var(--c),#fff 30%)}
+.pf-band .field:focus-within{border-color:#fff}
+html[data-theme=dark] .pf-band .field{background:color-mix(in srgb,var(--c),#000 58%)!important}
+html[data-theme=dark] .pf-band .field span{color:color-mix(in srgb,var(--c),#fff 50%)}
+html[data-theme=dark] .pf-band .field input{color:#f6ead9}
+html[data-theme=dark] .pf-fd{background:color-mix(in srgb,var(--c),#000 55%);color:#f6ead9}
+.pf-card.er .field{box-shadow:0 0 0 2px var(--orange)!important}
+.pf-band.vz .pf-card{opacity:.75}
+.pf-fim{position:relative;background:#3a2a1c;background-image:radial-gradient(rgba(0,0,0,.3) 1.3px,transparent 1.7px);background-size:9px 9px;padding:36px 18px 14px;color:#e9dccb;font-size:12.5px;font-weight:800}
+.pf.anim .pf-band,.pf.anim .pf-fim{animation:cava .55s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--k,0)*.24s)}
+.pf.anim .pf-fim{animation-delay:1s}
+.pf.anim .pf-card{animation:cup .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*.24s + .2s)}
+@keyframes cava{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+
+.side h1{font-size:32px!important;margin:12px 0 8px!important}.side p{font-size:16px!important;margin-bottom:14px!important}
+.side{max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin}
+.guia{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(0,43,74,.06);padding:10px 8px;margin:0 0 14px}
+.guia .g-t{font-size:11.5px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:8px 10px 4px;display:flex;gap:8px;align-items:center}
+.guia .g-t em{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--lime2);color:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.guia .g-l{display:flex;flex-wrap:wrap;gap:4px;padding:0 6px 4px}
+.guia button,.guia a{border:0;background:transparent;border-radius:10px;padding:6px 10px;font:inherit;font-size:14px;font-weight:800;color:var(--ink2);cursor:pointer;text-decoration:none}
+.guia button:hover,.guia a:hover{background:var(--lime2);color:var(--green)}
+.guia button.on{background:var(--btn);color:var(--btnTxt)}
+.guia .g-app{display:block;margin:8px 6px 2px;padding:10px 12px;border-radius:12px;background:var(--lime2);color:var(--green);font-weight:900}
 </style>
 </head>
 <body>
 <div class="stage">
   <aside class="side">
-    <img class="lg-l" src="img/logo-smart-grower.svg" alt="Smart Grower" style="height:44px"><img class="lg-d" src="img/logo-smart-grower-branco.svg" alt="Smart Grower" style="height:44px">
+    <img class="lg-l" src="img/logo-smart-grower.svg" alt="Smart Grower" style="height:40px"><img class="lg-d" src="img/logo-smart-grower-branco.svg" alt="Smart Grower" style="height:40px">
     <h1>Cadastro com o Greg, passo a passo.</h1>
-    <p>Protótipo do app em que o produtor cria a conta, cadastra a fazenda, os equipamentos e a cultura, e escolhe a forma de pagamento. Depois, é só conversar com o Greg no WhatsApp ou no Telegram.</p>
-    <small>Os modelos de pivô, gotejamento, microaspersão, carretel e aspersão já vêm com os dados das fichas dos fabricantes. O produtor só ajusta o que é dele.</small>
-    <small style="margin-top:10px">Valores de cobrança são de simulação. O pagamento passa por um gateway e o número do cartão não fica com o Smart Grower.</small>
+    <p>Protótipo do app em que o produtor cria a conta e cadastra a fazenda, a água, os equipamentos e as parcelas.</p>
+    <nav class="guia" id="guia" aria-label="Ir para uma etapa do protótipo"></nav>
+    <small>Valores de cobrança são de simulação. Ao pular para uma etapa, as anteriores são preenchidas com o exemplo.</small>
   </aside>
   <main class="phone" id="app" aria-live="polite">
     <div class="sbar" aria-hidden="true"><span>9:41</span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 008 .4 10.3 10.3 0 00.8 3.3L2 4.6a8.5 8.5 0 016-2.4zm0 3.5c1.4 0 2.7.5 3.6 1.4l1.2-1.3A7 7 0 008 3.9a7 7 0 00-4.8 1.9l1.2 1.3c1-.9 2.2-1.4 3.6-1.4zM8 9.2l1.9-2a2.7 2.7 0 00-3.8 0z"/></svg><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3.5" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M24.5 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg></span></div>
@@ -435,7 +476,7 @@ function picker({title,cols,onDone}){
 
 /* ===================== estado ===================== */
 const S={pSel:0,mv:null,ret:null,only:null,editEq:null,afterDone:false,i:0,nome:'',zap:'',email:'',perfil:'',codigo:['','','','','',''],codeOk:false,
- fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',aguas:[novaAgua()],culturas:[],est:{tem:null,marca:'',modelo:'',nome:'Estação 1',lat:'',lon:'',dados:''},
+ fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',soloNome:'',camadas:[],aguas:[novaAgua()],culturas:[],est:{tem:null,marca:'',modelo:'',nome:'Estação 1',lat:'',lon:'',dados:''},
  eqs:[],cur:null,eqStep:0,
  plano:'trial',pag:'cartao',doc:'',cc:{num:'',nome:'',val:'',cvv:''},pixPack:90};
 const TOT=5;
@@ -570,27 +611,54 @@ SCREENS.push({id:'faz',step:2,label:'Fazenda',
 
 /* 4 solo */
 SCREENS.push({id:'solo',step:2,label:'Fazenda',
- body:()=>fala('E a <b>terra</b> e a <b>água</b>? Escolhe o que mais parece com o solo das áreas irrigadas e de onde vem a água da irrigação.')+
+ body:()=>fala('E a <b>terra</b>? Escolhe o que mais parece com o solo das áreas irrigadas. Eu já preencho as camadas com valores típicos, e você ajusta se tiver a análise de solo.')+
  `<div class="body"><div class="list">${[
   ['arenoso','Arenoso','Esfarela na mão, não forma bolo. Seca rápido.','#e2c48a'],
   ['medio','Médio (franco)','Forma um bolo que se desmancha fácil.','#b9874d'],
   ['argiloso','Argiloso','Gruda na mão, forma rolinho. Segura mais água.','#8a4b2a'],
   ['nsei','Não sei','O Greg usa o mapa de solos da região.','#c9d2c0']].map(([id,t,d,c])=>
-  `<button class="opt row ${S.solo===id?'on':''}" data-a="solo" data-v="${id}"><span style="width:44px;height:44px;border-radius:12px;background:${c};flex:none;background-image:radial-gradient(rgba(0,0,0,.18) 1.4px,transparent 1.5px);background-size:7px 7px"></span><div><div class="t">${t}</div><div class="d">${d}</div></div></button>`).join('')}</div>${telaAgua()}</div>`,
- ok:()=>!!S.solo&&S.aguas.length>0&&S.aguas.every(aguaOk)});
+  `<button class="opt row ${S.solo===id?'on':''}" data-a="solo" data-v="${id}"><span style="width:44px;height:44px;border-radius:12px;background:${c};flex:none;background-image:radial-gradient(rgba(0,0,0,.18) 1.4px,transparent 1.5px);background-size:7px 7px"></span><div><div class="t">${t}</div><div class="d">${d}</div></div></button>`).join('')}</div>${S.solo&&S.solo!=='nsei'?telaCamadas():''}</div>`,
+ ok:()=>!!S.solo&&(S.solo==='nsei'||camadasOk())});
+
+/* 4a água (outra conversa) */
+SCREENS.push({id:'agua',step:2,label:'Água',
+ body:()=>fala('Agora a <b>água</b> da irrigação. Dê um nome para cada fonte e me diga a condutividade elétrica. Depois você escolhe qual água vai em cada parcela.')+`<div class="body">${telaAgua()}</div>`,
+ ok:()=>S.aguas.length>0&&S.aguas.every(aguaOk)});
+
+const SOLO_COR={arenoso:'#d9b77a',medio:'#a8763f',argiloso:'#8a4b2a'};
+const SOLO_PAD={arenoso:[9.2,5,1.6],medio:[22,11,1.4],argiloso:[34,20,1.2]};
+const CAMP=[['esp','Espessura','m'],['cc','Capacidade de campo','%'],['pmp','Ponto de murchamento','%'],['da','Densidade aparente','g/cm³']];
+const INFO={esp:'Altura da camada, em metros.',cc:'Quanto de água o solo segura depois de drenar.',pmp:'Abaixo disso a planta não consegue puxar água.',da:'Peso do solo seco por volume.'};
+function camadasPad(cls){const [cc,pmp,da]=SOLO_PAD[cls];return [0,1,2,3].map(()=>({esp:'0,1',cc:String(cc).replace('.',','),pmp:String(pmp).replace('.',','),da:String(da).replace('.',',')}))}
+const num=v=>+String(v).replace(',','.');
+const linhaVazia=c=>CAMP.every(([k])=>String(c[k]).trim()==='');
+const linhaOk=c=>CAMP.every(([k])=>String(c[k]).trim()!==''&&!isNaN(num(c[k]))&&num(c[k])>0)&&num(c.cc)>num(c.pmp);
+function camadasOk(){const cs=S.camadas||[];return S.soloNome.trim().length>0&&cs.some(linhaOk)&&cs.every(c=>linhaVazia(c)||linhaOk(c))}
+function telaCamadas(){
+ let top=0;setTimeout(()=>{S.camAnim=false},0);
+ return `<h2 id="camH" style="margin-top:24px">Camadas do solo</h2>
+ <div class="fields"><label class="field"><span>Nome do solo</span><input data-sn="1" value="${esc(S.soloNome)}" placeholder="Ex.: Latossolo da sede"></label></div>
+ <p class="hint">Características físico-hídricas. Vieram preenchidas com valores típicos de solo ${{arenoso:'arenoso',medio:'médio',argiloso:'argiloso'}[S.solo]}.</p>
+ <div class="pf ${S.camAnim?'anim':''}">${S.camadas.map((c,k)=>{const vaz=linhaVazia(c);const ok=linhaOk(c);const ini=top;if(ok)top+=num(c.esp);
+  return `<div class="pf-band ${vaz?'vz':''}" style="--k:${k};--c:color-mix(in srgb, ${SOLO_COR[S.solo]}, #000 ${k*14}%)">
+  <div class="pf-card ${!vaz&&!ok?'er':''}"><div class="pf-h"><span class="pf-esq">${vaz?'sem esta camada':ok?`${fmt(ini*100)} a <input class="pf-fd" data-camfim="${k}" data-ini="${ini}" inputmode="numeric" value="${fmt((ini+num(c.esp))*100)}" aria-label="Profundidade final da camada ${k+1} em cm"> cm`:'<b class="pf-er">confira os valores</b>'}</span><b>Camada ${k+1}</b><span></span></div>
+  <div class="two">${CAMP.map(([key,l,u])=>`<label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>${l} <small>${u}</small></span><input data-cam="${k}" data-ck="${key}" inputmode="decimal" value="${esc(c[key])}" placeholder="—"></label>`).join('')}</div></div></div>`}).join('')}
+  <div class="pf-fim"><span class="pf-d">${fmt(top*100)} cm</span><span>Profundidade total do perfil</span></div></div>
+ ${S.camadas.length<6?`<button class="chip" data-a="camAdd" style="border-style:dashed;margin-top:10px">+ Camada</button>`:''}
+ <p class="hint">Se o solo não tem uma camada, apague os valores e deixe ela vazia. A capacidade de campo tem que ser maior que o ponto de murchamento.</p>
+ <div class="spec" style="margin-top:10px;font-size:12.5px;line-height:1.55">${CAMP.map(([k,l])=>`<div><b>${l}:</b> ${INFO[k]}</div>`).join('')}</div>`;
+}
 function telaAgua(){
  return `<h2 style="margin-top:26px">Água da irrigação <small>${S.aguas.length>1?S.aguas.length+' fontes':'1 fonte'}</small></h2>
  ${S.aguas.map((w,k)=>`<div class="spec" style="padding:12px;margin-bottom:10px">
   <div style="display:flex;gap:8px;align-items:center"><label class="field" style="flex:1;padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Nome da água</span><input data-an="${k}" value="${esc(w.nome)}" placeholder="Ex.: Represa da sede"></label>${S.aguas.length>1?`<button class="chip sm" data-a="aDel" data-v="${k}" aria-label="Remover esta fonte">✕</button>`:''}</div>
+  <button class="field pick" data-a="pkCE" data-v="${k}" style="background:var(--bg);box-shadow:none;margin-top:10px"><span>Condutividade elétrica (CE)</span><b class="${w.ce?'':'ph'}">${w.ce===-1?'Não sei':w.ce?fmt(w.ce,1)+' dS/m':'Escolher'}</b></button>
   <div class="hint" style="margin:10px 2px 6px">De onde vem</div><div class="chips">${FONTES.map(([id,n])=>`<button class="chip sm ${w.tipo===id?'on':''}" data-a="aSet" data-k="${k}" data-c="tipo" data-v="${id}">${n}</button>`).join('')}</div>
-  <div class="two" style="margin-top:10px"><button class="field pick" data-a="pkCE" data-v="${k}" style="background:var(--bg);box-shadow:none"><span>Condutividade elétrica</span><b class="${w.ce?'':'ph'}">${w.ce===-1?'Não sei':w.ce?fmt(w.ce,1)+' dS/m':'Escolher'}</b></button>
-   <button class="field pick" data-a="pkVazao" data-v="${k}" style="background:var(--bg);box-shadow:none"><span>Vazão <small>opcional</small></span><b class="${w.vazao?'':'ph'}">${w.vazao?fmt(w.vazao)+' m³/h':'Escolher'}</b></button></div>
-  <div class="hint" style="margin:10px 2px 6px">Tem outorga?</div><div class="chips">${[['sim','Sim'],['andamento','Em andamento'],['dispensa','Dispensada'],['nao','Não'],['nsei','Não sei']].map(([id,n])=>`<button class="chip sm ${w.outorga===id?'on':''}" data-a="aSet" data-k="${k}" data-c="outorga" data-v="${id}">${n}</button>`).join('')}</div>
  </div>`).join('')}
  <button class="chip" data-a="aAdd" style="border-style:dashed">+ Outra fonte de água</button>
  <p class="hint">A condutividade elétrica (CE) mostra o sal na água. Está no laudo da análise de água. Se não tiver, escolha "Não sei" que eu uso um valor de referência. Depois você escolhe qual água vai em cada parcela.</p>`}
 function novaAgua(){return {nome:'',tipo:'',ce:0,outorga:'',vazao:0}}
-const aguaOk=w=>w.nome.trim()&&w.tipo&&w.ce!==0&&w.outorga;
+const aguaOk=w=>w.nome.trim()&&w.tipo&&w.ce!==0;
 const FONTES=[['rio','Rio ou córrego'],['represa','Represa ou barragem'],['poco','Poço tubular'],['acude','Açude'],['canal','Canal ou adutora'],['chuva','Reservatório de chuva']];
 
 /* 4b culturas da fazenda */
@@ -1034,7 +1102,7 @@ function telaRev(){
  return fala(S.afterDone?'Aqui você muda o que quiser. Toque no item para editar.':`Antes de fechar, confere se está tudo certo, ${esc(first())}. Toque em qualquer item para mudar.`)+
  `<div class="body">
  ${sec('Você','voce',row('Nome',esc(S.nome))+row('WhatsApp',esc(S.zap))+row('E-mail',esc(S.email)))}
- ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo')+S.aguas.map(w=>row('Água',`${esc(w.nome)} · ${FONTES.find(x=>x[0]===w.tipo)[1]} · CE ${w.ce===-1?'não sei':fmt(w.ce,1)+' dS/m'}`,'solo')).join('')+row('Culturas',S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')||'—','cults'))}
+ ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',S.solo==='nsei'?'Mapa de solos da região':`${esc(S.soloNome)} · ${soloN} · ${S.camadas.filter(linhaOk).length} camadas`,'solo')+S.aguas.map(w=>row('Água',`${esc(w.nome)} · ${FONTES.find(x=>x[0]===w.tipo)[1]} · CE ${w.ce===-1?'não sei':fmt(w.ce,1)+' dS/m'}`,'agua')).join('')+row('Culturas',S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')||'—','cults'))}
  ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+row('Estação meteorológica',S.est.tem?`${esc((ESTS.find(x=>x.id===S.est.marca)||{n:''}).n)} ${esc(((ESTS.find(x=>x.id===S.est.marca)||{m:[]}).m.find(x=>x[0]===S.est.modelo)||['',''])[1])} · ${esc(S.est.nome)}`:'Estação virtual','est')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
  ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${esc(q.agua||'sem água')} · ${fmt(q.area,1)} ha${q.poly&&q.poly.length>=3||q.setor?' · no mapa':''} · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
  </div>`;
@@ -1062,7 +1130,8 @@ function demo(){
  if(id==='voce'){S.nome='João Ribeiro';S.zap='(34) 99999-0000';S.email='joao@fazendaboavista.com.br'}
  if(id==='cod'){S.codigo='482915'.split('')}
  if(id==='faz'){S.fazenda='Fazenda Boa Vista';S.uf='MG';S.cidade='Unaí';S.gps=[-16.5131,-46.8816]}
- if(id==='solo'){S.solo='argiloso';S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400},{nome:'Poço 1',tipo:'poco',ce:1.2,outorga:'andamento',vazao:60}]}
+ if(id==='solo'){S.solo='argiloso';S.soloNome='Latossolo vermelho da sede';S.camadas=[{esp:'0,2',cc:'34',pmp:'20',da:'1,2'},{esp:'0,2',cc:'33',pmp:'19',da:'1,25'},{esp:'0,2',cc:'32',pmp:'19',da:'1,3'},{esp:'0,2',cc:'31',pmp:'18',da:'1,3'}]}
+ if(id==='agua'){S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400},{nome:'Poço 1',tipo:'poco',ce:1.2,outorga:'andamento',vazao:60}]}
  if(id==='cults'){S.culturas=['soja','milho','cafe']}
  if(id==='est'){Object.assign(S.est,{tem:true,marca:'davis',modelo:'vp2',nome:'Estação Sede',lat:'-16,5098',lon:'-46,8790',dados:'nuvem'})}
  if(id==='eq'){
@@ -1091,9 +1160,19 @@ function render(keepScroll){
  if(keepScroll)scr.scrollTop=y;else scr.scrollTop=0;
  animaFala();
  if($('#map'))requestAnimationFrame(desenhaMapa);
+ guia();
 }
 const DEMO_OFF=['ini','rev','done'];
 const demoBtn=()=>DEMO_OFF.includes(SCREENS[S.i].id)?'':`<button class="demo" data-a="demo">⚡ Preencher exemplo <small>protótipo</small></button>`;
+const GUIA=[['Você',[['voce','Dados'],['cod','Código']]],['Fazenda',[['faz','Fazenda'],['solo','Solo e camadas'],['agua','Água'],['cults','Culturas']]],['Equipamentos',[['eq','Equipamentos'],['est','Estação']]],['Parcelas',[['parc','Parcelas'],['cult','Plantio']]],['Fechamento',[['rev','Revisão'],['plano','Plano'],['pag','Pagamento'],['done','Tudo pronto']]]];
+function guia(){const g=document.getElementById('guia');if(!g)return;const cur=SCREENS[S.i].id;
+ g.innerHTML=`<button class="${cur==='ini'?'on':''}" data-g="ini" style="margin:0 6px">Boas-vindas</button>`+GUIA.map(([t,it],k)=>`<div class="g-t"><em>${k+1}</em>${t}</div><div class="g-l">${it.map(([id,n])=>`<button class="${cur===id?'on':''}" data-g="${id}">${n}</button>`).join('')}</div>`).join('')+`<a class="g-app" href="uso/">App de uso (timeline e menu) →</a>`}
+function pular(id){const alvo=ix(id);if(alvo<0)return;S.ret=null;S.only=null;S.editEq=null;S.afterDone=false;
+ if(alvo<=S.i){S.cur=null;S.eqStep=0;go(alvo);return}
+ let n=0;while(S.i<alvo&&n++<80){const d=document.querySelector('#foot .demo');if(d)d.click();const c=document.querySelector('#foot .cta');if(!c||c.disabled||c.tagName==='A')break;c.click()}
+ if(S.i!==alvo)go(alvo);
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(b){ev.stopPropagation();pular(b.dataset.g)}},true);
 function refreshFoot(){const sc=SCREENS[S.i];$('#foot').innerHTML=demoBtn()+(sc.foot?sc.foot():`<button class="cta" data-a="next" ${sc.ok()?'':'disabled'}>Continuar</button>`)}
 function go(i){S.i=Math.max(0,Math.min(SCREENS.length-1,i));render();if(S.i===SCREENS.length-1){const v=document.querySelector('.donev video');if(v){v.play().catch(()=>{})}}}
 function confete(){const box=document.createElement('div');box.className='confetti';const cols=['#88B032','#F29F3D','#35c6f4','#002B4A','#d6f08f'];for(let k=0;k<40;k++){const i=document.createElement('i');i.style.left=Math.random()*100+'%';i.style.background=cols[k%5];i.style.animationDelay=Math.random()*.6+'s';box.appendChild(i)}$('#app').appendChild(box);setTimeout(()=>box.remove(),3200)}
@@ -1105,7 +1184,7 @@ document.addEventListener('click',ev=>{
  switch(a){
   case 'next':{
    const id=SCREENS[S.i].id;
-   if(S.ret!=null&&(id==='voce'||id==='solo'||id==='cults'||id==='est'||S.only)){const r=S.ret;S.ret=null;S.only=null;go(r);return}
+   if(S.ret!=null&&(id==='voce'||id==='solo'||id==='agua'||id==='cults'||id==='est'||S.only)){const r=S.ret;S.ret=null;S.only=null;go(r);return}
    if(id==='eq'){S.eqs.forEach(q=>{if(!q.parcelas){const cs=camposOk(q);if(cs.length>1){S.mv=null;S.pSel=0;MZ=15;q.parcelas=cs.map((c,k)=>Object.assign(novaParc(`Campo ${k+1}`,+areaPoli(c).toFixed(1)),{poly:c.map(p=>p.slice())}))}else dividir(q,1)}});pIdx=0;S.mv=null;S.pSel=0;MZ=15}
    if(id==='parc'&&pIdx<S.eqs.length-1){pIdx++;S.mv=null;S.pSel=0;MZ=15;render();return}
    if(id==='parc')cultIdx=0;
@@ -1126,6 +1205,7 @@ document.addEventListener('click',ev=>{
    if(k==='voce'){S.ret=r;go(ix('voce'));return}
    if(k==='faz'){S.ret=r;go(ix('faz'));return}
    if(k==='solo'){S.ret=r;go(ix('solo'));return}
+   if(k==='agua'){S.ret=r;go(ix('agua'));return}
    if(k==='cults'){S.ret=r;go(ix('cults'));return}
    if(k==='est'){S.ret=r;go(ix('est'));return}
    if(k==='eq'){S.ret=r;S.editEq=+n;S.cur=JSON.parse(JSON.stringify(S.eqs[+n]));S.eqStep=2;go(ix('eq'));return}
@@ -1160,7 +1240,9 @@ document.addEventListener('click',ev=>{
   case 'uf':S.uf=v;S.cidade='';S.busca='';render(true);return;
   case 'cidade':S.cidade=v;S.busca=v;render(true);return;
   case 'trocacid':S.cidade='';S.busca='';render(true);setTimeout(()=>$('#busca')&&$('#busca').focus(),50);return;
-  case 'solo':S.solo=v;render(true);return;
+  case 'solo':{const mud=S.solo!==v;S.solo=v;if(mud&&v!=='nsei'){S.camadas=camadasPad(v);S.camAnim=true;if(!S.soloNome.trim()||/^Solo (arenoso|médio|argiloso)$/.test(S.soloNome))S.soloNome='Solo '+{arenoso:'arenoso',medio:'médio',argiloso:'argiloso'}[v]}render(true);if(mud&&v!=='nsei'){const h=$('#camH'),sc=$('#scr');if(h)sc.scrollTo({top:h.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8,behavior:'smooth'})}return}
+  case 'camDel':S.camadas[+v]={esp:'',cc:'',pmp:'',da:''};render(true);return;
+  case 'camAdd':S.camadas.push({esp:'',cc:'',pmp:'',da:''});render(true);return;
   case 'aSet':S.aguas[+b.dataset.k][b.dataset.c]=v;render(true);return;
   case 'aAdd':S.aguas.push(novaAgua());render(true);return;
   case 'aDel':{const w=S.aguas.splice(+v,1)[0];PL().forEach(it=>{if(it.p.agua===w.nome)it.p.agua=''});render(true);return}
@@ -1217,7 +1299,8 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
  const t=ev.target;
- if(t.dataset&&t.dataset.pa!==undefined)render(true);
+ if(t.dataset&&t.dataset.camfim!==undefined){const c=S.camadas[+t.dataset.camfim];const fim=+String(t.value).replace(',','.')/100;const e=fim-+t.dataset.ini;if(e>0)c.esp=String(+e.toFixed(3)).replace('.',',');render(true);return}
+ if(t.dataset&&(t.dataset.pa!==undefined||t.dataset.cam!==undefined))render(true);
 });
 const mask={
  zap:v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<8)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`},
@@ -1247,6 +1330,8 @@ document.addEventListener('input',ev=>{
  if(t.dataset.zero){const e=S.eqs[pIdx];e.zero=+t.value;const o=$('#o_zero');if(o)o.textContent=t.value;document.querySelectorAll('[data-a=zero]').forEach(c=>c.classList.toggle('on',+c.dataset.v===e.zero));desenhaMapa();return}
  if(t.dataset.ang){const e=S.eqs[pIdx];const q=e.parcelas[+t.dataset.k];let v=t.value.replace(/\D/g,'').slice(0,3);t.value=v;if(v!==''){v=Math.min(360,+v);q[t.dataset.ang]=v===360?0:v;q.full=(q.ini===q.fim)}areasPivo(e);desenhaMapa();
   const lbl=t.closest('.spec').querySelector('.hint');if(lbl)lbl.innerHTML=`${spanP(q)}° de volta · <b data-pa-lbl="${t.dataset.k}">${fmt(q.area,1)}</b> ha`;const sm=$('#sobreMsg');if(sm)sm.innerHTML=msgSobre(e);refreshFoot();return}
+ if(t.dataset.sn){S.soloNome=t.value;refreshFoot();return}
+ if(t.dataset.cam!==undefined){S.camadas[+t.dataset.cam][t.dataset.ck]=t.value.replace(/[^\d,.]/g,'');t.value=S.camadas[+t.dataset.cam][t.dataset.ck];refreshFoot();return}
  if(t.dataset.an!==undefined){const w=S.aguas[+t.dataset.an];const old=w.nome;w.nome=t.value;PL().forEach(it=>{if(old&&it.p.agua===old)it.p.agua=t.value});refreshFoot();return}
  if(t.dataset.est){S.est[t.dataset.est]=t.value;refreshFoot();return}
  if(t.id==='lat'||t.id==='lon'){setLocFromInputs();return}
