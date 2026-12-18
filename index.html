@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#002B4A;--ink:#0d2b40;--ink2:#2E4A60;--mute:#5a6f7e;--line:#e1e7dc;--bg:#F5F7F0;--green:#4F7A12;--lime:#88B032;--lime2:#eef5df;--orange:#F29F3D;--card:#fff;--sep:var(--sep);--track:var(--track);--ph:#a9b6bf;--panel:#002B4A;--btn:#002B4A;--btnTxt:#fff;--btnG:#4F7A12;--btnGTxt:#fff;--icon:#4F7A12;--page:#e9eee3;--frame:#0b1b27;--err:#c0392b}
+:root{--navy:#002B4A;--ink:#0d2b40;--ink2:#2E4A60;--mute:#5a6f7e;--line:#e1e7dc;--bg:#F5F7F0;--green:#4F7A12;--lime:#88B032;--lime2:#eef5df;--orange:#F29F3D;--card:#fff;--sep:#e9eee4;--track:#dfe6d6;--ph:#a9b6bf;--panel:#002B4A;--btn:#002B4A;--btnTxt:#fff;--btnG:#4F7A12;--btnGTxt:#fff;--icon:#4F7A12;--page:#e9eee3;--frame:#0b1b27;--err:#c0392b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
@@ -326,6 +326,7 @@ html[data-theme=dark] .pf-fd{background:color-mix(in srgb,var(--c),#000 55%);col
 .guia .g-app{display:block;margin:8px 6px 2px;padding:10px 12px;border-radius:12px;background:var(--lime2);color:var(--green);font-weight:900}
 .pf-add{display:block;width:100%;min-height:46px;border:0;border-radius:14px;background:color-mix(in srgb,var(--sc),#000 38%);color:color-mix(in srgb,var(--sc),#fff 55%);font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .pf-add:hover{background:color-mix(in srgb,var(--sc),#000 30%)}
+#gridCult .opt[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -588,7 +589,7 @@ SCREENS.push({id:'ini',step:0,label:'Bem-vindo',
 
 /* 1 você */
 SCREENS.push({id:'voce',step:1,label:'Você',
- body:()=>fala('Pra começar, <b>como você se chama</b>, seu <b>WhatsApp</b> e seu <b>e-mail</b>. A gente conversa pelo WhatsApp, e o e-mail é o seu login no Smart Grower.')+
+ body:()=>fala('Pra começar, <b>como você se chama</b>, seu <b>WhatsApp</b> e seu <b>e-mail</b>. A gente conversa pelo WhatsApp, e o e-mail vira o seu login.')+
  `<div class="body"><div class="fields">
   <label class="field"><span>Seu nome</span><input id="nome" autocomplete="name" placeholder="Ex.: João Ribeiro" value="${esc(S.nome)}"></label>
   <label class="field"><span>WhatsApp com DDD</span><input id="zap" inputmode="tel" autocomplete="tel" placeholder="(34) 99999-0000" value="${esc(S.zap)}"></label>
@@ -607,18 +608,36 @@ SCREENS.push({id:'cod',step:1,label:'Você',
 
 /* 3 fazenda */
 SCREENS.push({id:'faz',step:2,label:'Fazenda',
- body:()=>{
-  const lista=(CIDADES[S.uf]||[]).filter(c=>!S.busca||c.toLowerCase().includes(S.busca.toLowerCase())).slice(0,6);
-  return fala('Agora a fazenda. Como ela se chama e <b>onde fica</b>? Com a localização eu puxo o clima certinho da região.')+
+ body:()=>fala('Agora a fazenda. Como ela se chama e <b>onde fica</b>? Marque a sede no mapa, que o estado e o município eu pego sozinho.')+
  `<div class="body"><div class="fields"><label class="field"><span>Nome da fazenda</span><input id="faz" placeholder="Ex.: Fazenda Boa Vista" value="${esc(S.fazenda)}"></label></div>
- <button class="opt row" data-a="gps" style="width:100%;margin-top:10px">${IC.gps}<div><div class="t">${S.gps?'Localização marcada':'Usar minha localização agora'}</div><div class="d">${S.gps?`${S.gps[0].toFixed(4)}, ${S.gps[1].toFixed(4)} · toque para atualizar`:'Melhor se você estiver na fazenda'}</div></div></button>
- <h2>Onde fica</h2>
- <div class="fields">
+ <button class="opt row" data-a="gps" style="width:100%;margin-top:10px">${IC.gps}<div><div class="t">Usar minha localização agora</div><div class="d">Melhor se você estiver na fazenda</div></div></button>
+ <h2>Ou marque no mapa <small>arraste até o pino ficar na sede</small></h2>
+ <div class="map" id="map" aria-label="Mapa para marcar a fazenda"><div class="tiles" id="tiles"></div><svg class="ring" id="ring" aria-hidden="true"></svg>
+  <svg class="pin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39s12-13 12-23A12 12 0 003 16c0 10 12 23 12 23z" fill="#F29F3D" stroke="#fff" stroke-width="2"/><circle cx="15" cy="16" r="4.5" fill="#fff"/></svg>
+  <div class="mz"><button data-a="mz" data-v="1" aria-label="Aproximar">+</button><button data-a="mz" data-v="-1" aria-label="Afastar">−</button></div><span class="attr">Imagens © Esri</span></div>
+ <div class="spec" id="fazLoc" style="margin-top:10px">${fazLocTxt()}</div>
+ ${S.locManual?`<div class="fields" style="margin-top:10px">
   <button class="field pick" data-a="pickUF"><span>Estado</span><b class="${S.uf?'':'ph'}">${S.uf?`${UFN[S.uf]} (${S.uf})`:'Toque para escolher'}</b></button>
-  <button class="field pick" data-a="pickCid" ${S.uf?'':'disabled'}><span>Município</span><b class="${S.cidade?'':'ph'}">${S.cidade?esc(S.cidade):S.uf?'Toque para escolher':'Escolha o estado primeiro'}</b></button>
- </div>
- </div>`},
- ok:()=>S.fazenda.trim().length>=2&&S.uf&&!!S.cidade});
+  <button class="field pick" data-a="pickCid" ${S.uf?'':'disabled'}><span>Município</span><b class="${S.cidade?'':'ph'}">${S.cidade?esc(S.cidade):S.uf?'Toque para escolher':'Escolha o estado primeiro'}</b></button></div>`:''}
+ </div>`,
+ ok:()=>S.fazenda.trim().length>=2&&!!S.gps&&S.uf&&!!S.cidade});
+function fazLocTxt(){
+ if(!S.gps)return '<span class="hint" style="margin:0">Aproxime o mapa e arraste até o pino ficar em cima da sede.</span>';
+ if(S.geoBusy)return `<b>${S.gps[0].toFixed(4)}, ${S.gps[1].toFixed(4)}</b><br><span class="hint" style="margin:0">Procurando o município…</span>`;
+ return `<b>${S.cidade?esc(S.cidade)+' – '+S.uf:'Município não encontrado'}</b> · ${S.gps[0].toFixed(4)}, ${S.gps[1].toFixed(4)}<br><span class="hint" style="margin:0">${S.locManual?'Escolha abaixo.':'Peguei pelo ponto marcado.'} </span>${S.locManual?'':`<button class="lk" data-a="corrigeLoc">Corrigir estado e município</button>`}`;
+}
+const MUNXY=[['MG','Unaí',-16.357,-46.906],['MG','Paracatu',-17.222,-46.875],['MG','Patos de Minas',-18.578,-46.518],['MG','Uberlândia',-18.918,-48.277],['MG','Uberaba',-19.747,-47.939],['MG','Araxá',-19.593,-46.94],['MG','Janaúba',-15.803,-43.309],['MG','Jaíba',-15.338,-43.674],['MG','Buritis',-15.618,-46.423],['MG','São Gotardo',-19.311,-46.049],['MG','Patrocínio',-18.944,-46.993],['MG','Rio Paranaíba',-19.186,-46.247],['MG','Guaxupé',-21.305,-46.712],['MG','Belo Horizonte',-19.917,-43.934],['GO','Cristalina',-16.768,-47.613],['GO','Rio Verde',-17.798,-50.928],['GO','Jataí',-17.881,-51.714],['BA','Luís Eduardo Magalhães',-12.096,-45.786],['BA','Barreiras',-12.152,-44.99],['BA','São Desidério',-12.363,-44.973],['BA','Juazeiro',-9.416,-40.503],['MT','Sorriso',-12.545,-55.711],['MT','Lucas do Rio Verde',-13.05,-55.911],['MT','Primavera do Leste',-15.56,-54.297],['MT','Campo Verde',-15.545,-55.163],['MT','Rondonópolis',-16.47,-54.636],['MS','Dourados',-22.221,-54.806],['MS','Chapadão do Sul',-18.79,-52.626],['SP','Ribeirão Preto',-21.177,-47.81],['SP','Casa Branca',-21.774,-47.086],['SP','Guaíra',-20.318,-48.311],['SP','Itaí',-23.418,-49.09],['PE','Petrolina',-9.398,-40.5],['RN','Mossoró',-5.188,-37.344],['DF','Brasília',-15.794,-47.882],['TO','Palmas',-10.184,-48.333],['MA','Balsas',-7.532,-46.035],['PI','Bom Jesus',-9.074,-44.359],['PR','Cascavel',-24.956,-53.455],['RS','Cruz Alta',-28.639,-53.606],['SC','Chapecó',-27.1,-52.615],['ES','Linhares',-19.391,-40.072]];
+let geoTok=0;
+function geoRev(){const g=S.gps;if(!g)return;const tok=++geoTok;S.geoBusy=true;const at=()=>{const el=$('#fazLoc');if(el)el.innerHTML=fazLocTxt();refreshFoot()};at();
+ const perto=()=>{let best=null,bd=1e9;MUNXY.forEach(m=>{const d=Math.hypot(m[2]-g[0],(m[3]-g[1])*Math.cos(g[0]*Math.PI/180));if(d<bd){bd=d;best=m}});return bd<1.4?best:null};
+ const fim=(uf,cid)=>{if(tok!==geoTok)return;S.geoBusy=false;if(!S.locManual){S.uf=uf||'';S.cidade=cid||''}at()};
+ clearTimeout(geoRev._t);geoRev._t=setTimeout(()=>{
+  const fb=()=>{const m=perto();fim(m&&m[0],m&&m[1])};
+  try{fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=pt-BR&lat=${g[0]}&lon=${g[1]}`).then(r=>r.json()).then(j=>{const a=j.address||{};const iso=(a['ISO3166-2-lvl4']||'').replace('BR-','');const cid=a.city||a.town||a.municipality||a.village||a.county;if(iso&&cid&&UFN[iso])fim(iso,cid);else fb()}).catch(fb)}catch(_){fb()}
+ },400);
+}
+const FAZ_EQ={tipo:'faz',get loc(){return S.gps},set loc(v){S.gps=v;geoRev()}};
+const naFaz=()=>SCREENS[S.i]&&SCREENS[S.i].id==='faz';
 
 /* 4 solo */
 SCREENS.push({id:'solo',step:2,label:'Fazenda',
@@ -641,6 +660,7 @@ const SOLO_PAD={arenoso:[9.2,5,1.6],medio:[22,11,1.4],argiloso:[34,20,1.2]};
 const CAMP=[['esp','Espessura','m'],['cc','Capacidade de campo','%'],['pmp','Ponto de murchamento','%'],['da','Densidade aparente','g/cm³']];
 const INFO={esp:'Altura da camada, em metros.',cc:'Quanto de água o solo segura depois de drenar.',pmp:'Abaixo disso a planta não consegue puxar água.',da:'Peso do solo seco por volume.'};
 function camadasPad(cls){const [cc,pmp,da]=SOLO_PAD[cls];return [0,1,2,3].map(()=>({esp:'0,1',cc:String(cc).replace('.',','),pmp:String(pmp).replace('.',','),da:String(da).replace('.',',')}))}
+const semAc=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const num=v=>+String(v).replace(',','.');
 const linhaVazia=c=>CAMP.every(([k])=>String(c[k]).trim()==='');
 const linhaOk=c=>CAMP.every(([k])=>String(c[k]).trim()!==''&&!isNaN(num(c[k]))&&num(c[k])>0)&&num(c.cc)>num(c.pmp);
@@ -674,7 +694,9 @@ const FONTES=[['rio','Rio ou córrego'],['represa','Represa ou barragem'],['poco
 /* 4b culturas da fazenda */
 SCREENS.push({id:'cults',step:2,label:'Fazenda',
  body:()=>fala('E o que você <b>planta</b> na fazenda? Marca todas as culturas. Depois é só escolher qual está em cada parcela.')+
- `<div class="body"><div class="grid g3">${CULTURAS.map(c=>`<button class="opt ${S.culturas.includes(c.id)?'on':''}" data-a="cults" data-v="${c.id}" aria-pressed="${S.culturas.includes(c.id)}" style="align-items:center;text-align:center;padding:10px 6px">${CULT_IC(c.cor)}<div class="t" style="font-size:14px">${c.n}</div></button>`).join('')}</div>
+ `<div class="body"><label class="field busca" style="margin-bottom:12px"><span>Pesquisar cultura</span><input id="buscaCult" type="search" autocomplete="off" placeholder="Ex.: soja, café, tomate" value="${esc(S.buscaCult||'')}"></label>
+ <div class="grid g3" id="gridCult">${CULTURAS.filter(c=>c.id!=='outra').map(c=>`<button class="opt ${S.culturas.includes(c.id)?'on':''}" data-a="cults" data-n="${semAc(c.n)}" ${S.buscaCult&&!semAc(c.n).includes(semAc(S.buscaCult))?'hidden':''} data-v="${c.id}" aria-pressed="${S.culturas.includes(c.id)}" style="align-items:center;text-align:center;padding:10px 6px">${CULT_IC(c.cor)}<div class="t" style="font-size:14px">${c.n}</div></button>`).join('')}</div>
+ <p class="hint" id="semCult" ${S.buscaCult&&!CULTURAS.some(c=>c.id!=='outra'&&semAc(c.n).includes(semAc(S.buscaCult)))?'':'hidden'}>Não achei essa cultura. <button class="lk" data-a="cults" data-v="outra">Marcar como Outra</button></p>
  <p class="hint">${S.culturas.length?`${S.culturas.length} ${S.culturas.length>1?'culturas marcadas':'cultura marcada'}: ${S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')}.`:'Pode marcar mais de uma.'}</p></div>`,
  ok:()=>S.culturas.length>0});
 
@@ -718,10 +740,7 @@ SCREENS.push({id:'parc',step:4,label:'Parcelas',
  ok:()=>okParc()});
 
 /* 6b cultura */
-SCREENS.push({id:'cult',step:4,label:'Plantio',
- body:()=>telaCult(),
- foot:()=>`<button class="cta" data-a="next" ${okCult()?'':'disabled'}>Continuar</button>`,
- ok:()=>okCult()});
+/* plantio agora fica no card de cada parcela */
 
 /* 7 revisão */
 SCREENS.push({id:'rev',step:5,label:'Revisão',
@@ -787,16 +806,21 @@ function telaEq(){
  if(!e){ // lista
   if(!S.eqs.length)return fala('Agora a parte que eu mais gosto: os <b>equipamentos</b>. Qual sistema de irrigação você usa? Se tiver mais de um, a gente cadastra um de cada vez.')+gridTipos();
   return fala(`Show! ${S.eqs.length>1?'Esses são os equipamentos':'Esse é o equipamento'} da ${esc(S.fazenda)}. Tem <b>mais algum</b>?`)+
-   `<div class="body"><div class="list">${S.eqs.map((q,i)=>`<div class="eq"><div class="ic">${IC[CAT[q.tipo].icon]}</div><div><b>${esc(q.nome)}</b><span>${esc(marcaObj(q).nome)} ${esc(modeloObj(q).nome)} · ${resumoEq(q)}</span></div><button class="x" data-a="delEq" data-v="${i}">Remover</button></div>`).join('')}</div>
+   `<div class="body"><div class="list">${S.eqs.map((q,i)=>`<div class="eq"><div class="ic">${IC[CAT[q.tipo].icon]}</div><div><b>${esc(q.nome)}</b><span>${esc(nomeFab(q))} · ${resumoEq(q)}</span></div><button class="x" data-a="delEq" data-v="${i}">Remover</button></div>`).join('')}</div>
    <h2>Adicionar outro</h2>${gridTipos(true)}</div>`;
  }
  const t=CAT[e.tipo];
  if(S.eqStep===0){ // marca
-  return fala(`${t.nome}. De qual <b>fabricante</b>?`)+`<div class="body"><div class="grid">${t.marcas.map(m=>`<button class="opt ${e.marca===m.id?'on':''}" data-a="marca" data-v="${m.id}"><div class="t">${m.nome}</div><div class="d">${m.modelos.length} ${m.modelos.length>1?'modelos':'modelo'}</div></button>`).join('')}</div></div>`;
+  return fala(`${t.nome}. De qual <b>fabricante</b>?`)+`<div class="body"><div class="grid">${t.marcas.filter(m=>m.id!=='outro').map(m=>`<button class="opt ${e.marca===m.id?'on':''}" data-a="marca" data-v="${m.id}"><div class="t">${m.nome}</div><div class="d">${m.modelos.length} ${m.modelos.length>1?'modelos':'modelo'}</div></button>`).join('')}</div>${naoLista()}</div>`;
+ }
+ if(S.eqStep===1&&e.custom){
+  return fala('Sem problema. Me diz o <b>fabricante</b> e o <b>modelo</b> do jeito que está na plaqueta. Os dados técnicos você ajusta no próximo passo.')+
+  `<div class="body"><div class="fields"><label class="field"><span>Fabricante</span><input data-cf="fab" value="${esc(e.fab||'')}" placeholder="Ex.: Irrigabrasil"></label><label class="field"><span>Modelo</span><input data-cf="mod" value="${esc(e.mod||'')}" placeholder="Ex.: Pivô 6 polegadas"></label></div>
+  <p class="hint">A equipe do Smart Grower confere a ficha técnica depois e, se precisar, inclui esse modelo na lista.</p></div>`;
  }
  if(S.eqStep===1){ // modelo
   const m=marcaObj(e);
-  return fala(`Qual <b>modelo</b> ${m.nome==='Outra marca'?'mais parece com o seu':'da '+esc(m.nome)}? Já tenho a ficha técnica de cada um.`)+`<div class="body"><div class="list">${m.modelos.map(o=>`<button class="opt ${e.modelo===o.id?'on':''}" data-a="modelo" data-v="${o.id}"><div class="t">${o.nome}</div><div class="d">${o.ficha}</div></button>`).join('')}</div></div>`;
+  return fala(`Qual <b>modelo</b> ${m.nome==='Outra marca'?'mais parece com o seu':'da '+esc(m.nome)}? Já tenho a ficha técnica de cada um.`)+`<div class="body"><div class="list">${m.modelos.map(o=>`<button class="opt ${e.modelo===o.id?'on':''}" data-a="modelo" data-v="${o.id}"><div class="t">${o.nome}</div><div class="d">${o.ficha}</div></button>`).join('')}</div>${naoLista(m.nome)}</div>`;
  }
  if(S.eqStep===2)return configEq(e);
  if(S.eqStep===3)return telaLocal(e);
@@ -807,6 +831,8 @@ function telaEq(){
    <div class="fields" style="margin-top:12px"><label class="field"><span>Ou escreva outro nome</span><input id="eqnome" placeholder="Ex.: Pivô da Baixada" value="${sug.includes(e.nome)?'':esc(e.nome)}"></label></div></div>`;
  }
 }
+function naoLista(fab){return `<button class="opt row" data-a="naoLista" data-v="${esc(fab||'')}" style="width:100%;margin-top:12px;border:2px dashed var(--line);background:transparent;box-shadow:none"><div><div class="t">Meu equipamento não está na lista</div><div class="d">Você informa o ${fab?'modelo':'fabricante e o modelo'} e ajusta os dados</div></div></button>`}
+const nomeFab=q=>q.custom?`${q.fab} ${q.mod}`:`${marcaObj(q).nome} ${modeloObj(q).nome}`;
 function gridTipos(small){
  return `<div class="${small?'':'body'}"><div class="grid">${Object.entries(CAT).map(([k,t])=>`<button class="opt" data-a="tipo" data-v="${k}">${IC[t.icon]}<div class="t">${t.nome}</div><div class="d">${t.desc}</div></button>`).join('')}</div></div>`;
 }
@@ -835,7 +861,7 @@ function configEq(e){
   const c=e.tipo==='pivo'?calcPivo(e):calcLinear(e);
   if(!e.vazao)e.vazao=Math.max(20,Math.round(c.area*10*6/21/5)*5);
   const c2=e.tipo==='pivo'?calcPivo(e):calcLinear(e);
-  return fala(`Já peguei a ficha do <b>${esc(m.nome)}</b>. Agora só o que é <b>do seu</b> equipamento. Na dúvida, deixa como está que eu ajusto depois.`)+
+  return fala(`${e.custom?`Agora as medidas do <b>${esc(nomeFab(e))}</b>. Comecei com valores típicos, ajuste pelo que está no equipamento.`:`Já peguei a ficha do <b>${esc(m.nome)}</b>. Agora só o que é <b>do seu</b> equipamento.`} Na dúvida, deixa como está que eu ajusto depois.`)+
   `<div class="body">${fichaBox(m)}
   <h2>Tamanho</h2>${stp('torres','Torres móveis','Conte as torres com rodas',e.torres)}
   <h2>Comprimento de cada lance</h2>${chipsF('lance',m.lances,e.lance,v=>fmt(v,1).replace(',0','')+' m')}
@@ -952,11 +978,12 @@ function areaPoli(c){const lat0=c.reduce((a,p)=>a+p[0],0)/c.length;const k=Math.
 const centro=c=>[c.reduce((a,p)=>a+p[0],0)/c.length,c.reduce((a,p)=>a+p[1],0)/c.length];
 function syncCampos(e){const ok=camposOk(e);if(ok.length){e.area=+ok.reduce((a,c)=>a+areaPoli(c),0).toFixed(1);if(!e.locManual)e.loc=centro(ok[0])}}
 const naParc=()=>SCREENS[S.i]&&SCREENS[S.i].id==='parc';
-const mapEq=()=>naParc()?S.eqs[pIdx]:S.cur;
+const mapEq=()=>naFaz()?FAZ_EQ:naParc()?S.eqs[pIdx]:S.cur;
 const PIVOT=e=>e.tipo==='pivo';
-function viewC(e){return S.mv||e.loc||locPadrao(S.eqs.length)}
+function viewC(e){if(e&&e.tipo==='faz')return S.mv||S.gps||[-15.6,-49.5];return S.mv||e.loc||locPadrao(S.eqs.length)}
 function desenhaMapa(){
- const e=mapEq();const m=$('#map');if(!e||!m)return;const W=m.clientWidth,H=m.clientHeight;
+ const e=mapEq();const m=$('#map');if(!e||!m)return;
+ if(e.tipo==='faz'){if(!S.gps&&!S.fazZ){MZ=4;S.fazZ=1}}else if(MZ<12)MZ=15;const W=m.clientWidth,H=m.clientHeight;
  const c0=viewC(e);const [cx,cy]=ll2px(c0[0],c0[1],MZ);const x0=cx-W/2,y0=cy-H/2;
  const t0x=Math.floor(x0/TILE),t1x=Math.floor((x0+W)/TILE),t0y=Math.floor(y0/TILE),t1y=Math.floor((y0+H)/TILE);let h='';
  for(let ty=t0y;ty<=t1y;ty++)for(let tx=t0x;tx<=t1x;tx++){h+=`<img alt="" draggable="false" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${MZ}/${ty}/${tx}" style="left:${tx*TILE-x0}px;top:${ty*TILE-y0}px">`}
@@ -982,6 +1009,7 @@ function desenhaMapa(){
     if(cur)pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="${col}" stroke-width="2.5"/>`);
     if(pts.length>=3){const ct=sp(centro(q.poly));g+=`<text x="${ct[0]}" y="${ct[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="12.5" font-weight="900" style="paint-order:stroke;stroke:#0009;stroke-width:3">${esc(q.nome)}</text>`}});
   }
+ }else if(e.tipo==='faz'){
  }else if(LOCAL(e)){
   (e.campos||[]).forEach((c,k)=>{const pts=c.map(sp);const col=COR_P[k%6];const cur=k===e.campos.length-1&&!e.fechado;
    if(pts.length>=3)g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2.5" ${cur?'stroke-dasharray="6 4"':''}/>`;
@@ -1000,12 +1028,15 @@ function desenhaMapa(){
  document.addEventListener('pointerdown',ev=>{const m=ev.target.closest('#map');if(!m||ev.target.closest('button'))return;const e=mapEq();const c0=viewC(e);drag={x:ev.clientX,y:ev.clientY,p:ll2px(c0[0],c0[1],MZ),mov:false};m.setPointerCapture(ev.pointerId)});
  document.addEventListener('pointermove',ev=>{if(!drag)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(!drag.mov&&Math.hypot(dx,dy)<6)return;drag.mov=true;$('#map').classList.add('drag');
   const e=mapEq();S.mv=px2ll(drag.p[0]-dx,drag.p[1]-dy,MZ);
-  if(!naParc()&&(!LOCAL(e)||!camposOk(e).length)){e.loc=S.mv;e.locManual=false;const la=$('#lat'),lo=$('#lon');if(la){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}const msg=$('#coordMsg');if(msg)msg.textContent='Marcado pelo mapa.'}
+  if(e.tipo==='faz'){S.gps=S.mv}
+  else if(!naParc()&&(!LOCAL(e)||!camposOk(e).length)){e.loc=S.mv;e.locManual=false;const la=$('#lat'),lo=$('#lon');if(la){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}const msg=$('#coordMsg');if(msg)msg.textContent='Marcado pelo mapa.'}
   desenhaMapa()});
  const fim=ev=>{if(!drag)return;const d=drag;drag=null;const m=$('#map');if(m)m.classList.remove('drag');
   if(!d.mov&&ev.type==='pointerup'&&m&&naParc()){const e=mapEq();if(!PIVOT(e)){const r=m.getBoundingClientRect();const [cx,cy]=d.p;const pt=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);
    const q=e.parcelas[S.pSel||0];q.poly=q.poly||[];q.poly.push(pt);if(q.poly.length>=3)q.area=+areaPoli(q.poly).toFixed(1);if(q.poly.length===3)render(true);else desenhaMapa()}}
-  else if(!d.mov&&ev.type==='pointerup'&&m){const e=S.cur;if(LOCAL(e)&&S.desenho){const r=m.getBoundingClientRect();const [cx,cy]=d.p;const pt=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);
+  else if(d.mov&&naFaz()){geoRev()}
+  else if(!d.mov&&ev.type==='pointerup'&&m&&naFaz()){const r=m.getBoundingClientRect();const [cx,cy]=d.p;S.gps=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);S.mv=S.gps;desenhaMapa();geoRev()}
+  else if(!d.mov&&ev.type==='pointerup'&&m){const e=S.cur;if(e&&LOCAL(e)&&S.desenho){const r=m.getBoundingClientRect();const [cx,cy]=d.p;const pt=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);
    if(!e.campos||!e.campos.length||e.fechado){e.campos=e.campos||[];e.campos.push([]);e.fechado=false}e.campos[e.campos.length-1].push(pt);syncCampos(e);
    const la=$('#lat'),lo=$('#lon');if(la&&e.loc){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}desenhaMapa()}}
   refreshFoot()};
@@ -1016,7 +1047,7 @@ function okEq(){
  const e=S.cur;
  if(!e)return S.eqs.length>0;
  if(S.eqStep===0)return !!e.marca;
- if(S.eqStep===1)return !!e.modelo;
+ if(S.eqStep===1)return e.custom?!!((e.fab||'').trim()&&(e.mod||'').trim()):!!e.modelo;
  if(S.eqStep===2){if(e.tipo==='pivo'||e.tipo==='linear')return !!e.emissor;return true}
  if(S.eqStep===3)return !!e.loc||camposOk(e).length>0;
  if(S.eqStep===4)return e.nome.trim().length>=2;
@@ -1061,7 +1092,7 @@ function telaParc(){
  const e=S.eqs[pIdx];if(!e)return '';if(!e.parcelas)dividir(e,1);if(PIVOT(e)&&e.parcelas.some(q=>q.ini==null))dividir(e,e.parcelas.length);if(PIVOT(e))areasPivo(e);
  e.parcelas.forEach(q=>{if(q.cultura&&!S.culturas.includes(q.cultura))q.cultura='';if(!q.cultura&&S.culturas.length===1)q.cultura=S.culturas[0];if(q.agua&&!S.aguas.some(w=>w.nome===q.agua))q.agua='';if(!q.agua&&S.aguas.length===1)q.agua=S.aguas[0].nome});
  const n=e.parcelas.length,tot=areaEq(e);
- return fala(`${S.eqs.length>1&&!S.only?`(${pIdx+1} de ${S.eqs.length}) `:''}Agora as <b>parcelas</b> do <b>${esc(e.nome)}</b>. Parcela é cada pedaço com uma cultura e um plantio. Se é tudo uma lavoura só, deixa 1. Em cada parcela, escolha a cultura e a água.`)+
+ return fala(`${S.eqs.length>1&&!S.only?`(${pIdx+1} de ${S.eqs.length}) `:''}Agora as <b>parcelas</b> do <b>${esc(e.nome)}</b>. Parcela é cada pedaço com uma cultura e um plantio. Se é tudo uma lavoura só, deixa 1. Em cada parcela, escolha a cultura, a água e quando plantou.`)+
  `<div class="body"><div class="spec" style="display:flex;gap:14px;align-items:center">${e.tipo==='pivo'?pizza(e):''}<div style="flex:1"><b>${esc(e.nome)}</b><br>${fmt(tot,1)} ha no total${e.tipo!=='pivo'?`<div style="margin-top:8px">${barras(e)}</div>`:''}</div></div>
  <h2>Quantas parcelas?</h2><div class="chips">${[1,2,3,4,5,6].map(k=>`<button class="chip sm ${n===k?'on':''}" data-a="nparc" data-v="${k}">${k}</button>`).join('')}</div>
  ${n>1?`<p class="hint">${PIVOT(e)?'Comecei com partes iguais. Digite o <b>ângulo de início e de fim</b> de cada parcela, como aparece no painel do pivô, no sentido horário.':'Desenhe cada parcela no mapa abaixo.'}</p>`:''}
@@ -1069,6 +1100,7 @@ function telaParc(){
   <label class="field" style="flex:1;padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Nome da parcela</span><input data-pn="${k}" value="${esc(q.nome)}"></label></div>
   <div style="margin-top:8px"><div class="hint" style="margin:0 2px 6px">${q.cultura?'Cultura':'<b style="color:var(--orange)">Escolha a cultura desta parcela</b>'}</div><div class="chips">${S.culturas.map(id=>{const c=CULTURAS.find(x=>x.id===id);return `<button class="chip sm ${q.cultura===id?'on':''}" data-a="pcult" data-k="${k}" data-v="${id}">${c.n}</button>`}).join('')}<button class="chip sm" data-a="maisCult" style="border-style:dashed">+ Outra</button></div></div>
   <div style="margin-top:8px"><div class="hint" style="margin:0 2px 6px">${q.agua?'Água':'<b style="color:var(--orange)">Escolha a água desta parcela</b>'}</div><div class="chips">${S.aguas.map(w=>`<button class="chip sm ${q.agua===w.nome?'on':''}" data-a="pAgua" data-k="${k}" data-v="${esc(w.nome)}">${esc(w.nome)}</button>`).join('')}</div></div>
+  <div style="margin-top:8px"><div class="hint" style="margin:0 2px 6px">${q.plantioSet?'Plantio':'<b style="color:var(--orange)">Quando plantou?</b>'}</div><div class="chips"><button class="chip sm ${q.plantioSet&&!q.plantio?'on':''}" data-a="pPlant" data-k="${k}" data-v="">Ainda vou plantar</button><button class="chip sm ${q.plantio?'on':''}" data-a="pickDate" data-k="${k}">${q.plantio?dataBR(q.plantio):'Escolher a data'}</button></div></div>
   ${PIVOT(e)?`<div class="two" style="margin-top:8px"><label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de início</span><input inputmode="numeric" data-ang="ini" data-k="${k}" value="${q.ini??''}" placeholder="0"></label>
    <label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de fim</span><input inputmode="numeric" data-ang="fim" data-k="${k}" value="${q.fim??''}" placeholder="180"></label></div>
    <div class="hint" style="margin:6px 2px 0">${spanP(q)}° de volta · <b data-pa-lbl="${k}">${fmt(q.area,1)}</b> ha</div>`:
@@ -1085,7 +1117,7 @@ function telaParc(){
  :`<p class="hint">Escolha a parcela em <b>Desenhar</b> e toque nos cantos dela no mapa. A área de cada parcela vem do desenho.</p><div class="chips" style="margin-top:6px"><button class="chip sm" id="pDesfaz" data-a="pDesfaz">Desfazer ponto</button><button class="chip sm" data-a="pApaga">Apagar parcela ${(S.pSel||0)+1}</button></div>`}
  </div>`;
 }
-function okParc(){const e=S.eqs[pIdx];if(!e||!e.parcelas||!e.parcelas.every(q=>q.nome.trim().length>0&&q.cultura&&S.culturas.includes(q.cultura)&&q.agua&&S.aguas.some(w=>w.nome===q.agua)))return false;if(PIVOT(e))return !!e.loc&&e.parcelas.every(q=>spanP(q)>0)&&!sobrepoe(e).over;return e.parcelas.every(q=>q.poly&&q.poly.length>=3)}
+function okParc(){const e=S.eqs[pIdx];if(!e||!e.parcelas||!e.parcelas.every(q=>q.nome.trim().length>0&&q.cultura&&S.culturas.includes(q.cultura)&&q.agua&&S.aguas.some(w=>w.nome===q.agua)&&q.plantioSet))return false;if(PIVOT(e))return !!e.loc&&e.parcelas.every(q=>spanP(q)>0)&&!sobrepoe(e).over;return e.parcelas.every(q=>q.poly&&q.poly.length>=3)}
 
 /* cultura por parcela */
 let cultIdx=0;
@@ -1113,7 +1145,7 @@ function telaRev(){
  `<div class="body">
  ${sec('Você','voce',row('Nome',esc(S.nome))+row('WhatsApp',esc(S.zap))+row('E-mail',esc(S.email)))}
  ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',S.solo==='nsei'?'Mapa de solos da região':`${esc(S.soloNome)} · ${soloN} · ${S.camadas.filter(linhaOk).length} camadas`,'solo')+S.aguas.map(w=>row('Água',`${esc(w.nome)} · ${FONTES.find(x=>x[0]===w.tipo)[1]} · CE ${w.ce===-1?'não sei':fmt(w.ce,1)+' dS/m'}`,'agua')).join('')+row('Culturas',S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')||'—','cults'))}
- ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+row('Estação meteorológica',S.est.tem?`${esc((ESTS.find(x=>x.id===S.est.marca)||{n:''}).n)} ${esc(((ESTS.find(x=>x.id===S.est.marca)||{m:[]}).m.find(x=>x[0]===S.est.modelo)||['',''])[1])} · ${esc(S.est.nome)}`:'Estação virtual','est')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
+ ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(nomeFab(e))} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+row('Estação meteorológica',S.est.tem?`${esc((ESTS.find(x=>x.id===S.est.marca)||{n:''}).n)} ${esc(((ESTS.find(x=>x.id===S.est.marca)||{m:[]}).m.find(x=>x[0]===S.est.modelo)||['',''])[1])} · ${esc(S.est.nome)}`:'Estação virtual','est')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
  ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${esc(q.agua||'sem água')} · ${fmt(q.area,1)} ha${q.poly&&q.poly.length>=3||q.setor?' · no mapa':''} · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
  </div>`;
 }
@@ -1139,7 +1171,7 @@ function demo(){
  const id=SCREENS[S.i].id;const hoje=new Date();const iso=n=>{const x=new Date(hoje);x.setDate(x.getDate()-n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
  if(id==='voce'){S.nome='João Ribeiro';S.zap='(34) 99999-0000';S.email='joao@fazendaboavista.com.br'}
  if(id==='cod'){S.codigo='482915'.split('')}
- if(id==='faz'){S.fazenda='Fazenda Boa Vista';S.uf='MG';S.cidade='Unaí';S.gps=[-16.5131,-46.8816]}
+ if(id==='faz'){S.fazenda='Fazenda Boa Vista';S.uf='MG';S.cidade='Unaí';S.gps=[-16.5131,-46.8816];S.mv=S.gps;MZ=15}
  if(id==='solo'){S.solo='argiloso';S.soloNome='Latossolo vermelho da sede';S.camadas=[{esp:'0,2',cc:'34',pmp:'20',da:'1,2'},{esp:'0,2',cc:'33',pmp:'19',da:'1,25'},{esp:'0,2',cc:'32',pmp:'19',da:'1,3'},{esp:'0,2',cc:'31',pmp:'18',da:'1,3'}]}
  if(id==='agua'){S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400},{nome:'Poço 1',tipo:'poco',ce:1.2,outorga:'andamento',vazao:60}]}
  if(id==='cults'){S.culturas=['soja','milho','cafe']}
@@ -1152,7 +1184,7 @@ function demo(){
  }
  if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Parcela 1';e.parcelas[1].nome='Parcela 2';e.parcelas[0].cultura='soja';e.parcelas[1].cultura='milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
   if(e&&!PIVOT(e)){const cs=camposOk(e);const c=e.loc||locPadrao(pIdx);e.parcelas.forEach((q,k)=>{if(!q.poly||q.poly.length<3){q.poly=(cs[k]||demoCampo([c[0]-k*.0032,c[1]],k)).map(p=>p.slice());q.area=+areaPoli(q.poly).toFixed(1)}})}
-  if(e){if(!S.culturas.length)S.culturas=['soja','milho','cafe'];if(!S.aguas.some(aguaOk))S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400}];e.parcelas.forEach((q,k)=>{if(!q.agua||!S.aguas.some(w=>w.nome===q.agua))q.agua=S.aguas[PIVOT(e)?0:S.aguas.length-1].nome;if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
+  if(e){if(!S.culturas.length)S.culturas=['soja','milho','cafe'];if(!S.aguas.some(aguaOk))S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400}];e.parcelas.forEach((q,k)=>{if(!q.plantioSet){q.plantio=iso(20+k*12);q.plantioSet=true}if(!q.agua||!S.aguas.some(w=>w.nome===q.agua))q.agua=S.aguas[PIVOT(e)?0:S.aguas.length-1].nome;if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
  if(id==='cult'){const cs=S.culturas.length?S.culturas:['soja'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
  if(id==='plano'){S.pag=S.pag||'cartao'}
  if(id==='pag'){S.doc='123.456.789-09';if(S.pag==='cartao')S.cc={num:'4111 1111 1111 1111',nome:'JOAO R SILVA',val:'12/29',cvv:'123'}}
@@ -1174,7 +1206,7 @@ function render(keepScroll){
 }
 const DEMO_OFF=['ini','rev','done'];
 const demoBtn=()=>DEMO_OFF.includes(SCREENS[S.i].id)?'':`<button class="demo" data-a="demo">⚡ Preencher exemplo <small>protótipo</small></button>`;
-const GUIA=[['Você',[['voce','Dados'],['cod','Código']]],['Fazenda',[['faz','Fazenda'],['solo','Solo e camadas'],['agua','Água'],['cults','Culturas']]],['Equipamentos',[['eq','Equipamentos'],['est','Estação']]],['Parcelas',[['parc','Parcelas'],['cult','Plantio']]],['Fechamento',[['rev','Revisão'],['plano','Plano'],['pag','Pagamento'],['done','Tudo pronto']]]];
+const GUIA=[['Você',[['voce','Dados'],['cod','Código']]],['Fazenda',[['faz','Fazenda'],['solo','Solo e camadas'],['agua','Água'],['cults','Culturas']]],['Equipamentos',[['eq','Equipamentos'],['est','Estação']]],['Parcelas',[['parc','Parcelas']]],['Fechamento',[['rev','Revisão'],['plano','Plano'],['pag','Pagamento'],['done','Tudo pronto']]]];
 function guia(){const g=document.getElementById('guia');if(!g)return;const cur=SCREENS[S.i].id;
  g.innerHTML=`<button class="${cur==='ini'?'on':''}" data-g="ini" style="margin:0 6px">Boas-vindas</button>`+GUIA.map(([t,it],k)=>`<div class="g-t"><em>${k+1}</em>${t}</div><div class="g-l">${it.map(([id,n])=>`<button class="${cur===id?'on':''}" data-g="${id}">${n}</button>`).join('')}</div>`).join('')+`<a class="g-app" href="uso/">App de uso (timeline e menu) →</a>`}
 function pular(id){const alvo=ix(id);if(alvo<0)return;S.ret=null;S.only=null;S.editEq=null;S.afterDone=false;
@@ -1229,7 +1261,7 @@ document.addEventListener('click',ev=>{
    if(k==='eq'){S.ret=r;S.editEq=+n;S.cur=JSON.parse(JSON.stringify(S.eqs[+n]));S.eqStep=2;go(ix('eq'));return}
    if(k==='addEq'){S.cur=null;S.eqStep=0;go(ix('eq'));return}
    if(k==='parc'){S.ret=r;S.only='parc';pIdx=+n;S.mv=null;S.pSel=0;go(ix('parc'));return}
-   if(k==='cult'){S.ret=r;S.only='cult';cultIdx=+n;go(ix('cult'));return}
+   if(k==='cult'){const it=PL()[+n];S.ret=r;S.only='parc';pIdx=it?it.ei:0;S.mv=null;S.pSel=0;go(ix('parc'));return}
    return;}
   case 'editarTudo':S.afterDone=true;go(ix('rev'));return;
   case 'salvarRev':S.afterDone=false;go(ix('done'));return;
@@ -1246,15 +1278,15 @@ document.addEventListener('click',ev=>{
   case 'novoCampo':{const e=S.cur;e.fechado=true;S.desenho=true;render(true);return}
   case 'desfazPt':{const e=S.cur;const c=e.campos[e.campos.length-1];if(c&&c.length){c.pop();if(!c.length){e.campos.pop();e.fechado=true}}else if(e.campos.length){e.campos.pop()}syncCampos(e);render(true);return}
   case 'limpaCampos':{const e=S.cur;e.campos=[];e.fechado=false;render(true);return}
-  case 'mz':MZ=Math.max(12,Math.min(18,MZ+(+v)));desenhaMapa();return;
+  case 'mz':MZ=Math.max(naFaz()?4:12,Math.min(18,MZ+(+v)));desenhaMapa();return;
+  case 'corrigeLoc':S.locManual=true;render(true);return;
   case 'gpsEq':{const e=S.cur;const fill=()=>{const la=$('#lat'),lo=$('#lon');if(la){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}refreshFoot()};const ok=pos=>{e.loc=[pos.coords.latitude,pos.coords.longitude];MZ=17;desenhaMapa();fill()};
    const simula=()=>{const c0=e.loc||locPadrao(S.eqs.length);e.loc=[c0[0]+(Math.random()-.5)*.002,c0[1]+(Math.random()-.5)*.002];desenhaMapa();fill()};
    try{navigator.geolocation.getCurrentPosition(ok,simula,{enableHighAccuracy:true,timeout:6000})}catch(_){simula()}
    b.querySelector('span').textContent='Localização do GPS marcada';return;}
-  case 'gps':
-   S.gps=[-16.5131+(Math.random()-.5)*.002,-46.8816+(Math.random()-.5)*.002];
-   if(!S.uf){S.uf='MG';S.cidade='Unaí'}
-   render(true);return;
+  case 'gps':{const ok=pos=>{S.gps=[pos.coords.latitude,pos.coords.longitude];S.mv=S.gps;MZ=15;desenhaMapa();geoRev()};
+   const simula=()=>{S.gps=[-16.5131+(Math.random()-.5)*.002,-46.8816+(Math.random()-.5)*.002];S.mv=S.gps;MZ=15;desenhaMapa();geoRev()};
+   try{navigator.geolocation.getCurrentPosition(ok,simula,{timeout:6000})}catch(_){simula()}return}
   case 'uf':S.uf=v;S.cidade='';S.busca='';render(true);return;
   case 'cidade':S.cidade=v;S.busca=v;render(true);return;
   case 'trocacid':S.cidade='';S.busca='';render(true);setTimeout(()=>$('#busca')&&$('#busca').focus(),50);return;
@@ -1276,12 +1308,14 @@ document.addEventListener('click',ev=>{
   case 'estSede':S.est.lat=String(S.gps[0]).replace('.',',');S.est.lon=String(S.gps[1]).replace('.',',');render(true);return;
   case 'maisCult':S.ret=S.i;S.only='cults';go(ix('cults'));return;
   case 'tipo':S.cur=novoEq(v);S.eqStep=0;render();return;
-  case 'marca':e.marca=v;e.modelo=null;S.eqStep=1;render();return;
+  case 'marca':e.marca=v;e.modelo=null;e.custom=false;S.eqStep=1;render();return;
+  case 'naoLista':e.custom=true;e.marca='outro';e.modelo='gen';e.fab=v||e.fab||'';e.mod='';S.eqStep=1;render();return;
   case 'modelo':
    e.modelo=v;S.eqStep=2;
    Object.assign(e,novoEq(e.tipo),{marca:e.marca,modelo:v});
    render();return;
   case 'eqnext':
+   if(S.eqStep===1&&e.custom){const k={fab:e.fab,mod:e.mod};Object.assign(e,novoEq(e.tipo),{marca:'outro',modelo:'gen',custom:true},k)}
    if(S.eqStep<4){if(S.eqStep===2){S.mv=null;S.desenho=LOCAL(e);MZ=LOCAL(e)?16:15}S.eqStep++;if(S.eqStep===4&&!e.nome)e.nome=nomesSug(e)[0];render();return}
    if(S.editEq!=null){const old=S.eqs[S.editEq];e.parcelas=old.parcelas;ajustaArea(e);S.eqs[S.editEq]=e;S.editEq=null;S.cur=null;S.eqStep=0;const r=S.ret;S.ret=null;go(r);return}
    S.eqs.push(e);S.cur=null;S.eqStep=0;render();return;
@@ -1306,7 +1340,8 @@ document.addEventListener('click',ev=>{
    picker({title:'Estado',cols:[{items:UF_ORD.map(u=>UFN[u]),value:cur}],onDone:([k])=>{const u=UF_ORD[k];if(u!==S.uf){S.uf=u;S.cidade=''}render(true)}});return;}
   case 'pickCid':{if(!S.uf)return;const l=MUN[S.uf].split('|');const cur=Math.max(0,l.indexOf(S.cidade));
    picker({title:'Município · '+S.uf,cols:[{items:l,value:cur}],onDone:([k])=>{S.cidade=l[k];render(true)}});return;}
-  case 'pickDate':{const q=PL()[cultIdx].p;const now=new Date();const base=q.plantio?new Date(q.plantio+'T12:00'):now;
+  case 'pPlant':{const q=S.eqs[pIdx].parcelas[+b.dataset.k];q.plantio='';q.plantioSet=true;render(true);return}
+  case 'pickDate':{const q=b.dataset.k!=null?S.eqs[pIdx].parcelas[+b.dataset.k]:PL()[cultIdx].p;const now=new Date();const base=q.plantio?new Date(q.plantio+'T12:00'):now;
    const anos=[];for(let y=now.getFullYear()-2;y<=now.getFullYear()+1;y++)anos.push(String(y));
    const dias=[];for(let d=1;d<=31;d++)dias.push(String(d));
    picker({title:'Data de plantio',cols:[{items:dias,value:base.getDate()-1,flex:.8},{items:MESES,value:base.getMonth(),flex:1.6,align:'left'},{items:anos,value:anos.indexOf(String(base.getFullYear())),flex:1}],
@@ -1348,6 +1383,8 @@ document.addEventListener('input',ev=>{
  if(t.dataset.zero){const e=S.eqs[pIdx];e.zero=+t.value;const o=$('#o_zero');if(o)o.textContent=t.value;document.querySelectorAll('[data-a=zero]').forEach(c=>c.classList.toggle('on',+c.dataset.v===e.zero));desenhaMapa();return}
  if(t.dataset.ang){const e=S.eqs[pIdx];const q=e.parcelas[+t.dataset.k];let v=t.value.replace(/\D/g,'').slice(0,3);t.value=v;if(v!==''){v=Math.min(360,+v);q[t.dataset.ang]=v===360?0:v;q.full=(q.ini===q.fim)}areasPivo(e);desenhaMapa();
   const lbl=t.closest('.spec').querySelector('.hint');if(lbl)lbl.innerHTML=`${spanP(q)}° de volta · <b data-pa-lbl="${t.dataset.k}">${fmt(q.area,1)}</b> ha`;const sm=$('#sobreMsg');if(sm)sm.innerHTML=msgSobre(e);refreshFoot();return}
+ if(t.dataset.cf){S.cur[t.dataset.cf]=t.value;refreshFoot();return}
+ if(t.id==='buscaCult'){S.buscaCult=t.value;const q=semAc(t.value);let n=0;document.querySelectorAll('#gridCult [data-n]').forEach(b=>{const ok=!q||b.dataset.n.includes(q);b.hidden=!ok;if(ok)n++});const sc=$('#semCult');if(sc)sc.hidden=!(q&&!n);return}
  if(t.dataset.sn){S.soloNome=t.value;refreshFoot();return}
  if(t.dataset.cam!==undefined){S.camadas[+t.dataset.cam][t.dataset.ck]=t.value.replace(/[^\d,.]/g,'');t.value=S.camadas[+t.dataset.cam][t.dataset.ck];refreshFoot();return}
  if(t.dataset.an!==undefined){const w=S.aguas[+t.dataset.an];const old=w.nome;w.nome=t.value;PL().forEach(it=>{if(old&&it.p.agua===old)it.p.agua=t.value});refreshFoot();return}

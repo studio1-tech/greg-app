@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#002B4A;--ink:#0d2b40;--ink2:#2E4A60;--mute:#5a6f7e;--line:#e1e7dc;--bg:#F5F7F0;--green:#4F7A12;--lime:#88B032;--lime2:#eef5df;--orange:#F29F3D;--card:#fff;--sep:var(--sep);--track:var(--track);--ph:#a9b6bf;--panel:#002B4A;--btn:#002B4A;--btnTxt:#fff;--btnG:#4F7A12;--btnGTxt:#fff;--icon:#4F7A12;--page:#e9eee3;--frame:#0b1b27;--err:#c0392b}
+:root{--navy:#002B4A;--ink:#0d2b40;--ink2:#2E4A60;--mute:#5a6f7e;--line:#e1e7dc;--bg:#F5F7F0;--green:#4F7A12;--lime:#88B032;--lime2:#eef5df;--orange:#F29F3D;--card:#fff;--sep:#e9eee4;--track:#dfe6d6;--ph:#a9b6bf;--panel:#002B4A;--btn:#002B4A;--btnTxt:#fff;--btnG:#4F7A12;--btnGTxt:#fff;--icon:#4F7A12;--page:#e9eee3;--frame:#0b1b27;--err:#c0392b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
@@ -376,6 +376,41 @@ html[data-theme=dark] .tl-t.warn .qb{color:#f6c58a}
 .guia button:hover,.guia a:hover{background:var(--lime2);color:var(--green)}
 .guia button.on{background:var(--btn);color:var(--btnTxt)}
 .guia .g-app{display:block;margin:8px 6px 2px;padding:10px 12px;border-radius:12px;background:var(--lime2);color:var(--green);font-weight:900}
+
+.stories{display:flex;gap:12px;overflow-x:auto;margin:10px -18px 2px;padding:4px 18px 6px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.st{flex:none;width:68px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:inherit;position:relative}
+.st-r{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(var(--cor) calc(var(--p)*1%),var(--track) 0);display:block}
+.st-i{width:100%;height:100%;border-radius:50%;background:var(--card);border:3px solid var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.st-i b{font-size:15px;font-weight:900;color:var(--navy);line-height:1}.st-i i{width:14px;height:4px;border-radius:2px}
+.st-n{font-size:12px;font-weight:900;color:var(--navy);white-space:nowrap}.st-e{font-size:10.5px;font-weight:700;color:var(--mute);white-space:nowrap;margin-top:-3px}
+.st-b{position:absolute;top:50px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9.5px;font-weight:900;background:#e0533d;color:#fff;border-radius:999px;padding:1px 6px;border:2px solid var(--bg);text-transform:uppercase;letter-spacing:.03em}
+.map{position:relative;height:280px;border-radius:20px;overflow:hidden;background:#3d4f2a;touch-action:none;cursor:grab;box-shadow:0 1px 0 var(--line)}
+.fmap{height:400px}
+.map .tiles{position:absolute;inset:0}.map .tiles img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
+.map .ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map .mz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.map .mz button{width:38px;height:38px;border:0;background:#fff;font-size:22px;font-weight:800;color:#002B4A;cursor:pointer}.map .mz button+button{border-top:1px solid #e5e5e5}
+.map .attr{position:absolute;right:8px;bottom:6px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000}
+
+/* alertas: só contorno no amarelo da gestão de irrigação do SG */
+:root{--sg-warn:#FFBE00}
+.tl-t.warn,html[data-theme=dark] .tl-t.warn{background:var(--card);color:var(--ink2);box-shadow:inset 0 0 0 2px var(--sg-warn)}
+.tl-t.warn b,html[data-theme=dark] .tl-t.warn b{color:var(--navy)}
+.tl-ic.warn{color:var(--sg-warn)}
+.tl-t.warn .qb,html[data-theme=dark] .tl-t.warn .qb{border-color:var(--sg-warn);color:var(--navy);background:transparent}
+.tl-t.warn .qb.sim,html[data-theme=dark] .tl-t.warn .qb.sim{background:var(--sg-warn);border-color:var(--sg-warn);color:#042b47}
+.q-ok.warn{color:#c99500}html[data-theme=dark] .q-ok.warn{color:var(--sg-warn)}
+.q-b{align-items:stretch}.q-b .qb{height:46px;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 12px;line-height:1}
+.tl-t.warn .qb:not(.sim){color:#b88a00!important}html[data-theme=dark] .tl-t.warn .qb:not(.sim){color:var(--sg-warn)!important}
+
+@keyframes sgAiSpin{to{transform:rotate(360deg)}}
+@keyframes sgAiBreath{0%,100%{opacity:.55}50%{opacity:.95}}
+.greg .ai-av{position:relative;flex:none;width:52px;height:52px;border-radius:50%;isolation:isolate;display:block}
+.greg .ai-av img{position:relative;width:100%;height:100%;display:block;border-radius:50%;border:2px solid var(--bg);box-shadow:none;animation:aiPop .5s cubic-bezier(.3,1.6,.5,1) both}
+.greg .ai-av::before,.greg .ai-av::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,#2f7dff,#35c6f4,#88B032,#c5e86c,#ff9a3c,#ffb766,#2f7dff);animation:sgAiSpin 1.6s linear infinite;z-index:-1}
+.greg .ai-av::after{inset:-8px;filter:blur(10px);animation:sgAiSpin 1.6s linear infinite,sgAiBreath 2.6s ease-in-out infinite}
+@keyframes aiPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.greg .ai-av::before,.greg .ai-av::after,.greg .ai-av img{animation:none}}
 </style>
 </head>
 <body>
@@ -449,12 +484,12 @@ const PRECO=4.9;
 
 const U={
  nome:'João Ribeiro',zap:'(34) 99999-0000',email:'joao@fazendaboavista.com.br',solo:'argiloso',pag:'cartao',aguas:[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400},{nome:'Poço 1',tipo:'poco',ce:1.2,outorga:'andamento',vazao:60}],fazenda:'Fazenda Boa Vista',cidade:'Unaí',uf:'MG',gps:[-16.5131,-46.8816],cartao:'1111',culturas:['soja','milho','cafe'],
- est:{nome:'Estação Sede',marca:'Davis Vantage Pro2',dados:'nuvem',temp:27,ur:58,vento:8,chuva24:0,et0:5.6,prev:20},
+ est:{loc:[-16.5098,-46.8790],nome:'Estação Sede',marca:'Davis Vantage Pro2',dados:'nuvem',temp:27,ur:58,vento:8,chuva24:0,et0:5.6,prev:20},
  eqs:[
-  {id:'p1',nome:'Pivô 1',tipo:'pivo',marca:'Valley 8000',ef:.85,lam100:4.4,volta100:14,
+  {id:'p1',nome:'Pivô 1',tipo:'pivo',loc:[-16.5131,-46.8816],raio:407,zero:30,marca:'Valley 8000',ef:.85,lam100:4.4,volta100:14,
    parc:[{id:'a',nome:'Parcela 1',agua:'Represa da sede',cultura:'soja',area:28.9,ini:0,fim:200,kc:1.05,fase:'Florescimento · 48 dias',D:3},
          {id:'b',nome:'Parcela 2',agua:'Represa da sede',cultura:'milho',area:23.1,ini:200,fim:0,kc:.85,fase:'V8 · 35 dias',D:.5}]},
-  {id:'g1',nome:'Gotejo 1',tipo:'gotejo',marca:'Netafim DripNet PC',ef:.92,mmh:1.6,setores:4,
+  {id:'g1',nome:'Gotejo 1',tipo:'gotejo',poly:[[-16.5196,-46.8756],[-16.5196,-46.8732],[-16.5219,-46.8732],[-16.5219,-46.8756]],marca:'Netafim DripNet PC',ef:.92,mmh:1.6,setores:4,
    parc:[{id:'c',nome:'Parcela 3',agua:'Poço 1',cultura:'cafe',area:6.2,kc:.95,fase:'Enchimento de grãos',D:1.5}]}],
  users:[
   {id:'u0',nome:'João Ribeiro',zap:'(34) 99999-0000',email:'joao@fazendaboavista.com.br',papel:'dono',eqs:'todos',alertas:true,st:'ativo',voce:true},
@@ -507,7 +542,7 @@ function recom(e,p){
  return r;
 }
 const hm=h=>{const t=Math.round(h*60);const H=Math.floor(t/60),M=t%60;return M?`${H} h ${String(M).padStart(2,'0')}`:`${H} h`};
-const umid=p=>{const s=estado(p);return Math.max(8,Math.min(100,Math.round(100-(s.D+s.etc*.5)/30*100)))};
+const umid=p=>{const s=estado(p);const e=U.eqs.find(x=>x.parc.includes(p));const gat=e&&e.tipo==='pivo'?8:5;const need=s.irr>0?Math.max(0,s.D):s.need;return Math.max(8,Math.min(100,Math.round(100-need/(gat*2)*100)))};
 
 /* ===================== fala do Greg ===================== */
 let typed='';
@@ -557,6 +592,7 @@ const IC2={
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke-linecap="round"/></svg>',
  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4 1.6 4.6 4.5"/></svg>',
+ mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 function topo(){
@@ -567,9 +603,41 @@ function topo(){
  <button class="ib" data-a="tema" aria-label="${dark?'Usar tema claro':'Usar tema escuro'}">${dark?IC.sun:IC.moon}</button></div>
  <div class="ttl"><b>${t}</b>${root&&S.tab==='tl'?`<span>${esc(U.fazenda)} · ${esc(U.cidade)}–${U.uf}</span>`:''}</div>`;
 }
-const TIT={users:'Usuários da fazenda',user:'Usuário',eFaz:'Dados da fazenda',eCult:'Culturas',eEqs:'Equipamentos e parcelas',eEq:'Editar equipamento',eEst:'Estação meteorológica',eConta:'Meus dados',ePag:'Pagamento',consumo:'Água e custos',lanc:'Lançar',chuva:'Lançar chuva',irr:'Lançar irrigação',novo:'Novo equipamento',novoOk:'Novo equipamento'};
+const TIT={mapa:'Mapa da fazenda',users:'Usuários da fazenda',user:'Usuário',eFaz:'Dados da fazenda',eCult:'Culturas',eEqs:'Equipamentos e parcelas',eEq:'Editar equipamento',eEst:'Estação meteorológica',eConta:'Meus dados',ePag:'Pagamento',consumo:'Água e custos',lanc:'Lançar',chuva:'Lançar chuva',irr:'Lançar irrigação',novo:'Novo equipamento',novoOk:'Novo equipamento'};
 
-function telaTL(){
+const corU=u=>u>=60?'#5fb63a':u>=40?'#f2a93b':'#e0533d';
+function stories(){return `<div class="stories" role="list" aria-label="Água no solo de cada parcela">${allParc().map(({e,p})=>{const u=umid(p);const r=recom(e,p);return `<button class="st" role="listitem" data-a="story" data-v="${e.id}" aria-label="${esc(p.nome)}, ${u}% de água no solo"><span class="st-r" style="--p:${u};--cor:${corU(u)}"><span class="st-i"><b>${u}%</b><i style="background:${CULT[p.cultura].cor}"></i></span></span>${r.acao==='irr'?'<em class="st-b">irrigar</em>':''}<span class="st-n">${esc(p.nome)}</span><span class="st-e">${esc(e.nome)}</span></button>`}).join('')}</div>`}
+/* ---- mapa da fazenda ---- */
+const TL=256;const ll2px=(lat,lon,z)=>{const n=TL*2**z;const r=lat*Math.PI/180;return[(lon+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+const px2ll=(x,y,z)=>{const n=TL*2**z;return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]};
+const MP={z:15,c:null};
+function telaMapa(){
+ return `<div class="body"><div class="map fmap" id="fmap" aria-label="Mapa da fazenda com os equipamentos"><div class="tiles" id="ftiles"></div><svg class="ring" id="fsvg"></svg>
+ <div class="mz"><button data-a="fmz" data-v="1" aria-label="Aproximar">+</button><button data-a="fmz" data-v="-1" aria-label="Afastar">−</button></div><span class="attr">Imagens © Esri</span></div>
+ <div class="leg" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap"><span><i style="background:#5fb63a"></i>Água boa</span><span><i style="background:#f2a93b"></i>Atenção</span><span><i style="background:#e0533d"></i>Irrigar</span><span><i style="background:#35a6d4;border-radius:50%"></i>Estação</span></div>
+ <div class="mn" style="margin-top:12px">${U.eqs.map(e=>`<button class="mi" data-a="fFoco" data-v="${e.id}"><span class="oi">${e.tipo==='pivo'?IC2.eq:IC2.irr}</span><div><b>${esc(e.nome)}</b><span>${e.parc.map(p=>`${esc(p.nome)} ${umid(p)}%`).join(' · ')}</span></div><i>›</i></button>`).join('')}</div></div>`;
+}
+function eqLoc(e){if(e.loc)return e.loc;if(e.poly)return[e.poly.reduce((a,q)=>a+q[0],0)/e.poly.length,e.poly.reduce((a,q)=>a+q[1],0)/e.poly.length];return null}
+function desenhaFmap(){const m=$('#fmap');if(!m)return;const W=m.clientWidth,H=m.clientHeight,z=MP.z;const c=MP.c||[-16.5155,-46.8785];
+ const [cx,cy]=ll2px(c[0],c[1],z);const x0=cx-W/2,y0=cy-H/2;let h='';
+ for(let ty=Math.floor(y0/TL);ty<=Math.floor((y0+H)/TL);ty++)for(let tx=Math.floor(x0/TL);tx<=Math.floor((x0+W)/TL);tx++)h+=`<img alt="" draggable="false" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}" style="left:${tx*TL-x0}px;top:${ty*TL-y0}px">`;
+ $('#ftiles').innerHTML=h;const sp=q=>{const [x,y]=ll2px(q[0],q[1],z);return[x-x0,y-y0]};const sv=$('#fsvg');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);let g='';
+ const lbl=(x,y,t,fs=12.5)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="${fs}" font-weight="900" style="paint-order:stroke;stroke:#000a;stroke-width:3">${t}</text>`;
+ U.eqs.forEach(e=>{
+  if(e.tipo==='pivo'&&e.loc){const [px,py]=sp(e.loc);const mpp=156543.03*Math.cos(e.loc[0]*Math.PI/180)/2**z;const r=(e.raio||Math.sqrt(e.parc.reduce((a,p)=>a+p.area,0)*1e4/Math.PI))/mpp;const Z=(e.zero||0)*Math.PI/180;const P=(t,rr)=>[px+rr*Math.sin(t),py-rr*Math.cos(t)];
+   e.parc.forEach(p=>{const u=umid(p),col=corU(u),sp_=spanP(p);const a0=Z+(p.ini||0)*Math.PI/180,a1=a0+sp_*Math.PI/180;
+    if(sp_>=360)g+=`<circle cx="${px}" cy="${py}" r="${r}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.5"/>`;
+    else{const [x0_,y0_]=P(a0,r),[x1_,y1_]=P(a1,r);g+=`<path d="M${px} ${py} L${x0_} ${y0_} A${r} ${r} 0 ${sp_>180?1:0} 1 ${x1_} ${y1_} Z" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.5"/>`}
+    const [tx,ty]=P((a0+a1)/2,sp_>=360?0:r*.55);g+=lbl(tx,ty-7,esc(p.nome))+lbl(tx,ty+9,u+'%',11.5)});
+   g+=`<circle cx="${px}" cy="${py}" r="4" fill="#fff"/>`+lbl(px,py+r+14,esc(e.nome),13)}
+  else{const pts=(e.poly||[]).map(sp);if(pts.length>=3){const p=e.parc[0];const u=umid(p),col=corU(u);g+=`<polygon points="${pts.map(q=>q.join(',')).join(' ')}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.5"/>`;const ct=sp(eqLoc(e));g+=lbl(ct[0],ct[1]-7,esc(p.nome))+lbl(ct[0],ct[1]+9,u+'%',11.5)+lbl(ct[0],ct[1]+Math.abs(pts[2][1]-pts[0][1])/2+14,esc(e.nome),13)}
+   else if(e.loc){const [x,y]=sp(e.loc);g+=`<circle cx="${x}" cy="${y}" r="9" fill="#d6f08f" stroke="#fff" stroke-width="2"/>`+lbl(x,y+20,esc(e.nome))}}});
+ if(U.est.loc){const [x,y]=sp(U.est.loc);g+=`<circle cx="${x}" cy="${y}" r="11" fill="#35a6d4" stroke="#fff" stroke-width="2.5"/><path d="M${x} ${y+5}V${y-5}M${x-4} ${y-2}l4-3 4 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`+lbl(x,y-18,esc(U.est.nome),11.5)}
+ sv.innerHTML=g;}
+(function(){let d=null;document.addEventListener('pointerdown',ev=>{const m=ev.target.closest('#fmap');if(!m||ev.target.closest('button'))return;const c=MP.c||[-16.5155,-46.8785];d={x:ev.clientX,y:ev.clientY,p:ll2px(c[0],c[1],MP.z)};m.setPointerCapture(ev.pointerId)});
+ document.addEventListener('pointermove',ev=>{if(!d)return;MP.c=px2ll(d.p[0]-(ev.clientX-d.x),d.p[1]-(ev.clientY-d.y),MP.z);desenhaFmap()});
+ document.addEventListener('pointerup',()=>{d=null});document.addEventListener('pointercancel',()=>{d=null});})();
+function telaTL0(){
  const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
  const lancDia=d=>U.lanc.filter(l=>l.dia===d).slice().reverse().map(l=>item(l.tipo==='chuva'?'chuva':'irr',d===0?l.hora:'',l.tipo==='chuva'?'Você lançou chuva':'Você lançou irrigação',`${esc(l.txt)} · <b>${fmt(l.mm,l.mm%1?1:0)} mm</b>${d===0?'. Recalculei a recomendação.':''}`)).join('');
  const novos=U.eqs.filter(e=>e.novo).map(e=>item('eq','',`${esc(e.nome)} cadastrado`,`Entra na recomendação a partir de amanhã. R$ ${fmt(PRECO,2)} por recomendação no cartão final ${U.cartao}.`)).join('');
@@ -578,7 +646,7 @@ function telaTL(){
  const antigos=[3,4,5,6].map(d=>{const [c,ir]=U.serie[6-d];return cab(d)+lancDia(d)+(c?item('chuva','16:10','Choveu na fazenda',`A ${esc(w.nome)} mediu <b>${c} mm</b>.`):'')+(ir?item('irr','21:40','Irrigação lançada',`Pivô 1 · Parcela ${d%2?1:2} · <b>${ir} mm</b>`):'')+item('rec','06:00','Recomendação do dia',ir?`Pivô 1: irrigar a parcela ${d%2?1:2} (${ir} mm). <span class="cob">1 recomendação · R$ ${fmt(PRECO,2)}</span>`:`Nada para irrigar. <span class="cob">Sem cobrança</span>`)}).join('');
  const strip=`<div class="dstrip" role="tablist" aria-label="Escolher o dia">${[6,5,4,3,2,1,0].map(d=>{const x=dia(d);return `<button class="dsb ${(S.diaSel||0)===d?'on':''}" data-a="dSel" data-v="${d}" role="tab" aria-selected="${(S.diaSel||0)===d}"><span>${d===0?'Hoje':DIAS[x.getDay()].slice(0,3)}</span><b>${x.getDate()}</b></button>`}).join('')}<button class="dsb cal" data-a="pkDia" aria-label="Escolher outra data">${IC2.cal}</button></div>`;
  return strip+`<div class="wx" style="margin:6px 0 4px"><div class="wx-h">${IC2.est}<b>${esc(w.nome)}</b><span>agora</span></div>
-  <div class="wx-g"><div><b>${w.temp}°</b><span>Temp.</span></div><div><b>${w.ur}%</b><span>Umidade</span></div><div><b>${fmt(w.chuva24+ch)}<small>mm</small></b><span>Chuva 24 h</span></div><div><b>${fmt(w.et0,1)}<small>mm</small></b><span>Evapotransp.</span></div></div></div>`+fala(resumoGreg())+`<div class="body">
+  <div class="wx-g"><div><b>${w.temp}°</b><span>Temp.</span></div><div><b>${w.ur}%</b><span>Umidade</span></div><div><b>${fmt(w.chuva24+ch)}<small>mm</small></b><span>Chuva 24 h</span></div><div><b>${fmt(w.et0,1)}<small>mm</small></b><span>Evapotransp.</span></div></div></div>`+stories()+fala(resumoGreg())+`<div class="body">
  <div class="tl">
  ${cab(0)}
  ${faltou}
@@ -598,21 +666,23 @@ function telaTL(){
  </div>
  <button class="ghostb" data-a="ir" data-v="consumo">Ver água e custos do mês</button></div>`;
 }
+function telaTL(){return telaTL0().replace('<img src="../img/greg-head.png" alt="Greg">','<span class="ai-av" title="Novo insight do Greg"><img src="../img/greg-head.png" alt="Greg"></span>')}
 function perg(o,i){
  const e=U.eqs.find(x=>x.id===o.eq);const p=e&&e.parc.find(x=>x.id===o.p);if(!p)return '';
  const prev=`${fmt(o.liq)} mm na <b>${esc(p.nome)}</b> do <b>${esc(e.nome)}</b>${e.tipo==='pivo'?`, com percentímetro ${o.pct}%`:''}`;
  let c;
  if(o.st==='sim')c=`<div class="tl-t">Ontem estava prevista a irrigação de ${prev}.<div class="q-ok">${IC2.ok}<span>Você confirmou: irrigou conforme previsto.</span><button class="lk" data-a="qRefaz" data-v="${i}">Alterar</button></div></div>`;
  else if(o.st==='nao')c=`<div class="tl-t">Ontem estava prevista a irrigação de ${prev}.<div class="q-ok warn">${IC2.alerta}<span>Você não irrigou. Somei essa água ao que falta na parcela.</span><button class="lk" data-a="qRefaz" data-v="${i}">Alterar</button></div></div>`;
- else if(o.st==='dif')c=`<div class="tl-t">Ontem estava prevista a irrigação de ${prev}.<div class="q-ok">${IC2.ok}<span>Anotado: você irrigou ${fmt(o.mm,1)} mm${o.pctReal?` (percentímetro ${o.pctReal}%)`:''}.</span><button class="lk" data-a="qRefaz" data-v="${i}">Alterar</button></div></div>`;
+ else if(o.st==='dif')c=`<div class="tl-t">Ontem estava prevista a irrigação de ${prev}.<div class="q-ok">${IC2.ok}<span>Anotado: você irrigou ${fmt(o.mm,1)} mm${o.minReal?` (${hm(o.minReal/60)} ligado)`:''}.</span><button class="lk" data-a="qRefaz" data-v="${i}">Alterar</button></div></div>`;
  else{
   const ab=S.q&&S.q.i===i?S.q:null;
   c=`<div class="tl-t q">Ontem estava prevista a irrigação de ${prev}. <b>Você executou conforme previsto?</b>
   ${!ab?`<div class="q-b"><button class="qb sim" data-a="qSim" data-v="${i}">Sim</button><button class="qb" data-a="qNao" data-v="${i}">Não</button></div>`
   :`<div class="q-f"><div class="chips"><button class="chip sm ${ab.m==='nada'?'on':''}" data-a="qModo" data-v="nada">Não irriguei</button><button class="chip sm ${ab.m==='dif'?'on':''}" data-a="qModo" data-v="dif">Irriguei diferente</button></div>
-   ${ab.m==='dif'?(e.tipo==='pivo'?`<button class="field pick" data-a="qPct" style="margin-top:10px"><span>Percentímetro usado</span><b class="${ab.pct?'':'ph'}">${ab.pct?ab.pct+'%':'Toque para escolher'}</b></button>${ab.pct?`<div class="res"><span>Lâmina aplicada</span><b>${fmt(e.lam100*100/ab.pct*e.ef,1)} mm</b></div>`:''}`
-     :`<label class="field" style="margin-top:10px"><span>Lâmina aplicada (mm)</span><input data-qmm="1" inputmode="decimal" value="${ab.mm||''}" placeholder="0"></label>`):''}
-   ${ab.m?`<div class="q-b"><button class="qb sim" data-a="qSalva" data-v="${i}" ${ab.m==='dif'&&!(ab.pct||ab.mm)?'disabled':''}>Salvar</button><button class="qb" data-a="qCancela">Cancelar</button></div>`:''}</div>`}
+   ${ab.m==='dif'?`<div class="chips" style="margin-top:10px"><button class="chip sm ${ab.modo==='mm'?'on':''}" data-a="qModoL" data-v="mm">Lâmina (mm)</button><button class="chip sm ${ab.modo==='tempo'?'on':''}" data-a="qModoL" data-v="tempo">Tempo ligado</button></div>
+    ${ab.modo==='tempo'?`<button class="field pick" data-a="qTempo" style="margin-top:10px"><span>Quanto tempo ficou ligado</span><b class="${ab.min?'':'ph'}">${ab.min?hm(ab.min/60):'Toque para escolher'}</b></button>${ab.min?`<div class="res"><span>Lâmina aplicada</span><b>${fmt(mmTempo(e,[o.p],ab.min),1)} mm</b></div>`:''}`
+    :`<label class="field" style="margin-top:10px"><span>Lâmina aplicada (mm)</span><input data-qmm="1" inputmode="decimal" value="${ab.mm||''}" placeholder="0"></label>`}`:''}
+   ${ab.m?`<div class="q-b"><button class="qb sim" data-a="qSalva" data-v="${i}" ${ab.m==='dif'&&!(ab.modo==='tempo'?ab.min:ab.mm)?'disabled':''}>Salvar</button><button class="qb" data-a="qCancela">Cancelar</button></div>`:''}</div>`}
   </div>`;
  }
  return `<div class="tl-i"><span class="tl-ic greg"><img src="../img/greg-head.png" alt=""></span><div class="tl-c"><div class="tl-m"><b>Greg perguntou</b><span>06:00</span></div>${c}</div></div>`;
@@ -625,6 +695,7 @@ function telaMenu(){
  const r=(id,ic,t,d)=>`<button class="mi" data-a="ir" data-v="${id}"><span class="oi">${ic}</span><div><b>${t}</b><span>${d}</span></div><i>›</i></button>`;
  return `<div class="body">
  <h2 style="margin-top:6px">Fazenda</h2><div class="mn">
+ ${r('mapa',IC2.mapa,'Mapa da fazenda','Equipamentos, parcelas e estação no satélite')}
  ${r('eFaz',IC2.faz,'Dados da fazenda, solo e água',`${esc(U.fazenda)} · ${esc(U.cidade)}–${U.uf}`)}
  ${r('eCult',IC2.cult,'Culturas',U.culturas.map(c=>CULT[c].n).join(', '))}
  ${r('eEqs',IC2.eq,'Equipamentos e parcelas',`${U.eqs.length} equipamentos · ${allParc().length} parcelas`)}
@@ -686,7 +757,7 @@ function okUser(){const f=S.f;return f.nome.trim().length>1&&f.zap.replace(/\D/g
 function cardEq(e){
  const rs=e.parc.map(p=>({p,r:recom(e,p)}));
  const algum=rs.some(x=>x.r.acao==='irr');
- return `<div class="rc"><div class="rc-h"><span class="ic">${e.tipo==='pivo'?IC2.eq:IC2.irr}</span><div><b>${esc(e.nome)}</b><span>${esc(e.marca)}</span></div>
+ return `<div class="rc" id="rc-${e.id}"><div class="rc-h"><span class="ic">${e.tipo==='pivo'?IC2.eq:IC2.irr}</span><div><b>${esc(e.nome)}</b><span>${esc(e.marca)}</span></div>
  ${algum?`<em class="tag t-irr">Irrigar</em>`:rs.every(x=>x.r.acao==='feito')?`<em class="tag t-ok">Irrigado</em>`:`<em class="tag t-nao">Desligado</em>`}</div>
  ${rs.map(({p,r})=>`<div class="rp"><div class="rp-t"><i style="background:${CULT[p.cultura].cor}"></i><b>${esc(p.nome)}</b><span>${CULT[p.cultura].n} · ${fmt(p.area,1)} ha · ${esc(p.fase)} · ${esc(p.agua||'')}</span></div>
   <div class="um"><span style="width:${umid(p)}%"></span></div><div class="um-l"><span>Água no solo</span><b>${umid(p)}%</b></div>
@@ -724,13 +795,14 @@ function telaIrr(){
  <h2>Equipamento</h2><div class="grid g2">${U.eqs.map(x=>`<button class="opt ${f.eq===x.id?'on':''}" data-a="fEq" data-v="${x.id}"><span class="oi">${x.tipo==='pivo'?IC2.eq:IC2.irr}</span><div class="t">${esc(x.nome)}</div><div class="d">${x.parc.map(p=>esc(p.nome)).join(' · ')}</div></button>`).join('')}</div>
  ${e?`<h2>Em qual parcela</h2><div class="chips">${e.parc.map(p=>`<button class="chip sm ${f.alvo.includes(p.id)?'on':''}" data-a="fAlvo" data-v="${p.id}">${esc(p.nome)}</button>`).join('')}</div>
  <h2>Quando</h2><div class="chips">${[0,1].map(n=>`<button class="chip sm ${f.dia===n?'on':''}" data-a="fDia" data-v="${n}">${diaTxt(n)}</button>`).join('')}<button class="chip sm ${f.dia>1?'on':''}" data-a="pkFDia">${f.dia>1?diaTxt(f.dia):'Outra data'}</button></div>
- ${e.tipo==='pivo'?`<h2>Como rodou</h2><div class="fields"><button class="field pick" data-a="pkPct"><span>Percentímetro</span><b class="${f.pct?'':'ph'}">${f.pct?f.pct+'%':'Toque para escolher'}</b></button></div>
-  <p class="hint">Na ${e.nome}, 100% aplica ${fmt(e.lam100,1)} mm. Quanto menor o percentímetro, mais água.</p>`
- :`<h2>Quanto tempo por setor</h2><div class="fields"><button class="field pick" data-a="pkHoras"><span>Tempo por setor</span><b class="${f.min?'':'ph'}">${f.min?hm(f.min/60):'Toque para escolher'}</b></button></div>
-  <p class="hint">No ${e.nome}, o gotejo aplica ${fmt(e.mmh,1)} mm por hora.</p>`}
+ <h2>Como quer lançar</h2><div class="chips"><button class="chip sm ${f.modo==='mm'?'on':''}" data-a="fModo" data-v="mm">Lâmina (mm)</button><button class="chip sm ${f.modo==='tempo'?'on':''}" data-a="fModo" data-v="tempo">Tempo ligado</button></div>
+ ${f.modo==='mm'?`<div style="margin-top:10px">${numBox('mmIrr','mm',f.mmI)}</div><div class="chips" style="margin-top:10px">${[5,8,10,12,15].map(v=>`<button class="chip sm ${+f.mmI===v?'on':''}" data-a="fMmI" data-v="${v}">${v} mm</button>`).join('')}</div>`
+ :`<div class="fields" style="margin-top:10px"><button class="field pick" data-a="pkHoras"><span>${e.tipo==='pivo'?'Quanto tempo o pivô ficou ligado':'Quanto tempo por setor'}</span><b class="${f.min?'':'ph'}">${f.min?hm(f.min/60):'Toque para escolher'}</b></button></div>
+  <p class="hint">${e.tipo==='pivo'?`Tempo para passar ${f.alvo.length>1?'nas parcelas marcadas':'na parcela'}. Eu calculo a lâmina pela velocidade do ${esc(e.nome)}.`:`No ${esc(e.nome)}, o gotejo aplica ${fmt(e.mmh,1)} mm por hora.`}</p>`}
  ${calc}`:''}</div>`;
 }
-function mmIrr(e,f){if(e.tipo==='pivo')return f.pct?e.lam100*100/f.pct*e.ef:0;return f.min?f.min/60*e.mmh*e.ef:0}
+function mmTempo(e,alvo,min){if(!min)return 0;if(e.tipo==='pivo'){const sp=e.parc.filter(p=>alvo.includes(p.id)).reduce((a,p)=>a+spanP(p),0)||360;const t100=e.volta100*sp/360;return Math.min(40,e.lam100*(min/60)/t100*e.ef)}return min/60*e.mmh*e.ef}
+function mmIrr(e,f){if(f.modo==='mm')return +String(f.mmI||0).replace(',','.')||0;return mmTempo(e,f.alvo,f.min)}
 function numBox(k,u,v){return `<div class="num"><button data-a="nMenos" aria-label="Menos">−</button><label><input data-n="${k}" inputmode="decimal" value="${v||''}" placeholder="0"><span>${u}</span></label><button data-a="nMais" aria-label="Mais">+</button></div>`}
 
 /* ---- novo equipamento (com cobrança) ---- */
@@ -787,7 +859,7 @@ function telaConsumo(){
 /* ---- fazenda ---- */
 /* ===================== render ===================== */
 function atual(){return S.stack.length?S.stack[S.stack.length-1]:S.tab}
-const BODY={users:telaUsers,user:telaUser,tl:telaTL,menu:telaMenu,consumo:telaConsumo,eFaz:telaEFaz,eCult:telaECult,eEqs:telaEEqs,eEq:telaEEq,eEst:telaEEst,eConta:telaEConta,ePag:telaEPag,lanc:telaLanc,chuva:telaChuva,irr:telaIrr,novo:telaNovo,novoOk:telaNovoOk};
+const BODY={mapa:telaMapa,users:telaUsers,user:telaUser,tl:telaTL,menu:telaMenu,consumo:telaConsumo,eFaz:telaEFaz,eCult:telaECult,eEqs:telaEEqs,eEq:telaEEq,eEst:telaEEst,eConta:telaEConta,ePag:telaEPag,lanc:telaLanc,chuva:telaChuva,irr:telaIrr,novo:telaNovo,novoOk:telaNovoOk};
 function foot(){
  const a=atual();
  if(!S.stack.length)return `<nav class="tabs">${[['tl','Timeline',IC2.hoje],['lanc','Lançar',IC2.mais],['menu','Fazenda',IC2.faz]].map(([id,l,ic])=>id==='lanc'?`<button class="tb plus" data-a="ir" data-v="lanc" aria-label="Lançar">${ic}</button>`:`<button class="tb ${S.tab===id?'on':''}" data-a="tab" data-v="${id}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
@@ -801,9 +873,9 @@ function foot(){
  return '';
 }
 function render(keep){
- $('#top').innerHTML=topo();const scr=$('#scr');const y=scr.scrollTop;scr.innerHTML=BODY[atual()]();refreshFoot();scr.scrollTop=keep?y:0;animaFala();guia();
+ $('#top').innerHTML=topo();const scr=$('#scr');const y=scr.scrollTop;scr.innerHTML=BODY[atual()]();refreshFoot();scr.scrollTop=keep?y:0;animaFala();guia();if($('#fmap'))requestAnimationFrame(desenhaFmap);
 }
-const GUIA=[['Timeline',[['tl','Timeline do dia']]],['Lançar',[['chuva','Chuva'],['irr','Irrigação'],['novo','Novo equipamento']]],['Menu Fazenda',[['menu','Menu'],['eFaz','Fazenda, solo e água'],['eCult','Culturas'],['eEqs','Equipamentos e parcelas'],['eEst','Estação'],['users','Usuários']]],['Conta',[['eConta','Meus dados'],['ePag','Pagamento'],['consumo','Água e custos']]]];
+const GUIA=[['Timeline',[['tl','Timeline do dia']]],['Lançar',[['chuva','Chuva'],['irr','Irrigação'],['novo','Novo equipamento']]],['Menu Fazenda',[['menu','Menu'],['mapa','Mapa da fazenda'],['eFaz','Fazenda, solo e água'],['eCult','Culturas'],['eEqs','Equipamentos e parcelas'],['eEst','Estação'],['users','Usuários']]],['Conta',[['eConta','Meus dados'],['ePag','Pagamento'],['consumo','Água e custos']]]];
 function guia(){const g=document.getElementById('guia');if(!g)return;const cur=atual();
  g.innerHTML=GUIA.map(([t,it],k)=>`<div class="g-t"><em>${k+1}</em>${t}</div><div class="g-l">${it.map(([id,n])=>`<button class="${cur===id?'on':''}" data-g="${id}">${n}</button>`).join('')}</div>`).join('')+`<a class="g-app" href="../">← Voltar ao cadastro</a>`}
 function pular(id){S.q=null;if(id==='tl'||id==='menu'){S.tab=id;S.stack=[];render();return}
@@ -818,7 +890,7 @@ function abrir(t){
  if(t==='eConta')S.f={nome:U.nome,zap:U.zap,email:U.email};
  if(t==='ePag')S.f={pag:U.pag};
  if(t==='chuva')S.f={dia:0,mm:0,alvo:allParc().map(x=>x.p.id)};
- if(t==='irr')S.f={eq:U.eqs.length===1?U.eqs[0].id:'',alvo:[],dia:0,pct:0,min:0};
+ if(t==='irr')S.f={eq:U.eqs.length===1?U.eqs[0].id:'',alvo:[],dia:0,modo:'mm',mmI:'',min:0};
  if(t==='novo')S.f={step:0,tipo:'',marca:'',modelo:'',nome:'',lat:'',lon:'',area:'',cultura:'',dap:null};
  if(S.stack[S.stack.length-1]==='lanc')S.stack.pop();
  S.stack.push(t);render();
@@ -847,15 +919,20 @@ document.addEventListener('click',ev=>{
   case 'pkFDia':pickDia(f.dia,d=>{f.dia=d;render(true)});return;
   case 'pkDia':pickDia(S.diaSel||0,d=>vaiDia(d));return;
   case 'dSel':vaiDia(+v);return;
-  case 'lancOntem':abrir('irr');S.f.eq='g1';S.f.alvo=['c'];S.f.dia=1;S.f.min=240;render();return;
+  case 'lancOntem':abrir('irr');S.f.eq='g1';S.f.alvo=['c'];S.f.dia=1;S.f.modo='tempo';S.f.min=240;render();return;
   case 'naoIrrOntem':U.faltaG='nao';U.lanc.push({hora:agora(),tipo:'irr',dia:1,mm:0,alvo:['c'],eq:'g1',txt:'Gotejo 1 · Parcela 3 · não irrigou'});typed='';render(true);toast('Anotado. Somei essa água ao que falta na parcela 3.');return;
   case 'fMm':f.mm=+v;render(true);return;
   case 'fTodas':f.alvo=f.alvo.length===allParc().length?[]:allParc().map(x=>x.p.id);render(true);return;
   case 'fAlvo':{const i=f.alvo.indexOf(v);i>=0?f.alvo.splice(i,1):f.alvo.push(v);render(true);return}
   case 'fEq':if(f.eq!==v){f.eq=v;const e=U.eqs.find(x=>x.id===v);f.alvo=e.parc.length===1?[e.parc[0].id]:[];f.pct=0;f.min=0}render(true);return;
-  case 'nMenos':case 'nMais':{f.mm=Math.max(0,Math.round((+f.mm||0)+(a==='nMais'?1:-1)));render(true);return}
+  case 'nMenos':case 'nMais':{const k=atual()==='irr'?'mmI':'mm';f[k]=Math.max(0,Math.round((+String(f[k]||0).replace(',','.')||0)+(a==='nMais'?1:-1)));render(true);return}
+  case 'fmz':MP.z=Math.max(12,Math.min(18,MP.z+(+v)));desenhaFmap();return;
+  case 'fFoco':{const e=U.eqs.find(x=>x.id===v);MP.c=eqLoc(e);MP.z=16;desenhaFmap();$('#fmap').scrollIntoView({behavior:'smooth',block:'center'});return}
+  case 'story':{const el=document.getElementById('rc-'+v);const scr=$('#scr');if(el){const st=$('.dstrip');scr.scrollTo({top:el.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-(st?st.offsetHeight+12:12),behavior:'smooth'})}return}
+  case 'fModo':f.modo=v;render(true);return;
+  case 'fMmI':f.mmI=+v;render(true);return;
   case 'pkPct':{const it=[];for(let p=10;p<=100;p+=1)it.push(p+'%');picker({title:'Percentímetro',cols:[{items:it,value:(f.pct||40)-10}],onDone:([k])=>{f.pct=k+10;render(true)}});return}
-  case 'pkHoras':{const hs=[...Array(13).keys()].map(h=>h+' h'),ms=['00','10','20','30','40','50'].map(m=>m+' min');const cur=f.min||240;picker({title:'Tempo por setor',cols:[{items:hs,value:Math.floor(cur/60)},{items:ms,value:Math.round(cur%60/10)}],onDone:([h,m])=>{f.min=h*60+m*10;render(true)}});return}
+  case 'pkHoras':{const hs=[...Array(49).keys()].map(h=>h+' h'),ms=['00','10','20','30','40','50'].map(m=>m+' min');const cur=f.min||240;picker({title:atual()==='irr'&&U.eqs.find(x=>x.id===f.eq).tipo==='pivo'?'Tempo ligado':'Tempo por setor',cols:[{items:hs,value:Math.floor(cur/60)},{items:ms,value:Math.round(cur%60/10)}],onDone:([h,m])=>{f.min=h*60+m*10;render(true)}});return}
   case 'salvaChuva':{const nm=f.alvo.length===allParc().length?'Chuva na fazenda':'Chuva · '+allParc().filter(x=>f.alvo.includes(x.p.id)).map(x=>x.p.nome).join(', ');U.lanc.push({hora:agora(),tipo:'chuva',dia:f.dia,mm:+f.mm,alvo:f.alvo.slice(),txt:nm});typed='';voltaHoje(`Chuva de ${fmt(f.mm)} mm salva. Recalculei a recomendação.`);return}
   case 'salvaIrr':{const e=U.eqs.find(x=>x.id===f.eq);const mm=+mmIrr(e,f).toFixed(1);U.lanc.push({hora:agora(),tipo:'irr',dia:f.dia,mm,alvo:f.alvo.slice(),eq:e.id,txt:`${e.nome} · ${e.parc.filter(p=>f.alvo.includes(p.id)).map(p=>p.nome).join(', ')}`});typed='';voltaHoje(`Irrigação de ${fmt(mm,1)} mm salva.`);return}
   case 'nTipo':if(f.tipo!==v){f.tipo=v;f.marca='';f.modelo='';const n=U.eqs.filter(e=>e.tipo===v).length+1;f.nome=`${TIPOS.find(t=>t[0]===v)[1].split(' ')[0]} ${n}`}render(true);return;
@@ -880,11 +957,13 @@ document.addEventListener('click',ev=>{
   case 'uDel':U.users=U.users.filter(u=>u.id!==f.id);S.stack.pop();render();toast(`${f.nome.split(' ')[0]} não tem mais acesso à fazenda.`);return;
   case 'uSalva':{if(!f.id){f.id='u'+Date.now();f.st='convite';U.users.push(f);S.stack.pop();render();toast(`Convite enviado para ${f.zap} no WhatsApp.`)}else{U.users[U.users.findIndex(u=>u.id===f.id)]=f;S.stack.pop();render();toast('Alterações salvas.')}return}
   case 'qSim':U.ontem[+v].st='sim';S.q=null;typed='';render(true);toast('Anotado. Obrigado!');return;
-  case 'qNao':S.q={i:+v,m:'',pct:0,mm:''};render(true);return;
+  case 'qNao':S.q={i:+v,m:'',modo:'mm',min:0,mm:''};render(true);return;
+  case 'qModoL':S.q.modo=v;render(true);return;
+  case 'qTempo':{const q=S.q;const hs=[...Array(49).keys()].map(h=>h+' h'),ms=['00','10','20','30','40','50'].map(m=>m+' min');const cur=q.min||600;picker({title:'Tempo ligado',cols:[{items:hs,value:Math.floor(cur/60)},{items:ms,value:Math.round(cur%60/10)}],onDone:([h,m])=>{q.min=h*60+m*10;render(true)}});return}
   case 'qModo':S.q.m=v;render(true);return;
   case 'qPct':{const q=S.q;const it=[];for(let k=10;k<=100;k++)it.push(k+'%');picker({title:'Percentímetro usado',cols:[{items:it,value:(q.pct||U.ontem[q.i].pct)-10}],onDone:([k])=>{q.pct=k+10;render(true)}});return}
   case 'qSalva':{const q=S.q,o=U.ontem[q.i];const e=U.eqs.find(x=>x.id===o.eq);
-   if(q.m==='nada'){o.st='nao';o.mm=0}else{o.st='dif';o.mm=q.pct?+(e.lam100*100/q.pct*e.ef).toFixed(1):+String(q.mm).replace(',','.');o.pctReal=q.pct||0}
+   if(q.m==='nada'){o.st='nao';o.mm=0}else{o.st='dif';o.mm=q.modo==='tempo'?+mmTempo(e,[o.p],q.min).toFixed(1):+String(q.mm).replace(',','.');o.minReal=q.modo==='tempo'?q.min:0}
    S.q=null;typed='';render(true);toast('Lançamento salvo. Recalculei a recomendação de hoje.');return}
   case 'qCancela':S.q=null;render(true);return;
   case 'qRefaz':U.ontem[+v].st=null;S.q=null;typed='';render(true);return;
@@ -907,6 +986,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{
  const t=ev.target;
+ if(t.dataset.n==='mmIrr'){S.f.mmI=t.value.replace(/[^\d,.]/g,'');refreshFoot();return}
  if(t.dataset.n){S.f.mm=+t.value.replace(',','.').replace(/[^\d.]/g,'')||0;refreshFoot();return}
  if(t.dataset.qmm){S.q.mm=t.value;const bt=document.querySelector('[data-a=qSalva]');if(bt)bt.disabled=!(+String(t.value).replace(',','.')>0);return}
  if(t.dataset.nf){S.f[t.dataset.nf]=t.value;refreshFoot();return}
@@ -920,7 +1000,7 @@ function demo(){
  const a=atual();const f=S.f;
  if(a==='user'&&!f.id){Object.assign(f,{nome:'Pedro Alves',zap:'(38) 99123-4567',papel:'irrigante',eqs:['g1'],alertas:true})}
  if(a==='chuva'){f.mm=18;f.dia=0;f.alvo=allParc().map(x=>x.p.id)}
- if(a==='irr'){f.eq=U.eqs[0].id;f.alvo=[U.eqs[0].parc[0].id];f.dia=0;f.pct=40}
+ if(a==='irr'){f.eq=U.eqs[0].id;f.alvo=[U.eqs[0].parc[0].id];f.dia=0;f.modo='mm';f.mmI=10}
  if(a==='novo'){[()=>{f.tipo='pivo';f.nome='Pivô 2'},()=>{f.marca='valley';f.modelo='8120'},()=>{f.lat='-16,5212';f.lon='-46,8702'},()=>{f.cultura=U.culturas[0];f.agua=U.aguas[0].nome;f.dap=15}][f.step]?.()}
  render(true);
 }
