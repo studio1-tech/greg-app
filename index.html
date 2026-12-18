@@ -219,6 +219,21 @@ html[data-theme=dark] .lg-l{display:none!important}html:not([data-theme=dark]) .
 .rr span{color:var(--mute);font-weight:700;flex:none;max-width:42%}
 .rr b{margin-left:auto;text-align:right;color:var(--navy);font-weight:800}
 .rr i{font-style:normal;color:var(--mute);font-size:20px;line-height:1}
+.demo{align-self:center;border:1.5px dashed var(--orange);background:transparent;color:var(--orange);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;min-height:34px}
+.demo small{font-weight:700;opacity:.8;margin-left:4px}
+.map{position:relative;height:280px;border-radius:20px;overflow:hidden;background:#3d4f2a;touch-action:none;cursor:grab;box-shadow:0 1px 0 var(--line)}
+.map.drag{cursor:grabbing}
+.map .tiles{position:absolute;inset:0}
+.map .tiles img{position:absolute;width:256px;height:256px;user-select:none;pointer-events:none}
+.map .ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map .pin{position:absolute;left:50%;top:50%;width:30px;height:40px;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));pointer-events:none}
+.map .mz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.map .mz button{width:40px;height:40px;border:0;background:#fff;color:#002B4A;font-size:22px;font-weight:900}
+.map .mz button+button{border-top:1px solid #e1e7dc}
+.map.vazio .pin{opacity:.45}
+.draw{margin-top:10px}
+.draw .chip:disabled{opacity:.45}
+.map .attr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000}
 /* campo que abre o seletor */
 .field.pick{width:100%;text-align:left;position:relative;cursor:pointer}
 .field.pick b{display:block;font-size:17px;font-weight:700;color:var(--navy);padding:4px 26px 2px 0}
@@ -487,7 +502,7 @@ function topo(stepNo,label){
 }
 function setTema(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('greg-tema',t)}catch(_){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0a1c29':'#002B4A'}
 /* 0 boas-vindas */
-SCREENS.push({step:0,label:'Bem-vindo',
+SCREENS.push({id:'ini',step:0,label:'Bem-vindo',
  body:()=>`<div class="hero">
   <img class="fig" src="img/greg.webp" alt="Greg acenando">
   <h1>Oi! Eu sou o Greg.</h1>
@@ -514,11 +529,11 @@ SCREENS.push({id:'voce',step:1,label:'Você',
  ok:()=>S.nome.trim().length>=2&&S.zap.replace(/\D/g,'').length>=10&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email.trim())});
 
 /* 2 código */
-SCREENS.push({step:1,label:'Você',
+SCREENS.push({id:'cod',step:1,label:'Você',
  body:()=>fala(`Prontinho, ${esc(first())}! Mandei um <b>código de 6 números</b> no seu WhatsApp ${esc(S.zap)}. Digita ele aqui.`)+
  `<div class="body"><div class="code">${S.codigo.map((c,i)=>`<input inputmode="numeric" maxlength="1" data-ci="${i}" value="${c}" aria-label="Dígito ${i+1}">`).join('')}</div>
  <p class="hint" style="text-align:center;margin-top:14px">Não chegou? <button class="ghost" data-a="reenvia">Reenviar código</button></p>
- <p class="hint" style="text-align:center"><button class="ghost" data-a="codteste">Usar código de teste (protótipo)</button></p></div>`,
+ </div>`,
  ok:()=>S.codigo.join('').length===6});
 
 /* 3 fazenda */
@@ -589,7 +604,7 @@ SCREENS.push({id:'plano',step:5,label:'Plano',
  ok:()=>!!S.pag});
 
 /* 8 pagamento */
-SCREENS.push({step:5,label:'Pagamento',
+SCREENS.push({id:'pag',step:5,label:'Pagamento',
  body:()=>{
   const docOk=S.doc.replace(/\D/g,'').length;
   if(S.pag==='cartao')return fala('Agora o cartão. <b>Nada é cobrado nos 7 dias grátis</b>, e eu te aviso no WhatsApp antes da primeira cobrança.')+
@@ -600,7 +615,7 @@ SCREENS.push({step:5,label:'Pagamento',
    <div class="two"><label class="field"><span>Validade</span><input id="ccval" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" value="${esc(S.cc.val)}"></label>
    <label class="field"><span>Código (CVV)</span><input id="cccvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" value="${esc(S.cc.cvv)}"></label></div></div>
    <div class="lock">${IC.lock}<span>Os dados do cartão vão direto para o gateway de pagamento, criptografados. O Smart Grower guarda só um código do cartão e os 4 últimos números.</span></div>
-   <p class="hint"><button class="ghost" data-a="ccteste">Preencher com cartão de teste (protótipo)</button></p></div>`;
+   </div>`;
   return fala('Escolhe um <b>pacote de créditos</b>. Cada crédito é uma recomendação de um equipamento em um dia.')+
   `<div class="body"><div class="grid g3">${[[30,4.9],[90,4.6],[180,4.3]].map(([q,p])=>`<button class="opt ${S.pixPack===q?'on':''}" data-a="pack" data-v="${q}"><div class="t">${q}</div><div class="d">créditos</div><div class="t" style="font-size:14px">R$ ${fmt(q*p,0)}</div><div class="d">R$ ${fmt(p,2)} cada</div></button>`).join('')}</div>
    <div class="fields" style="margin-top:12px"><label class="field"><span>CPF ou CNPJ de quem paga</span><input id="doc" inputmode="numeric" placeholder="000.000.000-00" value="${esc(S.doc)}"></label></div>
@@ -641,7 +656,8 @@ function telaEq(){
   return fala(`Qual <b>modelo</b> ${m.nome==='Outra marca'?'mais parece com o seu':'da '+esc(m.nome)}? Já tenho a ficha técnica de cada um.`)+`<div class="body"><div class="list">${m.modelos.map(o=>`<button class="opt ${e.modelo===o.id?'on':''}" data-a="modelo" data-v="${o.id}"><div class="t">${o.nome}</div><div class="d">${o.ficha}</div></button>`).join('')}</div></div>`;
  }
  if(S.eqStep===2)return configEq(e);
- if(S.eqStep===3){ // nome
+ if(S.eqStep===3)return telaLocal(e);
+ if(S.eqStep===4){ // nome
   const sug=nomesSug(e);
   return fala(`Por último: como você <b>chama esse equipamento</b> no dia a dia? Vou usar esse nome quando a gente conversar.`)+
    `<div class="body"><div class="chips">${sug.map(n=>`<button class="chip ${e.nome===n?'on':''}" data-a="eqnome" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
@@ -741,20 +757,108 @@ function configEq(e){
    <div><b id="k3">${fmt(e.area,1)} ha</b><span>área</span></div></div></div></div>`;
  }
 }
+/* ===================== localização do equipamento (mapa) ===================== */
+const TILE=256;
+const ll2px=(lat,lon,z)=>{const n=TILE*2**z;const r=lat*Math.PI/180;return[(lon+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+const px2ll=(x,y,z)=>{const n=TILE*2**z;const lon=x/n*360-180;const lat=Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;return[lat,lon]};
+function locPadrao(k){const b=S.gps||[-16.5131,-46.8816];const d=[[0,0],[-.0305,.0057],[.006,.012],[-.012,-.01]][k%4];return[b[0]+d[0],b[1]+d[1]]}
+let MZ=15;
+function raioPx(e,z){let r=0;if(e.tipo==='pivo')r=calcPivo(e).r;else if(e.tipo==='linear')r=0;else{r=Math.sqrt((areaEq(e)||1)*10000/Math.PI)}const mpp=156543.03*Math.cos(e.loc[0]*Math.PI/180)/2**z;return r/mpp}
+function telaLocal(e){
+ const what={pivo:'o <b>centro do pivô</b>',linear:'o <b>ponto de água</b> do linear',gotejo:'o <b>meio da área</b>',micro:'o <b>meio da área</b>',carretel:'onde o <b>carretel</b> fica parado',asp:'o <b>meio da área</b>'}[e.tipo];
+ const L=e.loc||[null,null];
+ return fala(`Agora a localização: me passa a <b>latitude e a longitude</b> d${e.tipo==='carretel'?'e':'o'} ${what}. Elas estão no painel do equipamento, no projeto de irrigação ou no Google Maps.${LOCAL(e)?' Depois, <b>desenhe os campos</b> no mapa.':''}`)+
+ `<div class="body"><div class="two">
+  <label class="field"><span>Latitude</span><input id="lat" inputmode="decimal" autocomplete="off" placeholder="-16.51312" value="${L[0]!=null?L[0].toFixed(5):''}"></label>
+  <label class="field"><span>Longitude</span><input id="lon" inputmode="decimal" autocomplete="off" placeholder="-46.88158" value="${L[1]!=null?L[1].toFixed(5):''}"></label></div>
+  <p class="hint" id="coordMsg">Pode colar as duas juntas, do jeito que o Google Maps copia: <b>-16.51312, -46.88158</b>.</p>
+  <h2>Confira no mapa <small>ou arraste para marcar</small></h2>
+  <div class="map" id="map" aria-label="Mapa para conferir e marcar o equipamento"><div class="tiles" id="tiles"></div>
+  <svg class="ring" id="ring" aria-hidden="true"></svg>
+  <svg class="pin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39s12-13 12-23A12 12 0 003 16c0 10 12 23 12 23z" fill="#F29F3D" stroke="#fff" stroke-width="2"/><circle cx="15" cy="16" r="4.5" fill="#fff"/></svg>
+  <div class="mz"><button data-a="mz" data-v="1" aria-label="Aproximar">+</button><button data-a="mz" data-v="-1" aria-label="Afastar">−</button></div>
+  <span class="attr">Imagens © Esri</span></div>
+  ${e.tipo==='pivo'?'<p class="hint">O círculo mostra a área que o pivô irriga, pelo tamanho que você informou.</p>':''}
+  ${LOCAL(e)?`<div class="draw"><div class="chips">
+   <button class="chip sm ${S.desenho?'on':''}" data-a="desenho">${S.desenho?'✓ Desenhando':'✎ Desenhar campo'}</button>
+   <button class="chip sm" data-a="novoCampo" ${camposOk(e).length&&!e.fechado?'':'disabled'}>+ Novo campo</button>
+   <button class="chip sm" data-a="desfazPt" ${(e.campos||[]).some(c=>c.length)?'':'disabled'}>Desfazer ponto</button>
+   <button class="chip sm" data-a="limpaCampos" ${(e.campos||[]).length?'':'disabled'}>Apagar</button></div>
+   <p class="hint" id="campInfo"></p></div>`:''}
+  <button class="ghost" data-a="gpsEq" style="display:flex;align-items:center;gap:8px;margin:10px auto 0">${IC.gps}<span>Estou no equipamento agora: usar o GPS do celular</span></button></div>`;
+}
+const parseCoord=v=>{const n=parseFloat(String(v).replace(',','.').trim());return isNaN(n)?null:n};
+function setLocFromInputs(){
+ const e=S.cur;const la=$('#lat'),lo=$('#lon');if(!la||!lo)return;
+ let a=la.value,b=lo.value;
+ const both=a.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)\s*$/);
+ if(both&&(a.includes(' ')||a.split(',').length>2||a.includes(';'))){a=both[1];b=both[2];la.value=a;lo.value=b}
+ const lat=parseCoord(a),lon=parseCoord(b);const msg=$('#coordMsg');
+ if(lat!=null&&lon!=null&&Math.abs(lat)<=90&&Math.abs(lon)<=180){
+  e.loc=[lat,lon];e.locManual=true;S.mv=e.loc;
+  const fora=lat>5.5||lat<-34||lon>-28||lon<-74;
+  if(msg)msg.innerHTML=fora?'<b style="color:var(--orange)">Esse ponto fica fora do Brasil. Confira o sinal de menos.</b>':'Ponto no mapa. Se precisar, arraste para ajustar.';
+  desenhaMapa();
+ }else{e.loc=null;if(msg&&(a||b))msg.innerHTML='Use números com ponto, por exemplo <b>-16.51312</b>.'}
+ refreshFoot();
+}
+const LOCAL=e=>['gotejo','micro','asp'].includes(e.tipo);
+const camposOk=e=>(e.campos||[]).filter(c=>c.length>=3);
+function areaPoli(c){const lat0=c.reduce((a,p)=>a+p[0],0)/c.length;const k=Math.cos(lat0*Math.PI/180)*111320;let s=0;
+ for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length];s+=(a[1]*k)*(b[0]*110540)-(b[1]*k)*(a[0]*110540)}return Math.abs(s)/2/10000}
+const centro=c=>[c.reduce((a,p)=>a+p[0],0)/c.length,c.reduce((a,p)=>a+p[1],0)/c.length];
+function syncCampos(e){const ok=camposOk(e);if(ok.length){e.area=+ok.reduce((a,c)=>a+areaPoli(c),0).toFixed(1);if(!e.locManual)e.loc=centro(ok[0])}}
+function viewC(e){return S.mv||e.loc||locPadrao(S.eqs.length)}
+function desenhaMapa(){
+ const e=S.cur;const m=$('#map');if(!e||!m)return;const W=m.clientWidth,H=m.clientHeight;
+ const c0=viewC(e);const [cx,cy]=ll2px(c0[0],c0[1],MZ);const x0=cx-W/2,y0=cy-H/2;
+ const t0x=Math.floor(x0/TILE),t1x=Math.floor((x0+W)/TILE),t0y=Math.floor(y0/TILE),t1y=Math.floor((y0+H)/TILE);let h='';
+ for(let ty=t0y;ty<=t1y;ty++)for(let tx=t0x;tx<=t1x;tx++){h+=`<img alt="" draggable="false" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${MZ}/${ty}/${tx}" style="left:${tx*TILE-x0}px;top:${ty*TILE-y0}px">`}
+ $('#tiles').innerHTML=h;
+ const sp=p=>{const [x,y]=ll2px(p[0],p[1],MZ);return[x-x0,y-y0]};
+ const ring=$('#ring');ring.setAttribute('viewBox',`0 0 ${W} ${H}`);let g='';
+ if(LOCAL(e)){
+  (e.campos||[]).forEach((c,k)=>{const pts=c.map(sp);const col=COR_P[k%6];const cur=k===e.campos.length-1&&!e.fechado;
+   if(pts.length>=3)g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2.5" ${cur?'stroke-dasharray="6 4"':''}/>`;
+   else if(pts.length===2)g+=`<line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${pts[1][0]}" y2="${pts[1][1]}" stroke="${col}" stroke-width="2.5"/>`;
+   pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="${col}" stroke-width="2.5"/>`);
+   if(pts.length>=3){const ct=sp(centro(c));g+=`<text x="${ct[0]}" y="${ct[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="900" style="paint-order:stroke;stroke:#0008;stroke-width:3">${fmt(areaPoli(c),1)} ha</text>`}});
+ }else if(e.loc){const [px,py]=sp(e.loc);const r=raioPx(e,MZ);if(r>4)g+=`<circle cx="${px}" cy="${py}" r="${r}" fill="rgba(136,176,50,.18)" stroke="#d6f08f" stroke-width="2" stroke-dasharray="6 5"/>`}
+ ring.innerHTML=g;
+ const pin=m.querySelector('.pin');if(pin){const showPin=!LOCAL(e)||!camposOk(e).length;pin.style.display=showPin?'':'none';if(showPin&&e.loc&&LOCAL(e)){}}
+ m.classList.toggle('vazio',!e.loc);
+ if(LOCAL(e)){const q=sel=>m.parentNode.querySelector(sel);const nb=q('[data-a=novoCampo]'),dp=q('[data-a=desfazPt]'),lc=q('[data-a=limpaCampos]');if(nb)nb.disabled=!(camposOk(e).length&&!e.fechado);if(dp)dp.disabled=!(e.campos||[]).some(c=>c.length);if(lc)lc.disabled=!(e.campos||[]).length}
+ const info=$('#campInfo');if(info&&LOCAL(e)){const ok=camposOk(e);info.innerHTML=ok.length?`<b>${ok.length} ${ok.length>1?'campos':'campo'} · ${fmt(ok.reduce((a,c)=>a+areaPoli(c),0),1)} ha</b> no total. Essa área já vai para o cadastro${ok.length>1?' e cada campo vira uma parcela':''}.`:'Toque nos cantos do talhão, no mapa, para desenhar o campo.'}
+}
+(function(){let drag=null;
+ document.addEventListener('pointerdown',ev=>{const m=ev.target.closest('#map');if(!m||ev.target.closest('button'))return;const e=S.cur;const c0=viewC(e);drag={x:ev.clientX,y:ev.clientY,p:ll2px(c0[0],c0[1],MZ),mov:false};m.setPointerCapture(ev.pointerId)});
+ document.addEventListener('pointermove',ev=>{if(!drag)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(!drag.mov&&Math.hypot(dx,dy)<6)return;drag.mov=true;$('#map').classList.add('drag');
+  const e=S.cur;S.mv=px2ll(drag.p[0]-dx,drag.p[1]-dy,MZ);
+  if(!LOCAL(e)||!camposOk(e).length){e.loc=S.mv;e.locManual=false;const la=$('#lat'),lo=$('#lon');if(la){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}const msg=$('#coordMsg');if(msg)msg.textContent='Marcado pelo mapa.'}
+  desenhaMapa()});
+ const fim=ev=>{if(!drag)return;const d=drag;drag=null;const m=$('#map');if(m)m.classList.remove('drag');
+  if(!d.mov&&ev.type==='pointerup'&&m){const e=S.cur;if(LOCAL(e)&&S.desenho){const r=m.getBoundingClientRect();const [cx,cy]=d.p;const pt=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);
+   if(!e.campos||!e.campos.length||e.fechado){e.campos=e.campos||[];e.campos.push([]);e.fechado=false}e.campos[e.campos.length-1].push(pt);syncCampos(e);
+   const la=$('#lat'),lo=$('#lon');if(la&&e.loc){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}desenhaMapa()}}
+  refreshFoot()};
+ document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',fim);
+})();
+
 function okEq(){
  const e=S.cur;
  if(!e)return S.eqs.length>0;
  if(S.eqStep===0)return !!e.marca;
  if(S.eqStep===1)return !!e.modelo;
  if(S.eqStep===2){if(e.tipo==='pivo'||e.tipo==='linear')return !!e.emissor;return true}
- if(S.eqStep===3)return e.nome.trim().length>=2;
+ if(S.eqStep===3)return !!e.loc||camposOk(e).length>0;
+ if(S.eqStep===4)return e.nome.trim().length>=2;
  return false;
 }
 function footEq(){
  const e=S.cur;
  if(!e)return `<button class="cta" data-a="next" ${S.eqs.length?'':'disabled'}>Continuar</button>`;
- const lbl=S.eqStep===3?'Salvar equipamento':'Continuar';
- return `<button class="cta ${S.eqStep===3?'g':''}" data-a="eqnext" ${okEq()?'':'disabled'}>${lbl}</button>`;
+ const lbl=S.eqStep===4?'Salvar equipamento':S.eqStep===3?'Confirmar local':'Continuar';
+ return `<button class="cta ${S.eqStep===4?'g':''}" data-a="eqnext" ${okEq()?'':'disabled'}>${lbl}</button>`;
 }
 
 /* ===================== parcelas ===================== */
@@ -818,7 +922,7 @@ function telaRev(){
  `<div class="body">
  ${sec('Você','voce',row('Nome',esc(S.nome))+row('WhatsApp',esc(S.zap))+row('E-mail',esc(S.email)))}
  ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo'))}
- ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}`,'eq:'+i)).join('')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
+ ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
  ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${fmt(q.area,1)} ha · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
  </div>`;
 }
@@ -834,17 +938,45 @@ function qr(){
  return `<svg class="qr" viewBox="0 0 170 170" fill="#002B4A" role="img" aria-label="QR Code de exemplo">${s}</svg>`;
 }
 
+/* ===================== preenchimento de exemplo (só no protótipo) ===================== */
+function demoCampo(c,k){const dy=.0013,dx=.0015+k*.0003;return[[c[0]+dy,c[1]-dx],[c[0]+dy,c[1]+dx],[c[0]-dy*.9,c[1]+dx*1.05],[c[0]-dy,c[1]-dx]]}
+function eqExemplo(tipo){
+ if(tipo==='pivo'){const e=novoEq('pivo');Object.assign(e,{marca:'valley',modelo:'8000',nome:'Pivô 1',emissor:'iwob',canhao:'sr100',loc:locPadrao(0)});configEq(e);return e}
+ const e=novoEq('gotejo');const c=locPadrao(1);Object.assign(e,{marca:'netafim',modelo:'dnpc',nome:'Gotejo 1',setores:4,campos:[demoCampo(c,0),demoCampo([c[0]-.0032,c[1]+.0002],1)],fechado:true});syncCampos(e);configEq(e);return e;
+}
+function demo(){
+ const id=SCREENS[S.i].id;const hoje=new Date();const iso=n=>{const x=new Date(hoje);x.setDate(x.getDate()-n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+ if(id==='voce'){S.nome='João Ribeiro';S.zap='(34) 99999-0000';S.email='joao@fazendaboavista.com.br'}
+ if(id==='cod'){S.codigo='482915'.split('')}
+ if(id==='faz'){S.fazenda='Fazenda Boa Vista';S.uf='MG';S.cidade='Unaí';S.gps=[-16.5131,-46.8816]}
+ if(id==='solo'){S.solo='argiloso'}
+ if(id==='eq'){
+  if(S.cur&&S.eqStep===3&&!S.cur.loc&&!camposOk(S.cur).length){const e=S.cur;const c=locPadrao(S.eqs.length);if(LOCAL(e)){e.campos=[demoCampo(c,0),demoCampo([c[0]-.0032,c[1]+.0002],1)];e.fechado=true;syncCampos(e);S.mv=e.loc}else e.loc=c;render(true);return}
+  if(S.cur){const e=S.cur;if(!e.marca)e.marca=CAT[e.tipo].marcas[0].id;if(!e.modelo)e.modelo=marcaObj(e).modelos[0].id;configEq(e);if((e.tipo==='pivo'||e.tipo==='linear')&&!e.emissor)e.emissor='iwob';if(!e.nome)e.nome=nomesSug(e)[0];
+   if(!e.loc)e.loc=locPadrao(S.eqs.length);if(S.editEq!=null){S.eqStep=4}else{S.eqs.push(e);S.cur=null;S.eqStep=0}}
+  else if(!S.eqs.length){S.eqs.push(eqExemplo('pivo'),eqExemplo('gotejo'))}
+ }
+ if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Quadrante norte';e.parcelas[1].nome='Quadrante sul'}}
+ if(id==='cult'){const cs=['soja','milho','cafe','feijao','tomate','batata'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
+ if(id==='plano'){S.pag=S.pag||'cartao'}
+ if(id==='pag'){S.doc='123.456.789-09';if(S.pag==='cartao')S.cc={num:'4111 1111 1111 1111',nome:'JOAO R SILVA',val:'12/29',cvv:'123'}}
+ render(true);
+}
+
 /* ===================== render ===================== */
 function render(keepScroll){
  const sc=SCREENS[S.i];
  $('#top').innerHTML=topo(sc.step,sc.label);
  const scr=$('#scr');const y=scr.scrollTop;
  scr.innerHTML=sc.body();
- $('#foot').innerHTML=sc.foot?sc.foot():`<button class="cta" data-a="next" ${sc.ok()?'':'disabled'}>Continuar</button>`;
+ refreshFoot();
  if(keepScroll)scr.scrollTop=y;else scr.scrollTop=0;
  animaFala();
+ if($('#map'))requestAnimationFrame(desenhaMapa);
 }
-function refreshFoot(){const sc=SCREENS[S.i];$('#foot').innerHTML=sc.foot?sc.foot():`<button class="cta" data-a="next" ${sc.ok()?'':'disabled'}>Continuar</button>`}
+const DEMO_OFF=['ini','rev','done'];
+const demoBtn=()=>DEMO_OFF.includes(SCREENS[S.i].id)?'':`<button class="demo" data-a="demo">⚡ Preencher exemplo <small>protótipo</small></button>`;
+function refreshFoot(){const sc=SCREENS[S.i];$('#foot').innerHTML=demoBtn()+(sc.foot?sc.foot():`<button class="cta" data-a="next" ${sc.ok()?'':'disabled'}>Continuar</button>`)}
 function go(i){S.i=Math.max(0,Math.min(SCREENS.length-1,i));render();if(S.i===SCREENS.length-1){const v=document.querySelector('.donev video');if(v){v.play().catch(()=>{})}}}
 function confete(){const box=document.createElement('div');box.className='confetti';const cols=['#88B032','#F29F3D','#35c6f4','#002B4A','#d6f08f'];for(let k=0;k<40;k++){const i=document.createElement('i');i.style.left=Math.random()*100+'%';i.style.background=cols[k%5];i.style.animationDelay=Math.random()*.6+'s';box.appendChild(i)}$('#app').appendChild(box);setTimeout(()=>box.remove(),3200)}
 
@@ -856,7 +988,7 @@ document.addEventListener('click',ev=>{
   case 'next':{
    const id=SCREENS[S.i].id;
    if(S.ret!=null&&(id==='voce'||id==='solo'||S.only)){const r=S.ret;S.ret=null;S.only=null;go(r);return}
-   if(id==='eq'){S.eqs.forEach(q=>{if(!q.parcelas)dividir(q,1)});pIdx=0}
+   if(id==='eq'){S.eqs.forEach(q=>{if(!q.parcelas){const cs=camposOk(q);if(cs.length>1){q.parcelas=cs.map((c,k)=>novaParc(`Campo ${k+1}`,+areaPoli(c).toFixed(1)))}else dividir(q,1)}});pIdx=0}
    if(id==='parc'&&pIdx<S.eqs.length-1){pIdx++;render();return}
    if(id==='parc')cultIdx=0;
    if(id==='cult'&&cultIdx<PL().length-1){cultIdx++;render();return}
@@ -887,8 +1019,18 @@ document.addEventListener('click',ev=>{
   case 'perfil':S.perfil=v;render(true);return;
   case 'reenvia':b.textContent='Código reenviado';return;
   case 'codteste':S.codigo='482915'.split('');render(true);return;
+  case 'demo':demo();return;
+  case 'desenho':S.desenho=!S.desenho;render(true);return;
+  case 'novoCampo':{const e=S.cur;e.fechado=true;S.desenho=true;render(true);return}
+  case 'desfazPt':{const e=S.cur;const c=e.campos[e.campos.length-1];if(c&&c.length){c.pop();if(!c.length){e.campos.pop();e.fechado=true}}else if(e.campos.length){e.campos.pop()}syncCampos(e);render(true);return}
+  case 'limpaCampos':{const e=S.cur;e.campos=[];e.fechado=false;render(true);return}
+  case 'mz':MZ=Math.max(12,Math.min(18,MZ+(+v)));desenhaMapa();return;
+  case 'gpsEq':{const e=S.cur;const fill=()=>{const la=$('#lat'),lo=$('#lon');if(la){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}refreshFoot()};const ok=pos=>{e.loc=[pos.coords.latitude,pos.coords.longitude];MZ=17;desenhaMapa();fill()};
+   const simula=()=>{const c0=e.loc||locPadrao(S.eqs.length);e.loc=[c0[0]+(Math.random()-.5)*.002,c0[1]+(Math.random()-.5)*.002];desenhaMapa();fill()};
+   try{navigator.geolocation.getCurrentPosition(ok,simula,{enableHighAccuracy:true,timeout:6000})}catch(_){simula()}
+   b.querySelector('span').textContent='Localização do GPS marcada';return;}
   case 'gps':
-   S.gps=[-16.3672+Math.random()*.01,-46.9061+Math.random()*.01];
+   S.gps=[-16.5131+(Math.random()-.5)*.002,-46.8816+(Math.random()-.5)*.002];
    if(!S.uf){S.uf='MG';S.cidade='Unaí'}
    render(true);return;
   case 'uf':S.uf=v;S.cidade='';S.busca='';render(true);return;
@@ -902,7 +1044,7 @@ document.addEventListener('click',ev=>{
    Object.assign(e,novoEq(e.tipo),{marca:e.marca,modelo:v});
    render();return;
   case 'eqnext':
-   if(S.eqStep<3){S.eqStep++;if(S.eqStep===3&&!e.nome)e.nome=nomesSug(e)[0];render();return}
+   if(S.eqStep<4){if(S.eqStep===2){S.mv=null;S.desenho=LOCAL(e);MZ=LOCAL(e)?16:15}S.eqStep++;if(S.eqStep===4&&!e.nome)e.nome=nomesSug(e)[0];render();return}
    if(S.editEq!=null){const old=S.eqs[S.editEq];e.parcelas=old.parcelas;ajustaArea(e);S.eqs[S.editEq]=e;S.editEq=null;S.cur=null;S.eqStep=0;const r=S.ret;S.ret=null;go(r);return}
    S.eqs.push(e);S.cur=null;S.eqStep=0;render();return;
   case 'eqnome':e.nome=v;render(true);return;
@@ -964,6 +1106,7 @@ document.addEventListener('input',ev=>{
   const i=+t.dataset.ci;t.value=t.value.replace(/\D/g,'').slice(-1);S.codigo[i]=t.value;
   if(t.value&&i<5)document.querySelector(`[data-ci="${i+1}"]`).focus();
  }
+ if(t.id==='lat'||t.id==='lon'){setLocFromInputs();return}
  if(t.dataset.pn!==undefined){S.eqs[pIdx].parcelas[+t.dataset.pn].nome=t.value}
  if(t.dataset.pa!==undefined){const e=S.eqs[pIdx],ps=e.parcelas,k=+t.dataset.pa,tot=areaEq(e);ps[k].area=+t.value;let rest=+(tot-ps.slice(0,-1).reduce((a,q)=>a+q.area,0)).toFixed(1);if(rest<0.1){ps[k].area=+(ps[k].area-(0.1-rest)).toFixed(1);rest=0.1}ps[ps.length-1].area=rest;const o=$('#pa_'+k);if(o)o.textContent=fmt(ps[k].area,1);const l=$('#pa_'+(ps.length-1));if(l)l.textContent=fmt(rest,1)}
  if(t.dataset.r){
