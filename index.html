@@ -429,7 +429,7 @@ function picker({title,cols,onDone}){
 
 /* ===================== estado ===================== */
 const S={pSel:0,mv:null,ret:null,only:null,editEq:null,afterDone:false,i:0,nome:'',zap:'',email:'',perfil:'',codigo:['','','','','',''],codeOk:false,
- fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',
+ fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',culturas:[],est:{tem:null,marca:'',modelo:'',nome:'Estação 1',lat:'',lon:'',dados:''},
  eqs:[],cur:null,eqStep:0,
  plano:'trial',pag:'cartao',doc:'',cc:{num:'',nome:'',val:'',cvv:''},pixPack:90};
 const TOT=5;
@@ -562,11 +562,45 @@ SCREENS.push({id:'solo',step:2,label:'Fazenda',
   `<button class="opt row ${S.solo===id?'on':''}" data-a="solo" data-v="${id}"><span style="width:44px;height:44px;border-radius:12px;background:${c};flex:none;background-image:radial-gradient(rgba(0,0,0,.18) 1.4px,transparent 1.5px);background-size:7px 7px"></span><div><div class="t">${t}</div><div class="d">${d}</div></div></button>`).join('')}</div></div>`,
  ok:()=>!!S.solo});
 
+/* 4b culturas da fazenda */
+SCREENS.push({id:'cults',step:2,label:'Fazenda',
+ body:()=>fala('E o que você <b>planta</b> na fazenda? Marca todas as culturas. Depois é só escolher qual está em cada parcela.')+
+ `<div class="body"><div class="grid g3">${CULTURAS.map(c=>`<button class="opt ${S.culturas.includes(c.id)?'on':''}" data-a="cults" data-v="${c.id}" aria-pressed="${S.culturas.includes(c.id)}" style="align-items:center;text-align:center;padding:10px 6px">${CULT_IC(c.cor)}<div class="t" style="font-size:14px">${c.n}</div></button>`).join('')}</div>
+ <p class="hint">${S.culturas.length?`${S.culturas.length} ${S.culturas.length>1?'culturas marcadas':'cultura marcada'}: ${S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')}.`:'Pode marcar mais de uma.'}</p></div>`,
+ ok:()=>S.culturas.length>0});
+
 /* 5 equipamentos (subfluxo) */
 SCREENS.push({id:'eq',step:3,label:'Equipamentos',
  body:()=>telaEq(),
  foot:()=>footEq(),
  ok:()=>okEq()});
+
+/* 5b estação meteorológica (opcional) */
+const ESTS=[
+ {id:'davis',n:'Davis',m:[['vp2','Vantage Pro2'],['vue','Vantage Vue'],['ev','EnviroMonitor']]},
+ {id:'metos',n:'METOS (Pessl)',m:[['ime','iMETOS 3.3'],['eco','iMETOS ECO D3'],['icap','iMETOS ICA']]},
+ {id:'campbell',n:'Campbell Scientific',m:[['cr','Estação com datalogger CR'],['clim','ClimaVUE 50']]},
+ {id:'onset',n:'Onset HOBO',m:[['rx','HOBO RX3000'],['u30','HOBO U30']]},
+ {id:'outra',n:'Outra marca',m:[['outro','Outro modelo']]}];
+const DADOS=[['nuvem','Conectar pela nuvem do fabricante','O Greg puxa os dados sozinho. Você autoriza depois, no WhatsApp.'],['manual','Eu mando as leituras','Chuva e temperatura pelo app ou pelo WhatsApp.'],['nsei','Não sei','A equipe da Smart Grower ajuda a conectar.']];
+function telaEst(){
+ const t=S.est;const mc=ESTS.find(x=>x.id===t.marca);
+ return fala('Tem <b>estação meteorológica</b> na fazenda? Com ela eu uso o clima real daí. Se não tiver, uso satélite e as estações oficiais mais próximas.')+
+ `<div class="body"><div class="grid g2">
+  <button class="opt ${t.tem===true?'on':''}" data-a="estTem" data-v="1"><div class="t">Tenho estação</div><div class="d">Cadastro agora</div></button>
+  <button class="opt ${t.tem===false?'on':''}" data-a="estTem" data-v="0"><div class="t">Não tenho</div><div class="d">Posso incluir depois</div></button></div>
+ ${t.tem?`<h2>Marca</h2><div class="chips">${ESTS.map(m=>`<button class="chip sm ${t.marca===m.id?'on':''}" data-a="estMarca" data-v="${m.id}">${m.n}</button>`).join('')}</div>
+ ${mc?`<h2>Modelo</h2><div class="chips">${mc.m.map(([id,n])=>`<button class="chip sm ${t.modelo===id?'on':''}" data-a="estModelo" data-v="${id}">${n}</button>`).join('')}</div>`:''}
+ <h2>Onde ela fica</h2><div class="fields"><label class="field"><span>Nome</span><input data-est="nome" value="${esc(t.nome)}" placeholder="Ex.: Estação Sede"></label>
+  <div class="two"><label class="field"><span>Latitude</span><input data-est="lat" inputmode="decimal" value="${esc(t.lat)}" placeholder="-16,5131"></label><label class="field"><span>Longitude</span><input data-est="lon" inputmode="decimal" value="${esc(t.lon)}" placeholder="-46,8816"></label></div></div>
+ ${S.gps?`<div class="chips" style="margin-top:8px"><button class="chip sm" data-a="estSede">Usar o local da fazenda</button></div>`:''}
+ <h2>Como os dados chegam</h2><div class="list">${DADOS.map(([id,n,d])=>`<button class="opt row ${t.dados===id?'on':''}" data-a="estDados" data-v="${id}"><div><div class="t">${n}</div><div class="d">${d}</div></div></button>`).join('')}</div>`
+ :t.tem===false?`<p class="hint" style="margin-top:12px">Sem problema. Uso satélite e as estações do INMET mais perto da ${esc(S.fazenda||'fazenda')}.</p>`:''}</div>`;
+}
+const numOk=(v,a)=>{const n=+String(v).replace(',','.');return String(v).trim()!==''&&!isNaN(n)&&Math.abs(n)<=a};
+function okEst(){const t=S.est;if(t.tem===false)return true;if(t.tem!==true)return false;return !!(t.marca&&t.modelo&&t.nome.trim()&&numOk(t.lat,90)&&numOk(t.lon,180)&&t.dados)}
+SCREENS.push({id:'est',step:3,label:'Estação meteorológica',
+ body:()=>telaEst(),ok:()=>okEst()});
 
 /* 6 parcelas */
 SCREENS.push({id:'parc',step:4,label:'Parcelas',
@@ -575,7 +609,7 @@ SCREENS.push({id:'parc',step:4,label:'Parcelas',
  ok:()=>okParc()});
 
 /* 6b cultura */
-SCREENS.push({id:'cult',step:4,label:'Cultura',
+SCREENS.push({id:'cult',step:4,label:'Plantio',
  body:()=>telaCult(),
  foot:()=>`<button class="cta" data-a="next" ${okCult()?'':'disabled'}>Continuar</button>`,
  ok:()=>okCult()});
@@ -635,7 +669,7 @@ SCREENS.push({id:'done',step:5,label:'Tudo pronto',done:true,
  <div class="sum" style="margin-top:16px;text-align:left">${PL().map(({e,p})=>`<div class="r"><b>${esc(e.parcelas.length>1?e.nome+' · '+p.nome:e.nome)}</b><span>${esc(CULTURAS.find(c=>c.id===p.cultura)?.n||'')} · ${fmt(p.area,1)} ha</span></div>`).join('')}</div>
  <button class="chip" data-a="editarTudo" style="margin-top:12px">Editar dados da fazenda</button>
  </div>`,
- foot:()=>`<button class="ghost" data-a="reset">Recomeçar o protótipo</button>`,
+ foot:()=>`<a class="cta" href="uso/" style="text-decoration:none">Abrir o app da fazenda</a><button class="ghost" data-a="reset">Recomeçar o protótipo</button>`,
  ok:()=>true});
 
 /* ===================== subfluxo de equipamento ===================== */
@@ -916,13 +950,15 @@ function barras(e){const ps=e.parcelas,tot=ps.reduce((a,q)=>a+q.area,0)||1;retur
 let pIdx=0;
 function telaParc(){
  const e=S.eqs[pIdx];if(!e)return '';if(!e.parcelas)dividir(e,1);if(PIVOT(e)&&e.parcelas.some(q=>q.ini==null))dividir(e,e.parcelas.length);if(PIVOT(e))areasPivo(e);
+ e.parcelas.forEach(q=>{if(q.cultura&&!S.culturas.includes(q.cultura))q.cultura='';if(!q.cultura&&S.culturas.length===1)q.cultura=S.culturas[0]});
  const n=e.parcelas.length,tot=areaEq(e);
- return fala(`${S.eqs.length>1&&!S.only?`(${pIdx+1} de ${S.eqs.length}) `:''}Agora as <b>parcelas</b> do <b>${esc(e.nome)}</b>. Parcela é cada pedaço com uma cultura e um plantio. Se é tudo uma lavoura só, deixa 1.`)+
+ return fala(`${S.eqs.length>1&&!S.only?`(${pIdx+1} de ${S.eqs.length}) `:''}Agora as <b>parcelas</b> do <b>${esc(e.nome)}</b>. Parcela é cada pedaço com uma cultura e um plantio. Se é tudo uma lavoura só, deixa 1. Em cada parcela, escolha a cultura da sua lista.`)+
  `<div class="body"><div class="spec" style="display:flex;gap:14px;align-items:center">${e.tipo==='pivo'?pizza(e):''}<div style="flex:1"><b>${esc(e.nome)}</b><br>${fmt(tot,1)} ha no total${e.tipo!=='pivo'?`<div style="margin-top:8px">${barras(e)}</div>`:''}</div></div>
  <h2>Quantas parcelas?</h2><div class="chips">${[1,2,3,4,5,6].map(k=>`<button class="chip sm ${n===k?'on':''}" data-a="nparc" data-v="${k}">${k}</button>`).join('')}</div>
  ${n>1?`<p class="hint">${PIVOT(e)?'Comecei com partes iguais. Digite o <b>ângulo de início e de fim</b> de cada parcela, como aparece no painel do pivô, no sentido horário.':'Desenhe cada parcela no mapa abaixo.'}</p>`:''}
  <div class="list" style="margin-top:12px">${e.parcelas.map((q,k)=>`<div class="spec" style="padding:12px"><div style="display:flex;gap:10px;align-items:center"><span style="width:14px;height:14px;border-radius:4px;background:${COR_P[k%6]};flex:none"></span>
   <label class="field" style="flex:1;padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Nome da parcela</span><input data-pn="${k}" value="${esc(q.nome)}"></label></div>
+  <div style="margin-top:8px"><div class="hint" style="margin:0 2px 6px">${q.cultura?'Cultura':'<b style="color:var(--orange)">Escolha a cultura desta parcela</b>'}</div><div class="chips">${S.culturas.map(id=>{const c=CULTURAS.find(x=>x.id===id);return `<button class="chip sm ${q.cultura===id?'on':''}" data-a="pcult" data-k="${k}" data-v="${id}">${c.n}</button>`}).join('')}<button class="chip sm" data-a="maisCult" style="border-style:dashed">+ Outra</button></div></div>
   ${PIVOT(e)?`<div class="two" style="margin-top:8px"><label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de início</span><input inputmode="numeric" data-ang="ini" data-k="${k}" value="${q.ini??''}" placeholder="0"></label>
    <label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de fim</span><input inputmode="numeric" data-ang="fim" data-k="${k}" value="${q.fim??''}" placeholder="180"></label></div>
    <div class="hint" style="margin:6px 2px 0">${spanP(q)}° de volta · <b data-pa-lbl="${k}">${fmt(q.area,1)}</b> ha</div>`:
@@ -939,7 +975,7 @@ function telaParc(){
  :`<p class="hint">Escolha a parcela em <b>Desenhar</b> e toque nos cantos dela no mapa. A área de cada parcela vem do desenho.</p><div class="chips" style="margin-top:6px"><button class="chip sm" id="pDesfaz" data-a="pDesfaz">Desfazer ponto</button><button class="chip sm" data-a="pApaga">Apagar parcela ${(S.pSel||0)+1}</button></div>`}
  </div>`;
 }
-function okParc(){const e=S.eqs[pIdx];if(!e||!e.parcelas||!e.parcelas.every(q=>q.nome.trim().length>0))return false;if(PIVOT(e))return !!e.loc&&e.parcelas.every(q=>spanP(q)>0)&&!sobrepoe(e).over;return e.parcelas.every(q=>q.poly&&q.poly.length>=3)}
+function okParc(){const e=S.eqs[pIdx];if(!e||!e.parcelas||!e.parcelas.every(q=>q.nome.trim().length>0&&q.cultura&&S.culturas.includes(q.cultura)))return false;if(PIVOT(e))return !!e.loc&&e.parcelas.every(q=>spanP(q)>0)&&!sobrepoe(e).over;return e.parcelas.every(q=>q.poly&&q.poly.length>=3)}
 
 /* cultura por parcela */
 let cultIdx=0;
@@ -950,13 +986,13 @@ function telaCult(){
  const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
  const quick=[['Ainda vou plantar',''],['Esta semana',iso(d(3))],['Há 15 dias',iso(d(15))],['Há 1 mês',iso(d(30))],['Há 2 meses',iso(d(60))]];
  const onde=e.parcelas.length>1?`na <b>${esc(q.nome)}</b> do <b>${esc(e.nome)}</b>`:`no <b>${esc(e.nome)}</b>`;
- return fala(`${N>1&&!S.only?`(${cultIdx+1} de ${N}) `:''}O que está plantado ${onde}?`)+
- `<div class="body"><div class="grid g3">${CULTURAS.map(c=>`<button class="opt ${q.cultura===c.id?'on':''}" data-a="cult" data-v="${c.id}" style="align-items:center;text-align:center;padding:10px 6px">${CULT_IC(c.cor)}<div class="t" style="font-size:14px">${c.n}</div></button>`).join('')}</div>
+ return fala(`${N>1&&!S.only?`(${cultIdx+1} de ${N}) `:''}Quando foi o plantio ${cult?`da <b>${esc(cult.n)}</b> `:''}${onde}?`)+
+ `<div class="body"><h2 style="margin-top:0">Cultura</h2><div class="chips">${S.culturas.map(id=>{const c=CULTURAS.find(x=>x.id===id);return `<button class="chip sm ${q.cultura===id?'on':''}" data-a="cult" data-v="${id}">${c.n}</button>`}).join('')}</div>
  ${q.cultura?`<h2>Quando plantou?</h2><div class="chips">${quick.map(([l,v])=>`<button class="chip sm ${q.plantio===v&&(v||q.plantioSet)?'on':''}" data-a="plantio" data-v="${v}">${l}</button>`).join('')}</div>
  <div class="fields" style="margin-top:10px"><button class="field pick" data-a="pickDate"><span>Ou escolha a data</span><b class="${q.plantio?'':'ph'}">${q.plantio?dataBR(q.plantio):'Toque para escolher'}</b></button></div>
  ${cult&&cult.c<300?`<h2>Ciclo da cultivar</h2><div class="chips">${[['precoce','Precoce'],['medio','Médio'],['tardio','Tardio'],['nsei','Não sei']].map(([v,l])=>`<button class="chip sm ${q.ciclo===v?'on':''}" data-a="ciclo" data-v="${v}">${l}</button>`).join('')}</div><p class="hint">${esc(cult.n)} de ciclo médio dura cerca de ${cult.c} dias. Eu ajusto a necessidade de água a cada fase.</p>`:''}`:''}</div>`;
 }
-function okCult(){const it=PL()[cultIdx];return it&&it.p.cultura&&it.p.plantioSet}
+function okCult(){const it=PL()[cultIdx];return it&&it.p.cultura&&S.culturas.includes(it.p.cultura)&&it.p.plantioSet}
 
 /* revisão: tudo editável */
 function telaRev(){
@@ -966,8 +1002,8 @@ function telaRev(){
  return fala(S.afterDone?'Aqui você muda o que quiser. Toque no item para editar.':`Antes de fechar, confere se está tudo certo, ${esc(first())}. Toque em qualquer item para mudar.`)+
  `<div class="body">
  ${sec('Você','voce',row('Nome',esc(S.nome))+row('WhatsApp',esc(S.zap))+row('E-mail',esc(S.email)))}
- ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo'))}
- ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
+ ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo')+row('Culturas',S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')||'—','cults'))}
+ ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+row('Estação meteorológica',S.est.tem?`${esc((ESTS.find(x=>x.id===S.est.marca)||{n:''}).n)} ${esc(((ESTS.find(x=>x.id===S.est.marca)||{m:[]}).m.find(x=>x[0]===S.est.modelo)||['',''])[1])} · ${esc(S.est.nome)}`:'Não tenho','est')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
  ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${fmt(q.area,1)} ha${q.poly&&q.poly.length>=3||q.setor?' · no mapa':''} · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
  </div>`;
 }
@@ -995,15 +1031,18 @@ function demo(){
  if(id==='cod'){S.codigo='482915'.split('')}
  if(id==='faz'){S.fazenda='Fazenda Boa Vista';S.uf='MG';S.cidade='Unaí';S.gps=[-16.5131,-46.8816]}
  if(id==='solo'){S.solo='argiloso'}
+ if(id==='cults'){S.culturas=['soja','milho','cafe']}
+ if(id==='est'){Object.assign(S.est,{tem:true,marca:'davis',modelo:'vp2',nome:'Estação Sede',lat:'-16,5098',lon:'-46,8790',dados:'nuvem'})}
  if(id==='eq'){
   if(S.cur&&S.eqStep===3&&!S.cur.loc&&!camposOk(S.cur).length){const e=S.cur;const c=locPadrao(S.eqs.length);if(LOCAL(e)){e.campos=[demoCampo(c,0),demoCampo([c[0]-.0032,c[1]+.0002],1)];e.fechado=true;syncCampos(e);S.mv=e.loc}else e.loc=c;render(true);return}
   if(S.cur){const e=S.cur;if(!e.marca)e.marca=CAT[e.tipo].marcas[0].id;if(!e.modelo)e.modelo=marcaObj(e).modelos[0].id;configEq(e);if((e.tipo==='pivo'||e.tipo==='linear')&&!e.emissor)e.emissor='iwob';if(!e.nome)e.nome=nomesSug(e)[0];
    if(!e.loc)e.loc=locPadrao(S.eqs.length);if(S.editEq!=null){S.eqStep=4}else{S.eqs.push(e);S.cur=null;S.eqStep=0}}
   else if(!S.eqs.length){S.eqs.push(eqExemplo('pivo'),eqExemplo('gotejo'))}
  }
- if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Soja';e.parcelas[1].nome='Milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
-  if(e&&!PIVOT(e)){const cs=camposOk(e);const c=e.loc||locPadrao(pIdx);e.parcelas.forEach((q,k)=>{if(!q.poly||q.poly.length<3){q.poly=(cs[k]||demoCampo([c[0]-k*.0032,c[1]],k)).map(p=>p.slice());q.area=+areaPoli(q.poly).toFixed(1)}})}}
- if(id==='cult'){const cs=['soja','milho','cafe','feijao','tomate','batata'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
+ if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Soja';e.parcelas[1].nome='Milho';e.parcelas[0].cultura='soja';e.parcelas[1].cultura='milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
+  if(e&&!PIVOT(e)){const cs=camposOk(e);const c=e.loc||locPadrao(pIdx);e.parcelas.forEach((q,k)=>{if(!q.poly||q.poly.length<3){q.poly=(cs[k]||demoCampo([c[0]-k*.0032,c[1]],k)).map(p=>p.slice());q.area=+areaPoli(q.poly).toFixed(1)}})}
+  if(e){if(!S.culturas.length)S.culturas=['soja','milho','cafe'];e.parcelas.forEach((q,k)=>{if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
+ if(id==='cult'){const cs=S.culturas.length?S.culturas:['soja'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
  if(id==='plano'){S.pag=S.pag||'cartao'}
  if(id==='pag'){S.doc='123.456.789-09';if(S.pag==='cartao')S.cc={num:'4111 1111 1111 1111',nome:'JOAO R SILVA',val:'12/29',cvv:'123'}}
  render(true);
@@ -1033,7 +1072,7 @@ document.addEventListener('click',ev=>{
  switch(a){
   case 'next':{
    const id=SCREENS[S.i].id;
-   if(S.ret!=null&&(id==='voce'||id==='solo'||S.only)){const r=S.ret;S.ret=null;S.only=null;go(r);return}
+   if(S.ret!=null&&(id==='voce'||id==='solo'||id==='cults'||id==='est'||S.only)){const r=S.ret;S.ret=null;S.only=null;go(r);return}
    if(id==='eq'){S.eqs.forEach(q=>{if(!q.parcelas){const cs=camposOk(q);if(cs.length>1){S.mv=null;S.pSel=0;MZ=15;q.parcelas=cs.map((c,k)=>Object.assign(novaParc(`Campo ${k+1}`,+areaPoli(c).toFixed(1)),{poly:c.map(p=>p.slice())}))}else dividir(q,1)}});pIdx=0;S.mv=null;S.pSel=0;MZ=15}
    if(id==='parc'&&pIdx<S.eqs.length-1){pIdx++;S.mv=null;S.pSel=0;MZ=15;render();return}
    if(id==='parc')cultIdx=0;
@@ -1054,6 +1093,8 @@ document.addEventListener('click',ev=>{
    if(k==='voce'){S.ret=r;go(ix('voce'));return}
    if(k==='faz'){S.ret=r;go(ix('faz'));return}
    if(k==='solo'){S.ret=r;go(ix('solo'));return}
+   if(k==='cults'){S.ret=r;go(ix('cults'));return}
+   if(k==='est'){S.ret=r;go(ix('est'));return}
    if(k==='eq'){S.ret=r;S.editEq=+n;S.cur=JSON.parse(JSON.stringify(S.eqs[+n]));S.eqStep=2;go(ix('eq'));return}
    if(k==='addEq'){S.cur=null;S.eqStep=0;go(ix('eq'));return}
    if(k==='parc'){S.ret=r;S.only='parc';pIdx=+n;S.mv=null;S.pSel=0;go(ix('parc'));return}
@@ -1087,6 +1128,14 @@ document.addEventListener('click',ev=>{
   case 'cidade':S.cidade=v;S.busca=v;render(true);return;
   case 'trocacid':S.cidade='';S.busca='';render(true);setTimeout(()=>$('#busca')&&$('#busca').focus(),50);return;
   case 'solo':S.solo=v;render(true);return;
+  case 'cults':{const i=S.culturas.indexOf(v);if(i>=0){S.culturas.splice(i,1);PL().forEach(it=>{if(it.p.cultura===v)it.p.cultura=''})}else S.culturas.push(v);render(true);return}
+  case 'pcult':{const e=S.eqs[pIdx];const q=e.parcelas[+b.dataset.k];q.cultura=v;const nm=CULTURAS.find(c=>c.id===v).n;if(/^(Parcela|Campo) \d+$/.test(q.nome)&&!e.parcelas.some(x=>x!==q&&x.nome===nm))q.nome=nm;render(true);return}
+  case 'estTem':S.est.tem=v==='1';render(true);return;
+  case 'estMarca':S.est.marca=v;S.est.modelo=(ESTS.find(x=>x.id===v).m.length===1)?ESTS.find(x=>x.id===v).m[0][0]:'';render(true);return;
+  case 'estModelo':S.est.modelo=v;render(true);return;
+  case 'estDados':S.est.dados=v;render(true);return;
+  case 'estSede':S.est.lat=String(S.gps[0]).replace('.',',');S.est.lon=String(S.gps[1]).replace('.',',');render(true);return;
+  case 'maisCult':S.ret=S.i;S.only='cults';go(ix('cults'));return;
   case 'tipo':S.cur=novoEq(v);S.eqStep=0;render();return;
   case 'marca':e.marca=v;e.modelo=null;S.eqStep=1;render();return;
   case 'modelo':
@@ -1159,6 +1208,7 @@ document.addEventListener('input',ev=>{
  if(t.dataset.zero){const e=S.eqs[pIdx];e.zero=+t.value;const o=$('#o_zero');if(o)o.textContent=t.value;document.querySelectorAll('[data-a=zero]').forEach(c=>c.classList.toggle('on',+c.dataset.v===e.zero));desenhaMapa();return}
  if(t.dataset.ang){const e=S.eqs[pIdx];const q=e.parcelas[+t.dataset.k];let v=t.value.replace(/\D/g,'').slice(0,3);t.value=v;if(v!==''){v=Math.min(360,+v);q[t.dataset.ang]=v===360?0:v;q.full=(q.ini===q.fim)}areasPivo(e);desenhaMapa();
   const lbl=t.closest('.spec').querySelector('.hint');if(lbl)lbl.innerHTML=`${spanP(q)}° de volta · <b data-pa-lbl="${t.dataset.k}">${fmt(q.area,1)}</b> ha`;const sm=$('#sobreMsg');if(sm)sm.innerHTML=msgSobre(e);refreshFoot();return}
+ if(t.dataset.est){S.est[t.dataset.est]=t.value;refreshFoot();return}
  if(t.id==='lat'||t.id==='lon'){setLocFromInputs();return}
  if(t.dataset.pn!==undefined){S.eqs[pIdx].parcelas[+t.dataset.pn].nome=t.value}
  if(t.dataset.pa!==undefined){const e=S.eqs[pIdx],ps=e.parcelas,k=+t.dataset.pa,tot=areaEq(e);ps[k].area=+t.value;let rest=+(tot-ps.slice(0,-1).reduce((a,q)=>a+q.area,0)).toFixed(1);if(rest<0.1){ps[k].area=+(ps[k].area-(0.1-rest)).toFixed(1);rest=0.1}ps[ps.length-1].area=rest;const o=$('#pa_'+k);if(o)o.textContent=fmt(ps[k].area,1);const l=$('#pa_'+(ps.length-1));if(l)l.textContent=fmt(rest,1);desenhaMapa()}
