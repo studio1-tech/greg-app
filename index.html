@@ -327,6 +327,18 @@ html[data-theme=dark] .pf-fd{background:color-mix(in srgb,var(--c),#000 55%);col
 .pf-add{display:block;width:100%;min-height:46px;border:0;border-radius:14px;background:color-mix(in srgb,var(--sc),#000 38%);color:color-mix(in srgb,var(--sc),#fff 55%);font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .pf-add:hover{background:color-mix(in srgb,var(--sc),#000 30%)}
 #gridCult .opt[hidden]{display:none}
+
+.ccard{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line);margin-bottom:10px;overflow:hidden;animation:cup .4s cubic-bezier(.2,.8,.2,1) both}
+.cc-h{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:12px 14px;text-align:left;font:inherit;cursor:pointer}
+.cc-h svg{width:34px;height:34px;flex:none}.cc-h div{flex:1}.cc-h b{display:block;font-size:16px;font-weight:900;color:var(--navy)}.cc-h span{font-size:12.5px;color:var(--mute);font-weight:700}.cc-h i{font-style:normal;font-size:24px;color:var(--green);font-weight:800;width:24px;text-align:center}
+.ccard.ab{box-shadow:0 0 0 2px var(--lime)}
+.cc-b{padding:0 14px 14px;animation:up .3s ease both}
+.cc-b .field{background:var(--bg);box-shadow:none}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fase{background:var(--bg);border-radius:14px;padding:10px;margin-top:8px}.fase .field{background:var(--card)}
+.fase-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.fase-h em{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--lime2);color:var(--green);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.fase-h input{flex:1;border:0;background:transparent;font:inherit;font-weight:900;font-size:15px;color:var(--navy);outline:0;min-width:0}.fase-h input:focus{border-bottom:2px solid var(--lime)}
+.add-cult{width:100%;min-height:52px;border-radius:16px;border:2px dashed var(--lime);background:transparent;color:var(--green);font:inherit;font-weight:900;font-size:16px;cursor:pointer;margin-top:4px}
 </style>
 </head>
 <body>
@@ -488,7 +500,7 @@ function picker({title,cols,onDone}){
 
 /* ===================== estado ===================== */
 const S={pSel:0,mv:null,ret:null,only:null,editEq:null,afterDone:false,i:0,nome:'',zap:'',email:'',perfil:'',codigo:['','','','','',''],codeOk:false,
- fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',soloNome:'',camadas:[],aguas:[novaAgua()],culturas:[],est:{tem:null,marca:'',modelo:'',nome:'Estação 1',lat:'',lon:'',dados:''},
+ fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',cultCfg:{},openCult:null,addCult:false,soloNome:'',camadas:[],aguas:[novaAgua()],culturas:[],est:{tem:null,marca:'',modelo:'',nome:'Estação 1',lat:'',lon:'',dados:''},
  eqs:[],cur:null,eqStep:0,
  plano:'trial',pag:'cartao',doc:'',cc:{num:'',nome:'',val:'',cvv:''},pixPack:90};
 const TOT=5;
@@ -692,13 +704,50 @@ const aguaOk=w=>w.nome.trim()&&w.tipo&&w.ce!==0;
 const FONTES=[['rio','Rio ou córrego'],['represa','Represa ou barragem'],['poco','Poço tubular'],['acude','Açude'],['canal','Canal ou adutora'],['chuva','Reservatório de chuva']];
 
 /* 4b culturas da fazenda */
-SCREENS.push({id:'cults',step:2,label:'Fazenda',
- body:()=>fala('E o que você <b>planta</b> na fazenda? Marca todas as culturas. Depois é só escolher qual está em cada parcela.')+
- `<div class="body"><label class="field busca" style="margin-bottom:12px"><span>Pesquisar cultura</span><input id="buscaCult" type="search" autocomplete="off" placeholder="Ex.: soja, café, tomate" value="${esc(S.buscaCult||'')}"></label>
- <div class="grid g3" id="gridCult">${CULTURAS.filter(c=>c.id!=='outra').map(c=>`<button class="opt ${S.culturas.includes(c.id)?'on':''}" data-a="cults" data-n="${semAc(c.n)}" ${S.buscaCult&&!semAc(c.n).includes(semAc(S.buscaCult))?'hidden':''} data-v="${c.id}" aria-pressed="${S.culturas.includes(c.id)}" style="align-items:center;text-align:center;padding:10px 6px">${CULT_IC(c.cor)}<div class="t" style="font-size:14px">${c.n}</div></button>`).join('')}</div>
- <p class="hint" id="semCult" ${S.buscaCult&&!CULTURAS.some(c=>c.id!=='outra'&&semAc(c.n).includes(semAc(S.buscaCult)))?'':'hidden'}>Não achei essa cultura. <button class="lk" data-a="cults" data-v="outra">Marcar como Outra</button></p>
- <p class="hint">${S.culturas.length?`${S.culturas.length} ${S.culturas.length>1?'culturas marcadas':'cultura marcada'}: ${S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')}.`:'Pode marcar mais de uma.'}</p></div>`,
+SCREENS.push({id:'cults',step:2,label:'Culturas',
+ body:()=>fala(S.culturas.length?'Pronto, já carreguei os dados de referência. Confira e ajuste se quiser. Planta mais alguma coisa?':'E o que você <b>planta</b> na fazenda? Escolha a cultura que eu já trago os dados dela.')+
+ `<div class="body">${S.culturas.map(cardCult).join('')}
+ ${!S.culturas.length||S.addCult?gradeCult():`<button class="add-cult" data-a="addCult">+ Adicionar outra cultura</button>`}</div>`,
  ok:()=>S.culturas.length>0});
+function gradeCult(){const disp=CULTURAS.filter(c=>c.id!=='outra'&&!S.culturas.includes(c.id));
+ return `${S.culturas.length?'<h2>Adicionar outra cultura</h2>':''}<label class="field busca" style="margin-bottom:12px"><span>Pesquisar cultura</span><input id="buscaCult" type="search" autocomplete="off" placeholder="Ex.: soja, café, tomate" value="${esc(S.buscaCult||'')}"></label>
+ <div class="grid g3" id="gridCult">${disp.map(c=>`<button class="opt" data-a="cults" data-n="${semAc(c.n)}" ${S.buscaCult&&!semAc(c.n).includes(semAc(S.buscaCult))?'hidden':''} data-v="${c.id}" style="align-items:center;text-align:center;padding:10px 6px">${CULT_IC(c.cor)}<div class="t" style="font-size:14px">${c.n}</div></button>`).join('')}</div>
+ <p class="hint" id="semCult" ${S.buscaCult&&!disp.some(c=>semAc(c.n).includes(semAc(S.buscaCult)))?'':'hidden'}>Não achei essa cultura. <button class="lk" data-a="cults" data-v="outra">Cadastrar como outra cultura</button></p>
+ ${S.culturas.length?`<button class="lk" data-a="addCultX" style="display:block;margin:12px auto 0">Cancelar</button>`:''}`}
+/* referência FAO-56: [temp. basal °C, salinidade máx. dS/m, fator de disponibilidade, salinidade de produção zero dS/m, tipo, fases [nome,dias,kc,raiz m]] */
+const CREF={
+ soja:[10,5,.5,10,'anual',[['Inicial',15,.4,.3],['Desenvolvimento',25,.8,.6],['Florescimento e enchimento',45,1.15,.9],['Maturação',25,.5,.9]]],
+ milho:[10,1.7,.55,10,'anual',[['Inicial',20,.3,.3],['Desenvolvimento',35,.8,.6],['Pendoamento e enchimento',40,1.2,1],['Maturação',30,.6,1]]],
+ feijao:[10,1,.45,6.3,'anual',[['Inicial',15,.4,.3],['Desenvolvimento',25,.8,.5],['Florescimento e enchimento',35,1.15,.7],['Maturação',20,.35,.7]]],
+ algodao:[12,7.7,.65,27,'anual',[['Inicial',30,.35,.3],['Desenvolvimento',50,.8,.8],['Florescimento',55,1.15,1.2],['Maturação',45,.6,1.2]]],
+ trigo:[5,6,.55,20,'anual',[['Inicial',20,.3,.3],['Desenvolvimento',30,.8,.6],['Espigamento e enchimento',40,1.15,1],['Maturação',30,.4,1]]],
+ batata:[7,1.7,.35,10,'anual',[['Inicial',25,.5,.2],['Desenvolvimento',30,.8,.4],['Tuberização',45,1.15,.5],['Maturação',30,.75,.5]]],
+ tomate:[10,2.5,.4,12.5,'anual',[['Inicial',30,.6,.3],['Desenvolvimento',40,.85,.6],['Frutificação',45,1.15,1],['Colheita',30,.8,1]]],
+ cebola:[7,1.2,.3,7.5,'anual',[['Inicial',15,.7,.2],['Desenvolvimento',25,.85,.3],['Bulbificação',70,1.05,.4],['Maturação',40,.75,.4]]],
+ alho:[7,1.2,.3,7.5,'anual',[['Inicial',20,.7,.2],['Desenvolvimento',30,.85,.3],['Bulbificação',60,1,.4],['Maturação',30,.7,.4]]],
+ cafe:[10,1.5,.4,8,'perene',[['Vegetativo',120,.9,.8],['Florada',60,1.05,1],['Enchimento de grãos',120,1.1,1],['Maturação',65,.95,1]]],
+ cana:[16,1.7,.65,19,'perene',[['Brotação',35,.4,.4],['Perfilhamento',60,.8,.8],['Crescimento',190,1.25,1.2],['Maturação',80,.75,1.2]]],
+ citros:[13,1.7,.5,8,'perene',[['Repouso',90,.7,1],['Florada',60,.75,1.1],['Frutificação',120,.7,1.1],['Maturação',95,.7,1.1]]],
+ pasto:[10,2,.6,10,'forrageira',[['Rebrota',10,.4,.3],['Crescimento',20,.85,.6],['Pastejo',15,1,.8]]],
+ sorgo:[10,6.8,.55,18,'anual',[['Inicial',20,.3,.3],['Desenvolvimento',35,.7,.6],['Florescimento e enchimento',40,1.1,1],['Maturação',30,.55,1]]],
+ cenoura:[5,1,.35,8,'anual',[['Inicial',20,.7,.2],['Desenvolvimento',30,.85,.4],['Engrossamento',40,1.05,.6],['Colheita',20,.95,.6]]],
+ outra:[10,1.5,.5,8,'anual',[['Inicial',20,.5,.3],['Desenvolvimento',30,.8,.5],['Produção',40,1.1,.6],['Final',20,.7,.6]]]};
+function cfgPad(id){const r=CREF[id]||CREF.outra;return{nome:id==='outra'?'':CULTURAS.find(c=>c.id===id).n,tb:r[0],sal:r[1],fd:r[2],sz:r[3],tipo:r[4],fases:r[5].map(([nome,dias,kc,raiz])=>({nome,dias,kc,raiz}))}}
+const CCAMPOS=[['tb','Temp. basal','°C'],['sal','Salinidade máx.','dS/m'],['fd','Fator de disp. hídrica',''],['sz','Salinidade de produção zero','dS/m']];
+const nf=v=>String(v).replace('.',',');
+function cardCult(id){const c=CULTURAS.find(x=>x.id===id);const g=S.cultCfg[id];const ab=S.openCult===id;const dias=g.fases.reduce((a,f)=>a+(+String(f.dias).replace(',','.')||0),0);
+ return `<div class="ccard ${ab?'ab':''}"><button class="cc-h" data-a="openCult" data-v="${id}" aria-expanded="${ab}">${CULT_IC(c.cor)}<div><b>${esc(g.nome||c.n)}</b><span>${{anual:'Anual',perene:'Perene',forrageira:'Forrageira'}[g.tipo]} · ${g.fases.length} fases · ${dias} dias</span></div><i>${ab?'−':'+'}</i></button>
+ ${ab?`<div class="cc-b">
+  <div class="fields"><label class="field"><span>Nome ou variedade</span><input data-cc="${id}" data-ck="nome" value="${esc(g.nome)}" placeholder="Ex.: ${id==='outra'?'Maracujá':c.n+' BRS 1010'}"></label></div>
+  <div class="hint" style="margin:12px 2px 6px"><b>Tipo de cultura</b></div><div class="chips">${[['anual','Anual'],['perene','Perene'],['forrageira','Forrageira']].map(([t,n])=>`<button class="chip sm ${g.tipo===t?'on':''}" data-a="ccTipo" data-k="${id}" data-v="${t}">${n}</button>`).join('')}</div>
+  <div class="hint" style="margin:14px 2px 6px"><b>Características</b></div>
+  <div class="two">${CCAMPOS.map(([k,l,u])=>`<label class="field"><span>${l} ${u?`<small>${u}</small>`:''}</span><input data-cc="${id}" data-ck="${k}" inputmode="decimal" value="${nf(g[k])}"></label>`).join('')}</div>
+  <div class="hint" style="margin:14px 2px 6px"><b>Fases</b></div>
+  ${g.fases.map((f,k)=>`<div class="fase"><div class="fase-h"><em>${k+1}</em><input data-cf2="${id}" data-fk="${k}" data-fc="nome" value="${esc(f.nome)}" aria-label="Nome da fase ${k+1}">${g.fases.length>1?`<button class="lk" data-a="faseDel" data-k="${id}" data-v="${k}" aria-label="Remover fase">✕</button>`:''}</div>
+   <div class="three">${[['dias','Duração','dias'],['kc','Kc',''],['raiz','Prof. raiz','m']].map(([fc,l,u])=>`<label class="field"><span>${l} ${u?`<small>${u}</small>`:''}</span><input data-cf2="${id}" data-fk="${k}" data-fc="${fc}" inputmode="decimal" value="${nf(f[fc])}"></label>`).join('')}</div></div>`).join('')}
+  <button class="chip sm" data-a="faseAdd" data-v="${id}" style="border-style:dashed;margin-top:8px">+ Fase</button>
+  <p class="hint">Valores de referência da FAO. Se você tem os dados da sua variedade, é só trocar.</p>
+  <button class="lk" data-a="cultDel" data-v="${id}" style="color:#c2412d;margin-top:8px">Remover esta cultura</button></div>`:''}</div>`}
 
 /* 5 equipamentos (subfluxo) */
 SCREENS.push({id:'eq',step:3,label:'Equipamentos',
@@ -1174,7 +1223,7 @@ function demo(){
  if(id==='faz'){S.fazenda='Fazenda Boa Vista';S.uf='MG';S.cidade='Unaí';S.gps=[-16.5131,-46.8816];S.mv=S.gps;MZ=15}
  if(id==='solo'){S.solo='argiloso';S.soloNome='Latossolo vermelho da sede';S.camadas=[{esp:'0,2',cc:'34',pmp:'20',da:'1,2'},{esp:'0,2',cc:'33',pmp:'19',da:'1,25'},{esp:'0,2',cc:'32',pmp:'19',da:'1,3'},{esp:'0,2',cc:'31',pmp:'18',da:'1,3'}]}
  if(id==='agua'){S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400},{nome:'Poço 1',tipo:'poco',ce:1.2,outorga:'andamento',vazao:60}]}
- if(id==='cults'){S.culturas=['soja','milho','cafe']}
+ if(id==='cults'){['soja','milho','cafe'].forEach(c=>{if(!S.culturas.includes(c))S.culturas.push(c);S.cultCfg[c]=S.cultCfg[c]||cfgPad(c)});S.openCult=null;S.addCult=false}
  if(id==='est'){Object.assign(S.est,{tem:true,marca:'davis',modelo:'vp2',nome:'Estação Sede',lat:'-16,5098',lon:'-46,8790',dados:'nuvem'})}
  if(id==='eq'){
   if(S.cur&&S.eqStep===3&&!S.cur.loc&&!camposOk(S.cur).length){const e=S.cur;const c=locPadrao(S.eqs.length);if(LOCAL(e)){e.campos=[demoCampo(c,0),demoCampo([c[0]-.0032,c[1]+.0002],1)];e.fechado=true;syncCampos(e);S.mv=e.loc}else e.loc=c;render(true);return}
@@ -1184,7 +1233,7 @@ function demo(){
  }
  if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Parcela 1';e.parcelas[1].nome='Parcela 2';e.parcelas[0].cultura='soja';e.parcelas[1].cultura='milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
   if(e&&!PIVOT(e)){const cs=camposOk(e);const c=e.loc||locPadrao(pIdx);e.parcelas.forEach((q,k)=>{if(!q.poly||q.poly.length<3){q.poly=(cs[k]||demoCampo([c[0]-k*.0032,c[1]],k)).map(p=>p.slice());q.area=+areaPoli(q.poly).toFixed(1)}})}
-  if(e){if(!S.culturas.length)S.culturas=['soja','milho','cafe'];if(!S.aguas.some(aguaOk))S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400}];e.parcelas.forEach((q,k)=>{if(!q.plantioSet){q.plantio=iso(20+k*12);q.plantioSet=true}if(!q.agua||!S.aguas.some(w=>w.nome===q.agua))q.agua=S.aguas[PIVOT(e)?0:S.aguas.length-1].nome;if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
+  if(e){if(!S.culturas.length){S.culturas=['soja','milho','cafe'];S.culturas.forEach(c=>S.cultCfg[c]=cfgPad(c))}if(!S.aguas.some(aguaOk))S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400}];e.parcelas.forEach((q,k)=>{if(!q.plantioSet){q.plantio=iso(20+k*12);q.plantioSet=true}if(!q.agua||!S.aguas.some(w=>w.nome===q.agua))q.agua=S.aguas[PIVOT(e)?0:S.aguas.length-1].nome;if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
  if(id==='cult'){const cs=S.culturas.length?S.culturas:['soja'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
  if(id==='plano'){S.pag=S.pag||'cartao'}
  if(id==='pag'){S.doc='123.456.789-09';if(S.pag==='cartao')S.cc={num:'4111 1111 1111 1111',nome:'JOAO R SILVA',val:'12/29',cvv:'123'}}
@@ -1299,14 +1348,21 @@ document.addEventListener('click',ev=>{
   case 'pkCE':{const w=S.aguas[+v];const it=['Não sei'];for(let k=1;k<=50;k++)it.push(fmt(k/10,1)+' dS/m');picker({title:'Condutividade elétrica',cols:[{items:it,value:w.ce===-1?0:w.ce?Math.round(w.ce*10):5}],onDone:([k])=>{w.ce=k===0?-1:k/10;render(true)}});return}
   case 'pkVazao':{const w=S.aguas[+v];const vs=[];for(let k=10;k<=1000;k+=10)vs.push(k+' m³/h');picker({title:'Vazão disponível',cols:[{items:vs,value:w.vazao?w.vazao/10-1:19}],onDone:([k])=>{w.vazao=(k+1)*10;render(true)}});return}
   case 'pAgua':{const e=S.eqs[pIdx];e.parcelas[+b.dataset.k].agua=v;render(true);return}
-  case 'cults':{const i=S.culturas.indexOf(v);if(i>=0){S.culturas.splice(i,1);PL().forEach(it=>{if(it.p.cultura===v)it.p.cultura=''})}else S.culturas.push(v);render(true);return}
+  case 'cults':{if(!S.culturas.includes(v)){S.culturas.push(v);S.cultCfg[v]=S.cultCfg[v]||cfgPad(v)}S.addCult=false;S.buscaCult='';S.openCult=v;render(true);const el=document.querySelector('.ccard.ab');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  case 'addCult':S.addCult=true;S.openCult=null;render(true);setTimeout(()=>{const b=$('#buscaCult');if(b){b.scrollIntoView({behavior:'smooth',block:'center'})}},50);return;
+  case 'addCultX':S.addCult=false;render(true);return;
+  case 'openCult':S.openCult=S.openCult===v?null:v;render(true);return;
+  case 'ccTipo':S.cultCfg[b.dataset.k].tipo=v;render(true);return;
+  case 'faseAdd':S.cultCfg[v].fases.push({nome:'Nova fase',dias:20,kc:.8,raiz:.5});render(true);return;
+  case 'faseDel':S.cultCfg[b.dataset.k].fases.splice(+v,1);render(true);return;
+  case 'cultDel':{const i=S.culturas.indexOf(v);if(i>=0)S.culturas.splice(i,1);PL().forEach(it=>{if(it.p.cultura===v)it.p.cultura=''});S.openCult=null;render(true);return}
   case 'pcult':{const e=S.eqs[pIdx];const q=e.parcelas[+b.dataset.k];q.cultura=v;render(true);return}
   case 'estTem':S.est.tem=v==='1';render(true);return;
   case 'estMarca':S.est.marca=v;S.est.modelo=(ESTS.find(x=>x.id===v).m.length===1)?ESTS.find(x=>x.id===v).m[0][0]:'';render(true);return;
   case 'estModelo':S.est.modelo=v;render(true);return;
   case 'estDados':S.est.dados=v;render(true);return;
   case 'estSede':S.est.lat=String(S.gps[0]).replace('.',',');S.est.lon=String(S.gps[1]).replace('.',',');render(true);return;
-  case 'maisCult':S.ret=S.i;S.only='cults';go(ix('cults'));return;
+  case 'maisCult':S.ret=S.i;S.only='cults';S.addCult=true;S.openCult=null;go(ix('cults'));return;
   case 'tipo':S.cur=novoEq(v);S.eqStep=0;render();return;
   case 'marca':e.marca=v;e.modelo=null;e.custom=false;S.eqStep=1;render();return;
   case 'naoLista':e.custom=true;e.marca='outro';e.modelo='gen';e.fab=v||e.fab||'';e.mod='';S.eqStep=1;render();return;
@@ -1385,6 +1441,8 @@ document.addEventListener('input',ev=>{
   const lbl=t.closest('.spec').querySelector('.hint');if(lbl)lbl.innerHTML=`${spanP(q)}° de volta · <b data-pa-lbl="${t.dataset.k}">${fmt(q.area,1)}</b> ha`;const sm=$('#sobreMsg');if(sm)sm.innerHTML=msgSobre(e);refreshFoot();return}
  if(t.dataset.cf){S.cur[t.dataset.cf]=t.value;refreshFoot();return}
  if(t.id==='buscaCult'){S.buscaCult=t.value;const q=semAc(t.value);let n=0;document.querySelectorAll('#gridCult [data-n]').forEach(b=>{const ok=!q||b.dataset.n.includes(q);b.hidden=!ok;if(ok)n++});const sc=$('#semCult');if(sc)sc.hidden=!(q&&!n);return}
+ if(t.dataset.cc){S.cultCfg[t.dataset.cc][t.dataset.ck]=t.dataset.ck==='nome'?t.value:t.value.replace(/[^\d,.\-]/g,'');if(t.dataset.ck==='nome'){const h=t.closest('.ccard').querySelector('.cc-h b');if(h)h.textContent=t.value||CULTURAS.find(c=>c.id===t.dataset.cc).n}return}
+ if(t.dataset.cf2){S.cultCfg[t.dataset.cf2].fases[+t.dataset.fk][t.dataset.fc]=t.dataset.fc==='nome'?t.value:t.value.replace(/[^\d,.]/g,'');return}
  if(t.dataset.sn){S.soloNome=t.value;refreshFoot();return}
  if(t.dataset.cam!==undefined){S.camadas[+t.dataset.cam][t.dataset.ck]=t.value.replace(/[^\d,.]/g,'');t.value=S.camadas[+t.dataset.cam][t.dataset.ck];refreshFoot();return}
  if(t.dataset.an!==undefined){const w=S.aguas[+t.dataset.an];const old=w.nome;w.nome=t.value;PL().forEach(it=>{if(old&&it.p.agua===old)it.p.agua=t.value});refreshFoot();return}
