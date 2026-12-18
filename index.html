@@ -429,7 +429,7 @@ function picker({title,cols,onDone}){
 
 /* ===================== estado ===================== */
 const S={pSel:0,mv:null,ret:null,only:null,editEq:null,afterDone:false,i:0,nome:'',zap:'',email:'',perfil:'',codigo:['','','','','',''],codeOk:false,
- fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',agua:{fontes:[],outorga:'',vazao:'',qual:''},culturas:[],est:{tem:null,marca:'',modelo:'',nome:'Estação 1',lat:'',lon:'',dados:''},
+ fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',aguas:[novaAgua()],culturas:[],est:{tem:null,marca:'',modelo:'',nome:'Estação 1',lat:'',lon:'',dados:''},
  eqs:[],cur:null,eqStep:0,
  plano:'trial',pag:'cartao',doc:'',cc:{num:'',nome:'',val:'',cvv:''},pixPack:90};
 const TOT=5;
@@ -560,13 +560,20 @@ SCREENS.push({id:'solo',step:2,label:'Fazenda',
   ['argiloso','Argiloso','Gruda na mão, forma rolinho. Segura mais água.','#8a4b2a'],
   ['nsei','Não sei','O Greg usa o mapa de solos da região.','#c9d2c0']].map(([id,t,d,c])=>
   `<button class="opt row ${S.solo===id?'on':''}" data-a="solo" data-v="${id}"><span style="width:44px;height:44px;border-radius:12px;background:${c};flex:none;background-image:radial-gradient(rgba(0,0,0,.18) 1.4px,transparent 1.5px);background-size:7px 7px"></span><div><div class="t">${t}</div><div class="d">${d}</div></div></button>`).join('')}</div>${telaAgua()}</div>`,
- ok:()=>!!S.solo&&S.agua.fontes.length>0&&!!S.agua.outorga});
-function telaAgua(){const w=S.agua;
- return `<h2 style="margin-top:26px">De onde vem a água <small>pode marcar mais de uma</small></h2><div class="chips">${FONTES.map(([id,n])=>`<button class="chip sm ${w.fontes.includes(id)?'on':''}" data-a="aFonte" data-v="${id}">${n}</button>`).join('')}</div>
- <h2>Tem outorga de uso da água?</h2><div class="chips">${[['sim','Sim'],['andamento','Em andamento'],['dispensa','Dispensada'],['nao','Não'],['nsei','Não sei']].map(([id,n])=>`<button class="chip sm ${w.outorga===id?'on':''}" data-a="aSet" data-k="outorga" data-v="${id}">${n}</button>`).join('')}</div>
- <h2>Vazão disponível <small>opcional</small></h2><div class="fields"><button class="field pick" data-a="pkVazao"><span>Quanto a fonte entrega</span><b class="${w.vazao?'':'ph'}">${w.vazao?fmt(w.vazao)+' m³/h':'Toque para escolher'}</b></button></div>
- <h2>Qualidade da água <small>opcional</small></h2><div class="chips">${[['boa','Boa'],['ferro','Tem ferro'],['salina','Salobra'],['suja','Muita sujeira'],['nsei','Não sei']].map(([id,n])=>`<button class="chip sm ${w.qual===id?'on':''}" data-a="aSet" data-k="qual" data-v="${id}">${n}</button>`).join('')}</div>
- <p class="hint">A vazão limita quantos equipamentos ligam juntos. Ferro e sujeira entopem gotejadores, e eu aviso quando for hora de limpar.</p>`}
+ ok:()=>!!S.solo&&S.aguas.length>0&&S.aguas.every(aguaOk)});
+function telaAgua(){
+ return `<h2 style="margin-top:26px">Água da irrigação <small>${S.aguas.length>1?S.aguas.length+' fontes':'1 fonte'}</small></h2>
+ ${S.aguas.map((w,k)=>`<div class="spec" style="padding:12px;margin-bottom:10px">
+  <div style="display:flex;gap:8px;align-items:center"><label class="field" style="flex:1;padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Nome da água</span><input data-an="${k}" value="${esc(w.nome)}" placeholder="Ex.: Represa da sede"></label>${S.aguas.length>1?`<button class="chip sm" data-a="aDel" data-v="${k}" aria-label="Remover esta fonte">✕</button>`:''}</div>
+  <div class="hint" style="margin:10px 2px 6px">De onde vem</div><div class="chips">${FONTES.map(([id,n])=>`<button class="chip sm ${w.tipo===id?'on':''}" data-a="aSet" data-k="${k}" data-c="tipo" data-v="${id}">${n}</button>`).join('')}</div>
+  <div class="two" style="margin-top:10px"><button class="field pick" data-a="pkCE" data-v="${k}" style="background:var(--bg);box-shadow:none"><span>Condutividade elétrica</span><b class="${w.ce?'':'ph'}">${w.ce===-1?'Não sei':w.ce?fmt(w.ce,1)+' dS/m':'Escolher'}</b></button>
+   <button class="field pick" data-a="pkVazao" data-v="${k}" style="background:var(--bg);box-shadow:none"><span>Vazão <small>opcional</small></span><b class="${w.vazao?'':'ph'}">${w.vazao?fmt(w.vazao)+' m³/h':'Escolher'}</b></button></div>
+  <div class="hint" style="margin:10px 2px 6px">Tem outorga?</div><div class="chips">${[['sim','Sim'],['andamento','Em andamento'],['dispensa','Dispensada'],['nao','Não'],['nsei','Não sei']].map(([id,n])=>`<button class="chip sm ${w.outorga===id?'on':''}" data-a="aSet" data-k="${k}" data-c="outorga" data-v="${id}">${n}</button>`).join('')}</div>
+ </div>`).join('')}
+ <button class="chip" data-a="aAdd" style="border-style:dashed">+ Outra fonte de água</button>
+ <p class="hint">A condutividade elétrica (CE) mostra o sal na água. Está no laudo da análise de água. Se não tiver, escolha "Não sei" que eu uso um valor de referência. Depois você escolhe qual água vai em cada parcela.</p>`}
+function novaAgua(){return {nome:'',tipo:'',ce:0,outorga:'',vazao:0}}
+const aguaOk=w=>w.nome.trim()&&w.tipo&&w.ce!==0&&w.outorga;
 const FONTES=[['rio','Rio ou córrego'],['represa','Represa ou barragem'],['poco','Poço tubular'],['acude','Açude'],['canal','Canal ou adutora'],['chuva','Reservatório de chuva']];
 
 /* 4b culturas da fazenda */
@@ -957,15 +964,16 @@ function barras(e){const ps=e.parcelas,tot=ps.reduce((a,q)=>a+q.area,0)||1;retur
 let pIdx=0;
 function telaParc(){
  const e=S.eqs[pIdx];if(!e)return '';if(!e.parcelas)dividir(e,1);if(PIVOT(e)&&e.parcelas.some(q=>q.ini==null))dividir(e,e.parcelas.length);if(PIVOT(e))areasPivo(e);
- e.parcelas.forEach(q=>{if(q.cultura&&!S.culturas.includes(q.cultura))q.cultura='';if(!q.cultura&&S.culturas.length===1)q.cultura=S.culturas[0]});
+ e.parcelas.forEach(q=>{if(q.cultura&&!S.culturas.includes(q.cultura))q.cultura='';if(!q.cultura&&S.culturas.length===1)q.cultura=S.culturas[0];if(q.agua&&!S.aguas.some(w=>w.nome===q.agua))q.agua='';if(!q.agua&&S.aguas.length===1)q.agua=S.aguas[0].nome});
  const n=e.parcelas.length,tot=areaEq(e);
- return fala(`${S.eqs.length>1&&!S.only?`(${pIdx+1} de ${S.eqs.length}) `:''}Agora as <b>parcelas</b> do <b>${esc(e.nome)}</b>. Parcela é cada pedaço com uma cultura e um plantio. Se é tudo uma lavoura só, deixa 1. Em cada parcela, escolha a cultura da sua lista.`)+
+ return fala(`${S.eqs.length>1&&!S.only?`(${pIdx+1} de ${S.eqs.length}) `:''}Agora as <b>parcelas</b> do <b>${esc(e.nome)}</b>. Parcela é cada pedaço com uma cultura e um plantio. Se é tudo uma lavoura só, deixa 1. Em cada parcela, escolha a cultura e a água.`)+
  `<div class="body"><div class="spec" style="display:flex;gap:14px;align-items:center">${e.tipo==='pivo'?pizza(e):''}<div style="flex:1"><b>${esc(e.nome)}</b><br>${fmt(tot,1)} ha no total${e.tipo!=='pivo'?`<div style="margin-top:8px">${barras(e)}</div>`:''}</div></div>
  <h2>Quantas parcelas?</h2><div class="chips">${[1,2,3,4,5,6].map(k=>`<button class="chip sm ${n===k?'on':''}" data-a="nparc" data-v="${k}">${k}</button>`).join('')}</div>
  ${n>1?`<p class="hint">${PIVOT(e)?'Comecei com partes iguais. Digite o <b>ângulo de início e de fim</b> de cada parcela, como aparece no painel do pivô, no sentido horário.':'Desenhe cada parcela no mapa abaixo.'}</p>`:''}
  <div class="list" style="margin-top:12px">${e.parcelas.map((q,k)=>`<div class="spec" style="padding:12px"><div style="display:flex;gap:10px;align-items:center"><span style="width:14px;height:14px;border-radius:4px;background:${COR_P[k%6]};flex:none"></span>
   <label class="field" style="flex:1;padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Nome da parcela</span><input data-pn="${k}" value="${esc(q.nome)}"></label></div>
   <div style="margin-top:8px"><div class="hint" style="margin:0 2px 6px">${q.cultura?'Cultura':'<b style="color:var(--orange)">Escolha a cultura desta parcela</b>'}</div><div class="chips">${S.culturas.map(id=>{const c=CULTURAS.find(x=>x.id===id);return `<button class="chip sm ${q.cultura===id?'on':''}" data-a="pcult" data-k="${k}" data-v="${id}">${c.n}</button>`}).join('')}<button class="chip sm" data-a="maisCult" style="border-style:dashed">+ Outra</button></div></div>
+  <div style="margin-top:8px"><div class="hint" style="margin:0 2px 6px">${q.agua?'Água':'<b style="color:var(--orange)">Escolha a água desta parcela</b>'}</div><div class="chips">${S.aguas.map(w=>`<button class="chip sm ${q.agua===w.nome?'on':''}" data-a="pAgua" data-k="${k}" data-v="${esc(w.nome)}">${esc(w.nome)}</button>`).join('')}</div></div>
   ${PIVOT(e)?`<div class="two" style="margin-top:8px"><label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de início</span><input inputmode="numeric" data-ang="ini" data-k="${k}" value="${q.ini??''}" placeholder="0"></label>
    <label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de fim</span><input inputmode="numeric" data-ang="fim" data-k="${k}" value="${q.fim??''}" placeholder="180"></label></div>
    <div class="hint" style="margin:6px 2px 0">${spanP(q)}° de volta · <b data-pa-lbl="${k}">${fmt(q.area,1)}</b> ha</div>`:
@@ -982,7 +990,7 @@ function telaParc(){
  :`<p class="hint">Escolha a parcela em <b>Desenhar</b> e toque nos cantos dela no mapa. A área de cada parcela vem do desenho.</p><div class="chips" style="margin-top:6px"><button class="chip sm" id="pDesfaz" data-a="pDesfaz">Desfazer ponto</button><button class="chip sm" data-a="pApaga">Apagar parcela ${(S.pSel||0)+1}</button></div>`}
  </div>`;
 }
-function okParc(){const e=S.eqs[pIdx];if(!e||!e.parcelas||!e.parcelas.every(q=>q.nome.trim().length>0&&q.cultura&&S.culturas.includes(q.cultura)))return false;if(PIVOT(e))return !!e.loc&&e.parcelas.every(q=>spanP(q)>0)&&!sobrepoe(e).over;return e.parcelas.every(q=>q.poly&&q.poly.length>=3)}
+function okParc(){const e=S.eqs[pIdx];if(!e||!e.parcelas||!e.parcelas.every(q=>q.nome.trim().length>0&&q.cultura&&S.culturas.includes(q.cultura)&&q.agua&&S.aguas.some(w=>w.nome===q.agua)))return false;if(PIVOT(e))return !!e.loc&&e.parcelas.every(q=>spanP(q)>0)&&!sobrepoe(e).over;return e.parcelas.every(q=>q.poly&&q.poly.length>=3)}
 
 /* cultura por parcela */
 let cultIdx=0;
@@ -1009,9 +1017,9 @@ function telaRev(){
  return fala(S.afterDone?'Aqui você muda o que quiser. Toque no item para editar.':`Antes de fechar, confere se está tudo certo, ${esc(first())}. Toque em qualquer item para mudar.`)+
  `<div class="body">
  ${sec('Você','voce',row('Nome',esc(S.nome))+row('WhatsApp',esc(S.zap))+row('E-mail',esc(S.email)))}
- ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo')+row('Água',S.agua.fontes.map(f=>FONTES.find(x=>x[0]===f)[1]).join(', ')+(S.agua.vazao?` · ${fmt(S.agua.vazao)} m³/h`:''),'solo')+row('Culturas',S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')||'—','cults'))}
+ ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo')+S.aguas.map(w=>row('Água',`${esc(w.nome)} · ${FONTES.find(x=>x[0]===w.tipo)[1]} · CE ${w.ce===-1?'não sei':fmt(w.ce,1)+' dS/m'}`,'solo')).join('')+row('Culturas',S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')||'—','cults'))}
  ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+row('Estação meteorológica',S.est.tem?`${esc((ESTS.find(x=>x.id===S.est.marca)||{n:''}).n)} ${esc(((ESTS.find(x=>x.id===S.est.marca)||{m:[]}).m.find(x=>x[0]===S.est.modelo)||['',''])[1])} · ${esc(S.est.nome)}`:'Estação virtual','est')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
- ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${fmt(q.area,1)} ha${q.poly&&q.poly.length>=3||q.setor?' · no mapa':''} · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
+ ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${esc(q.agua||'sem água')} · ${fmt(q.area,1)} ha${q.poly&&q.poly.length>=3||q.setor?' · no mapa':''} · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
  </div>`;
 }
 /* QR de exemplo (desenho, não é um PIX real) */
@@ -1037,7 +1045,7 @@ function demo(){
  if(id==='voce'){S.nome='João Ribeiro';S.zap='(34) 99999-0000';S.email='joao@fazendaboavista.com.br'}
  if(id==='cod'){S.codigo='482915'.split('')}
  if(id==='faz'){S.fazenda='Fazenda Boa Vista';S.uf='MG';S.cidade='Unaí';S.gps=[-16.5131,-46.8816]}
- if(id==='solo'){S.solo='argiloso';S.agua={fontes:['rio','represa'],outorga:'sim',vazao:400,qual:'boa'}}
+ if(id==='solo'){S.solo='argiloso';S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400},{nome:'Poço 1',tipo:'poco',ce:1.2,outorga:'andamento',vazao:60}]}
  if(id==='cults'){S.culturas=['soja','milho','cafe']}
  if(id==='est'){Object.assign(S.est,{tem:true,marca:'davis',modelo:'vp2',nome:'Estação Sede',lat:'-16,5098',lon:'-46,8790',dados:'nuvem'})}
  if(id==='eq'){
@@ -1048,7 +1056,7 @@ function demo(){
  }
  if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Parcela 1';e.parcelas[1].nome='Parcela 2';e.parcelas[0].cultura='soja';e.parcelas[1].cultura='milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
   if(e&&!PIVOT(e)){const cs=camposOk(e);const c=e.loc||locPadrao(pIdx);e.parcelas.forEach((q,k)=>{if(!q.poly||q.poly.length<3){q.poly=(cs[k]||demoCampo([c[0]-k*.0032,c[1]],k)).map(p=>p.slice());q.area=+areaPoli(q.poly).toFixed(1)}})}
-  if(e){if(!S.culturas.length)S.culturas=['soja','milho','cafe'];e.parcelas.forEach((q,k)=>{if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
+  if(e){if(!S.culturas.length)S.culturas=['soja','milho','cafe'];if(!S.aguas.some(aguaOk))S.aguas=[{nome:'Represa da sede',tipo:'represa',ce:.4,outorga:'sim',vazao:400}];e.parcelas.forEach((q,k)=>{if(!q.agua||!S.aguas.some(w=>w.nome===q.agua))q.agua=S.aguas[PIVOT(e)?0:S.aguas.length-1].nome;if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
  if(id==='cult'){const cs=S.culturas.length?S.culturas:['soja'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
  if(id==='plano'){S.pag=S.pag||'cartao'}
  if(id==='pag'){S.doc='123.456.789-09';if(S.pag==='cartao')S.cc={num:'4111 1111 1111 1111',nome:'JOAO R SILVA',val:'12/29',cvv:'123'}}
@@ -1135,9 +1143,12 @@ document.addEventListener('click',ev=>{
   case 'cidade':S.cidade=v;S.busca=v;render(true);return;
   case 'trocacid':S.cidade='';S.busca='';render(true);setTimeout(()=>$('#busca')&&$('#busca').focus(),50);return;
   case 'solo':S.solo=v;render(true);return;
-  case 'aFonte':{const f=S.agua.fontes,i=f.indexOf(v);i>=0?f.splice(i,1):f.push(v);render(true);return}
-  case 'aSet':S.agua[b.dataset.k]=v;render(true);return;
-  case 'pkVazao':{const vs=[];for(let k=10;k<=1000;k+=10)vs.push(k+' m³/h');picker({title:'Vazão disponível',cols:[{items:vs,value:S.agua.vazao?S.agua.vazao/10-1:19}],onDone:([k])=>{S.agua.vazao=(k+1)*10;render(true)}});return}
+  case 'aSet':S.aguas[+b.dataset.k][b.dataset.c]=v;render(true);return;
+  case 'aAdd':S.aguas.push(novaAgua());render(true);return;
+  case 'aDel':{const w=S.aguas.splice(+v,1)[0];PL().forEach(it=>{if(it.p.agua===w.nome)it.p.agua=''});render(true);return}
+  case 'pkCE':{const w=S.aguas[+v];const it=['Não sei'];for(let k=1;k<=50;k++)it.push(fmt(k/10,1)+' dS/m');picker({title:'Condutividade elétrica',cols:[{items:it,value:w.ce===-1?0:w.ce?Math.round(w.ce*10):5}],onDone:([k])=>{w.ce=k===0?-1:k/10;render(true)}});return}
+  case 'pkVazao':{const w=S.aguas[+v];const vs=[];for(let k=10;k<=1000;k+=10)vs.push(k+' m³/h');picker({title:'Vazão disponível',cols:[{items:vs,value:w.vazao?w.vazao/10-1:19}],onDone:([k])=>{w.vazao=(k+1)*10;render(true)}});return}
+  case 'pAgua':{const e=S.eqs[pIdx];e.parcelas[+b.dataset.k].agua=v;render(true);return}
   case 'cults':{const i=S.culturas.indexOf(v);if(i>=0){S.culturas.splice(i,1);PL().forEach(it=>{if(it.p.cultura===v)it.p.cultura=''})}else S.culturas.push(v);render(true);return}
   case 'pcult':{const e=S.eqs[pIdx];const q=e.parcelas[+b.dataset.k];q.cultura=v;render(true);return}
   case 'estTem':S.est.tem=v==='1';render(true);return;
@@ -1218,6 +1229,7 @@ document.addEventListener('input',ev=>{
  if(t.dataset.zero){const e=S.eqs[pIdx];e.zero=+t.value;const o=$('#o_zero');if(o)o.textContent=t.value;document.querySelectorAll('[data-a=zero]').forEach(c=>c.classList.toggle('on',+c.dataset.v===e.zero));desenhaMapa();return}
  if(t.dataset.ang){const e=S.eqs[pIdx];const q=e.parcelas[+t.dataset.k];let v=t.value.replace(/\D/g,'').slice(0,3);t.value=v;if(v!==''){v=Math.min(360,+v);q[t.dataset.ang]=v===360?0:v;q.full=(q.ini===q.fim)}areasPivo(e);desenhaMapa();
   const lbl=t.closest('.spec').querySelector('.hint');if(lbl)lbl.innerHTML=`${spanP(q)}° de volta · <b data-pa-lbl="${t.dataset.k}">${fmt(q.area,1)}</b> ha`;const sm=$('#sobreMsg');if(sm)sm.innerHTML=msgSobre(e);refreshFoot();return}
+ if(t.dataset.an!==undefined){const w=S.aguas[+t.dataset.an];const old=w.nome;w.nome=t.value;PL().forEach(it=>{if(old&&it.p.agua===old)it.p.agua=t.value});refreshFoot();return}
  if(t.dataset.est){S.est[t.dataset.est]=t.value;refreshFoot();return}
  if(t.id==='lat'||t.id==='lon'){setLocFromInputs();return}
  if(t.dataset.pn!==undefined){S.eqs[pIdx].parcelas[+t.dataset.pn].nome=t.value}
