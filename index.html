@@ -592,17 +592,17 @@ const ESTS=[
 const DADOS=[['nuvem','Conectar pela nuvem do fabricante','O Greg puxa os dados sozinho. Você autoriza depois, no WhatsApp.'],['manual','Eu mando as leituras','Chuva e temperatura pelo app ou pelo WhatsApp.'],['nsei','Não sei','A equipe da Smart Grower ajuda a conectar.']];
 function telaEst(){
  const t=S.est;const mc=ESTS.find(x=>x.id===t.marca);
- return fala('Tem <b>estação meteorológica</b> na fazenda? Com ela eu uso o clima real daí. Se não tiver, uso satélite e as estações oficiais mais próximas.')+
+ return fala('Tem <b>estação meteorológica</b> na fazenda? Com ela eu uso o clima real daí. Se não tiver, o sistema opera com a <b>estação virtual</b>.')+
  `<div class="body"><div class="grid g2">
   <button class="opt ${t.tem===true?'on':''}" data-a="estTem" data-v="1"><div class="t">Tenho estação</div><div class="d">Cadastro agora</div></button>
-  <button class="opt ${t.tem===false?'on':''}" data-a="estTem" data-v="0"><div class="t">Não tenho</div><div class="d">Posso incluir depois</div></button></div>
+  <button class="opt ${t.tem===false?'on':''}" data-a="estTem" data-v="0"><div class="t">Não tenho</div><div class="d">Uso a estação virtual</div></button></div>
  ${t.tem?`<h2>Marca</h2><div class="chips">${ESTS.map(m=>`<button class="chip sm ${t.marca===m.id?'on':''}" data-a="estMarca" data-v="${m.id}">${m.n}</button>`).join('')}</div>
  ${mc?`<h2>Modelo</h2><div class="chips">${mc.m.map(([id,n])=>`<button class="chip sm ${t.modelo===id?'on':''}" data-a="estModelo" data-v="${id}">${n}</button>`).join('')}</div>`:''}
  <h2>Onde ela fica</h2><div class="fields"><label class="field"><span>Nome</span><input data-est="nome" value="${esc(t.nome)}" placeholder="Ex.: Estação Sede"></label>
   <div class="two"><label class="field"><span>Latitude</span><input data-est="lat" inputmode="decimal" value="${esc(t.lat)}" placeholder="-16,5131"></label><label class="field"><span>Longitude</span><input data-est="lon" inputmode="decimal" value="${esc(t.lon)}" placeholder="-46,8816"></label></div></div>
  ${S.gps?`<div class="chips" style="margin-top:8px"><button class="chip sm" data-a="estSede">Usar o local da fazenda</button></div>`:''}
  <h2>Como os dados chegam</h2><div class="list">${DADOS.map(([id,n,d])=>`<button class="opt row ${t.dados===id?'on':''}" data-a="estDados" data-v="${id}"><div><div class="t">${n}</div><div class="d">${d}</div></div></button>`).join('')}</div>`
- :t.tem===false?`<p class="hint" style="margin-top:12px">Sem problema. Uso satélite e as estações do INMET mais perto da ${esc(S.fazenda||'fazenda')}.</p>`:''}</div>`;
+ :t.tem===false?`<div class="spec" style="margin-top:12px"><b>O sistema vai operar com a estação virtual.</b><br>Ela calcula o clima da ${esc(S.fazenda||'fazenda')} com dados de satélite e das estações oficiais mais próximas. Se um dia você instalar uma estação, é só cadastrar no app.</div>`:''}</div>`;
 }
 const numOk=(v,a)=>{const n=+String(v).replace(',','.');return String(v).trim()!==''&&!isNaN(n)&&Math.abs(n)<=a};
 function okEst(){const t=S.est;if(t.tem===false)return true;if(t.tem!==true)return false;return !!(t.marca&&t.modelo&&t.nome.trim()&&numOk(t.lat,90)&&numOk(t.lon,180)&&t.dados)}
@@ -1010,7 +1010,7 @@ function telaRev(){
  `<div class="body">
  ${sec('Você','voce',row('Nome',esc(S.nome))+row('WhatsApp',esc(S.zap))+row('E-mail',esc(S.email)))}
  ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo')+row('Água',S.agua.fontes.map(f=>FONTES.find(x=>x[0]===f)[1]).join(', ')+(S.agua.vazao?` · ${fmt(S.agua.vazao)} m³/h`:''),'solo')+row('Culturas',S.culturas.map(id=>CULTURAS.find(c=>c.id===id).n).join(', ')||'—','cults'))}
- ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+row('Estação meteorológica',S.est.tem?`${esc((ESTS.find(x=>x.id===S.est.marca)||{n:''}).n)} ${esc(((ESTS.find(x=>x.id===S.est.marca)||{m:[]}).m.find(x=>x[0]===S.est.modelo)||['',''])[1])} · ${esc(S.est.nome)}`:'Não tenho','est')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
+ ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+row('Estação meteorológica',S.est.tem?`${esc((ESTS.find(x=>x.id===S.est.marca)||{n:''}).n)} ${esc(((ESTS.find(x=>x.id===S.est.marca)||{m:[]}).m.find(x=>x[0]===S.est.modelo)||['',''])[1])} · ${esc(S.est.nome)}`:'Estação virtual','est')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
  ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${fmt(q.area,1)} ha${q.poly&&q.poly.length>=3||q.setor?' · no mapa':''} · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
  </div>`;
 }
