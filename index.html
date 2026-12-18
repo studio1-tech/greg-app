@@ -1039,7 +1039,7 @@ function demo(){
    if(!e.loc)e.loc=locPadrao(S.eqs.length);if(S.editEq!=null){S.eqStep=4}else{S.eqs.push(e);S.cur=null;S.eqStep=0}}
   else if(!S.eqs.length){S.eqs.push(eqExemplo('pivo'),eqExemplo('gotejo'))}
  }
- if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Soja';e.parcelas[1].nome='Milho';e.parcelas[0].cultura='soja';e.parcelas[1].cultura='milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
+ if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Parcela 1';e.parcelas[1].nome='Parcela 2';e.parcelas[0].cultura='soja';e.parcelas[1].cultura='milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
   if(e&&!PIVOT(e)){const cs=camposOk(e);const c=e.loc||locPadrao(pIdx);e.parcelas.forEach((q,k)=>{if(!q.poly||q.poly.length<3){q.poly=(cs[k]||demoCampo([c[0]-k*.0032,c[1]],k)).map(p=>p.slice());q.area=+areaPoli(q.poly).toFixed(1)}})}
   if(e){if(!S.culturas.length)S.culturas=['soja','milho','cafe'];e.parcelas.forEach((q,k)=>{if(!q.cultura||!S.culturas.includes(q.cultura))q.cultura=S.culturas[(k+(PIVOT(e)?0:2))%S.culturas.length]})}}
  if(id==='cult'){const cs=S.culturas.length?S.culturas:['soja'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
@@ -1129,7 +1129,7 @@ document.addEventListener('click',ev=>{
   case 'trocacid':S.cidade='';S.busca='';render(true);setTimeout(()=>$('#busca')&&$('#busca').focus(),50);return;
   case 'solo':S.solo=v;render(true);return;
   case 'cults':{const i=S.culturas.indexOf(v);if(i>=0){S.culturas.splice(i,1);PL().forEach(it=>{if(it.p.cultura===v)it.p.cultura=''})}else S.culturas.push(v);render(true);return}
-  case 'pcult':{const e=S.eqs[pIdx];const q=e.parcelas[+b.dataset.k];q.cultura=v;const nm=CULTURAS.find(c=>c.id===v).n;if(/^(Parcela|Campo) \d+$/.test(q.nome)&&!e.parcelas.some(x=>x!==q&&x.nome===nm))q.nome=nm;render(true);return}
+  case 'pcult':{const e=S.eqs[pIdx];const q=e.parcelas[+b.dataset.k];q.cultura=v;render(true);return}
   case 'estTem':S.est.tem=v==='1';render(true);return;
   case 'estMarca':S.est.marca=v;S.est.modelo=(ESTS.find(x=>x.id===v).m.length===1)?ESTS.find(x=>x.id===v).m[0][0]:'';render(true);return;
   case 'estModelo':S.est.modelo=v;render(true);return;
