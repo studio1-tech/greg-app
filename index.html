@@ -428,7 +428,7 @@ function picker({title,cols,onDone}){
 }
 
 /* ===================== estado ===================== */
-const S={ret:null,only:null,editEq:null,afterDone:false,i:0,nome:'',zap:'',email:'',perfil:'',codigo:['','','','','',''],codeOk:false,
+const S={pSel:0,mv:null,ret:null,only:null,editEq:null,afterDone:false,i:0,nome:'',zap:'',email:'',perfil:'',codigo:['','','','','',''],codeOk:false,
  fazenda:'',uf:'',cidade:'',busca:'',gps:null,solo:'',
  eqs:[],cur:null,eqStep:0,
  plano:'trial',pag:'cartao',doc:'',cc:{num:'',nome:'',val:'',cvv:''},pixPack:90};
@@ -808,16 +808,38 @@ function areaPoli(c){const lat0=c.reduce((a,p)=>a+p[0],0)/c.length;const k=Math.
  for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length];s+=(a[1]*k)*(b[0]*110540)-(b[1]*k)*(a[0]*110540)}return Math.abs(s)/2/10000}
 const centro=c=>[c.reduce((a,p)=>a+p[0],0)/c.length,c.reduce((a,p)=>a+p[1],0)/c.length];
 function syncCampos(e){const ok=camposOk(e);if(ok.length){e.area=+ok.reduce((a,c)=>a+areaPoli(c),0).toFixed(1);if(!e.locManual)e.loc=centro(ok[0])}}
+const naParc=()=>SCREENS[S.i]&&SCREENS[S.i].id==='parc';
+const mapEq=()=>naParc()?S.eqs[pIdx]:S.cur;
+const PIVOT=e=>e.tipo==='pivo';
 function viewC(e){return S.mv||e.loc||locPadrao(S.eqs.length)}
 function desenhaMapa(){
- const e=S.cur;const m=$('#map');if(!e||!m)return;const W=m.clientWidth,H=m.clientHeight;
+ const e=mapEq();const m=$('#map');if(!e||!m)return;const W=m.clientWidth,H=m.clientHeight;
  const c0=viewC(e);const [cx,cy]=ll2px(c0[0],c0[1],MZ);const x0=cx-W/2,y0=cy-H/2;
  const t0x=Math.floor(x0/TILE),t1x=Math.floor((x0+W)/TILE),t0y=Math.floor(y0/TILE),t1y=Math.floor((y0+H)/TILE);let h='';
  for(let ty=t0y;ty<=t1y;ty++)for(let tx=t0x;tx<=t1x;tx++){h+=`<img alt="" draggable="false" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${MZ}/${ty}/${tx}" style="left:${tx*TILE-x0}px;top:${ty*TILE-y0}px">`}
  $('#tiles').innerHTML=h;
  const sp=p=>{const [x,y]=ll2px(p[0],p[1],MZ);return[x-x0,y-y0]};
  const ring=$('#ring');ring.setAttribute('viewBox',`0 0 ${W} ${H}`);let g='';
- if(LOCAL(e)){
+ if(naParc()){
+  const ps=e.parcelas||[];
+  if(PIVOT(e)&&e.loc){const [px,py]=sp(e.loc);const r=raioPx(e,MZ);const Z=(e.zero||0)*Math.PI/180;
+   const P=(t,rr)=>[px+rr*Math.sin(t),py-rr*Math.cos(t)];
+   g+=`<circle cx="${px}" cy="${py}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+   ps.forEach((q,k)=>{const sp_=spanP(q);if(!(sp_>0))return;const col=COR_P[k%6];const a0=Z+q.ini*Math.PI/180,a1=a0+sp_*Math.PI/180;
+    if(sp_>=360)g+=`<circle cx="${px}" cy="${py}" r="${r}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="2.5"/>`;
+    else{const [x0_,y0_]=P(a0,r),[x1_,y1_]=P(a1,r);g+=`<path d="M${px} ${py} L${x0_} ${y0_} A${r} ${r} 0 ${sp_>180?1:0} 1 ${x1_} ${y1_} Z" fill="${col}" fill-opacity=".32" stroke="${col}" stroke-width="2.5"/>`}
+    const am=(a0+a1)/2,lr=sp_>=360?0:r*.58;const [tx,ty]=P(am,lr);g+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="12.5" font-weight="900" style="paint-order:stroke;stroke:#0009;stroke-width:3">${esc(q.nome)}</text>`});
+   const [zx,zy]=P(Z,r+14);const [zx2,zy2]=P(Z,r);g+=`<line x1="${px}" y1="${py}" x2="${zx2}" y2="${zy2}" stroke="#F29F3D" stroke-width="3"/><text x="${zx}" y="${zy}" text-anchor="middle" dominant-baseline="middle" fill="#F29F3D" font-size="13" font-weight="900" style="paint-order:stroke;stroke:#000a;stroke-width:3">0°</text>`;
+   g+=`<circle cx="${px}" cy="${py}" r="4" fill="#fff"/>`;
+  }else{
+   camposOk(e).forEach(c=>{const pts=c.map(sp);g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 4"/>`});
+   ps.forEach((q,k)=>{const pts=(q.poly||[]).map(sp);const col=COR_P[k%6];const cur=k===S.pSel;
+    if(pts.length>=3)g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${col}" fill-opacity="${cur?.38:.25}" stroke="${col}" stroke-width="${cur?3:2}" ${cur?'stroke-dasharray="6 4"':''}/>`;
+    else if(pts.length===2)g+=`<line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${pts[1][0]}" y2="${pts[1][1]}" stroke="${col}" stroke-width="2.5"/>`;
+    if(cur)pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="${col}" stroke-width="2.5"/>`);
+    if(pts.length>=3){const ct=sp(centro(q.poly));g+=`<text x="${ct[0]}" y="${ct[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="12.5" font-weight="900" style="paint-order:stroke;stroke:#0009;stroke-width:3">${esc(q.nome)}</text>`}});
+  }
+ }else if(LOCAL(e)){
   (e.campos||[]).forEach((c,k)=>{const pts=c.map(sp);const col=COR_P[k%6];const cur=k===e.campos.length-1&&!e.fechado;
    if(pts.length>=3)g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2.5" ${cur?'stroke-dasharray="6 4"':''}/>`;
    else if(pts.length===2)g+=`<line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${pts[1][0]}" y2="${pts[1][1]}" stroke="${col}" stroke-width="2.5"/>`;
@@ -825,19 +847,22 @@ function desenhaMapa(){
    if(pts.length>=3){const ct=sp(centro(c));g+=`<text x="${ct[0]}" y="${ct[1]}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="900" style="paint-order:stroke;stroke:#0008;stroke-width:3">${fmt(areaPoli(c),1)} ha</text>`}});
  }else if(e.loc){const [px,py]=sp(e.loc);const r=raioPx(e,MZ);if(r>4)g+=`<circle cx="${px}" cy="${py}" r="${r}" fill="rgba(136,176,50,.18)" stroke="#d6f08f" stroke-width="2" stroke-dasharray="6 5"/>`}
  ring.innerHTML=g;
- const pin=m.querySelector('.pin');if(pin){const showPin=!LOCAL(e)||!camposOk(e).length;pin.style.display=showPin?'':'none';if(showPin&&e.loc&&LOCAL(e)){}}
+ const pin=m.querySelector('.pin');if(pin){const showPin=!naParc()&&(!LOCAL(e)||!camposOk(e).length);pin.style.display=showPin?'':'none';if(showPin&&e.loc&&LOCAL(e)){}}
  m.classList.toggle('vazio',!e.loc);
- if(LOCAL(e)){const q=sel=>m.parentNode.querySelector(sel);const nb=q('[data-a=novoCampo]'),dp=q('[data-a=desfazPt]'),lc=q('[data-a=limpaCampos]');if(nb)nb.disabled=!(camposOk(e).length&&!e.fechado);if(dp)dp.disabled=!(e.campos||[]).some(c=>c.length);if(lc)lc.disabled=!(e.campos||[]).length}
+ if(naParc()){const ps=e.parcelas||[];document.querySelectorAll('[data-pa-lbl]').forEach(x=>{const q=ps[+x.dataset.paLbl];if(q)x.textContent=fmt(q.area,1)});const dp=$('#pDesfaz');if(dp)dp.disabled=!((ps[S.pSel]||{}).poly||[]).length}
+ else if(LOCAL(e)){const q=sel=>m.parentNode.querySelector(sel);const nb=q('[data-a=novoCampo]'),dp=q('[data-a=desfazPt]'),lc=q('[data-a=limpaCampos]');if(nb)nb.disabled=!(camposOk(e).length&&!e.fechado);if(dp)dp.disabled=!(e.campos||[]).some(c=>c.length);if(lc)lc.disabled=!(e.campos||[]).length}
  const info=$('#campInfo');if(info&&LOCAL(e)){const ok=camposOk(e);info.innerHTML=ok.length?`<b>${ok.length} ${ok.length>1?'campos':'campo'} · ${fmt(ok.reduce((a,c)=>a+areaPoli(c),0),1)} ha</b> no total. Essa área já vai para o cadastro${ok.length>1?' e cada campo vira uma parcela':''}.`:'Toque nos cantos do talhão, no mapa, para desenhar o campo.'}
 }
 (function(){let drag=null;
- document.addEventListener('pointerdown',ev=>{const m=ev.target.closest('#map');if(!m||ev.target.closest('button'))return;const e=S.cur;const c0=viewC(e);drag={x:ev.clientX,y:ev.clientY,p:ll2px(c0[0],c0[1],MZ),mov:false};m.setPointerCapture(ev.pointerId)});
+ document.addEventListener('pointerdown',ev=>{const m=ev.target.closest('#map');if(!m||ev.target.closest('button'))return;const e=mapEq();const c0=viewC(e);drag={x:ev.clientX,y:ev.clientY,p:ll2px(c0[0],c0[1],MZ),mov:false};m.setPointerCapture(ev.pointerId)});
  document.addEventListener('pointermove',ev=>{if(!drag)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(!drag.mov&&Math.hypot(dx,dy)<6)return;drag.mov=true;$('#map').classList.add('drag');
-  const e=S.cur;S.mv=px2ll(drag.p[0]-dx,drag.p[1]-dy,MZ);
-  if(!LOCAL(e)||!camposOk(e).length){e.loc=S.mv;e.locManual=false;const la=$('#lat'),lo=$('#lon');if(la){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}const msg=$('#coordMsg');if(msg)msg.textContent='Marcado pelo mapa.'}
+  const e=mapEq();S.mv=px2ll(drag.p[0]-dx,drag.p[1]-dy,MZ);
+  if(!naParc()&&(!LOCAL(e)||!camposOk(e).length)){e.loc=S.mv;e.locManual=false;const la=$('#lat'),lo=$('#lon');if(la){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}const msg=$('#coordMsg');if(msg)msg.textContent='Marcado pelo mapa.'}
   desenhaMapa()});
  const fim=ev=>{if(!drag)return;const d=drag;drag=null;const m=$('#map');if(m)m.classList.remove('drag');
-  if(!d.mov&&ev.type==='pointerup'&&m){const e=S.cur;if(LOCAL(e)&&S.desenho){const r=m.getBoundingClientRect();const [cx,cy]=d.p;const pt=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);
+  if(!d.mov&&ev.type==='pointerup'&&m&&naParc()){const e=mapEq();if(!PIVOT(e)){const r=m.getBoundingClientRect();const [cx,cy]=d.p;const pt=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);
+   const q=e.parcelas[S.pSel||0];q.poly=q.poly||[];q.poly.push(pt);if(q.poly.length>=3)q.area=+areaPoli(q.poly).toFixed(1);if(q.poly.length===3)render(true);else desenhaMapa()}}
+  else if(!d.mov&&ev.type==='pointerup'&&m){const e=S.cur;if(LOCAL(e)&&S.desenho){const r=m.getBoundingClientRect();const [cx,cy]=d.p;const pt=px2ll(cx-r.width/2+(ev.clientX-r.left),cy-r.height/2+(ev.clientY-r.top),MZ);
    if(!e.campos||!e.campos.length||e.fechado){e.campos=e.campos||[];e.campos.push([]);e.fechado=false}e.campos[e.campos.length-1].push(pt);syncCampos(e);
    const la=$('#lat'),lo=$('#lon');if(la&&e.loc){la.value=e.loc[0].toFixed(5);lo.value=e.loc[1].toFixed(5)}desenhaMapa()}}
   refreshFoot()};
@@ -865,13 +890,20 @@ function footEq(){
 const ix=id=>SCREENS.findIndex(x=>x.id===id);
 const PL=()=>S.eqs.flatMap((e,ei)=>(e.parcelas||[]).map((p,pi)=>({e,p,ei,pi})));
 const novaParc=(nome,area)=>({nome,area,cultura:'',plantio:'',plantioSet:false,ciclo:'medio'});
+const spanP=q=>{if(q.ini==null||q.fim==null)return 0;const d=((q.fim-q.ini)%360+360)%360;return d===0?(q.fim!==q.ini||q.full?360:0):d};
+function areasPivo(e){const tot=areaEq(e);(e.parcelas||[]).forEach(q=>{q.area=+(tot*spanP(q)/360).toFixed(1);q.setor=[q.ini,q.fim]})}
+function msgSobre(e){const o=sobrepoe(e);return o.over?'<p class="hint"><b style="color:var(--orange)">Tem parcelas se sobrepondo. Confira os ângulos.</b></p>':o.livre>0&&(e.parcelas||[]).length>0?`<p class="hint">${o.livre}° da volta ficam sem parcela (área não irrigada ou estrada).</p>`:''}
+function sobrepoe(e){const occ=new Array(360).fill(0);let over=false,soma=0;(e.parcelas||[]).forEach(q=>{const sp_=spanP(q);soma+=sp_;for(let a=0;a<sp_;a++){const k=Math.floor((q.ini+a)%360);if(occ[k])over=true;occ[k]=1}});return{over,livre:Math.max(0,360-occ.reduce((a,b)=>a+b,0))}}
 function dividir(e,n){
  const tot=+areaEq(e).toFixed(2);const ant=e.parcelas||[];const out=[];
  for(let k=0;k<n;k++){const old=ant[k];const nome=old?old.nome:(n===1?e.nome:`Parcela ${k+1}`);const pp=Object.assign(novaParc(nome,0),old||{});pp.area=+(tot/n).toFixed(1);out.push(pp)}
  if(n===1&&out[0].nome.startsWith('Parcela'))out[0].nome=e.nome;
+ if(n>1&&out[0].nome===e.nome)out[0].nome='Parcela 1';
  out[n-1].area=+(tot-out.slice(0,-1).reduce((a,q)=>a+q.area,0)).toFixed(1);e.parcelas=out;
+ if(PIVOT(e)){const st=360/n;out.forEach((q,k)=>{q.ini=Math.round(k*st);q.fim=Math.round((k+1)*st)%360;q.full=n===1});areasPivo(e)}
+ if(!PIVOT(e)){const cs=camposOk(e);out.forEach((q,k)=>{if(cs.length===n&&!q.poly){q.poly=cs[k].map(p=>p.slice())}if(q.poly&&q.poly.length>=3)q.area=+areaPoli(q.poly).toFixed(1)})}
 }
-function ajustaArea(e){const tot=+areaEq(e).toFixed(2);const ps=e.parcelas;if(!ps||!ps.length){dividir(e,1);return}
+function ajustaArea(e){if(PIVOT(e)&&e.parcelas&&e.parcelas.every(q=>q.ini!=null)){areasPivo(e);return}const tot=+areaEq(e).toFixed(2);const ps=e.parcelas;if(!ps||!ps.length){dividir(e,1);return}
  const soma=ps.reduce((a,q)=>a+q.area,0)||1;ps.forEach(q=>q.area=+(q.area*tot/soma).toFixed(1));ps[ps.length-1].area=+(tot-ps.slice(0,-1).reduce((a,q)=>a+q.area,0)).toFixed(1)}
 const COR_P=['#88B032','#35c6f4','#F29F3D','#a78bfa','#f472b6','#facc15'];
 function pizza(e){
@@ -883,18 +915,31 @@ function pizza(e){
 function barras(e){const ps=e.parcelas,tot=ps.reduce((a,q)=>a+q.area,0)||1;return `<div style="display:flex;height:22px;border-radius:8px;overflow:hidden;width:100%">${ps.map((q,k)=>`<i style="flex:${q.area/tot};background:${COR_P[k%6]};border-right:2px solid var(--bg)"></i>`).join('')}</div>`}
 let pIdx=0;
 function telaParc(){
- const e=S.eqs[pIdx];if(!e)return '';if(!e.parcelas)dividir(e,1);
+ const e=S.eqs[pIdx];if(!e)return '';if(!e.parcelas)dividir(e,1);if(PIVOT(e)&&e.parcelas.some(q=>q.ini==null))dividir(e,e.parcelas.length);if(PIVOT(e))areasPivo(e);
  const n=e.parcelas.length,tot=areaEq(e);
  return fala(`${S.eqs.length>1&&!S.only?`(${pIdx+1} de ${S.eqs.length}) `:''}Agora as <b>parcelas</b> do <b>${esc(e.nome)}</b>. Parcela é cada pedaço com uma cultura e um plantio. Se é tudo uma lavoura só, deixa 1.`)+
  `<div class="body"><div class="spec" style="display:flex;gap:14px;align-items:center">${e.tipo==='pivo'?pizza(e):''}<div style="flex:1"><b>${esc(e.nome)}</b><br>${fmt(tot,1)} ha no total${e.tipo!=='pivo'?`<div style="margin-top:8px">${barras(e)}</div>`:''}</div></div>
  <h2>Quantas parcelas?</h2><div class="chips">${[1,2,3,4,5,6].map(k=>`<button class="chip sm ${n===k?'on':''}" data-a="nparc" data-v="${k}">${k}</button>`).join('')}</div>
- ${n>1?`<p class="hint">Dividi a área em partes iguais. Ajuste o tamanho de cada uma; a última fica com o que sobrar.</p>`:''}
+ ${n>1?`<p class="hint">${PIVOT(e)?'Comecei com partes iguais. Digite o <b>ângulo de início e de fim</b> de cada parcela, como aparece no painel do pivô, no sentido horário.':'Desenhe cada parcela no mapa abaixo.'}</p>`:''}
  <div class="list" style="margin-top:12px">${e.parcelas.map((q,k)=>`<div class="spec" style="padding:12px"><div style="display:flex;gap:10px;align-items:center"><span style="width:14px;height:14px;border-radius:4px;background:${COR_P[k%6]};flex:none"></span>
   <label class="field" style="flex:1;padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Nome da parcela</span><input data-pn="${k}" value="${esc(q.nome)}"></label></div>
-  ${n>1&&k<n-1?`<div class="rng" style="box-shadow:none;padding:8px 0 0;background:transparent"><div class="h"><span>Área</span><b><output id="pa_${k}">${fmt(q.area,1)}</output> ha</b></div><input type="range" data-pa="${k}" min="0.1" max="${Math.max(0.2,(tot-0.1*(n-1)).toFixed(1))}" step="0.1" value="${q.area}"></div>`:`<div class="hint" style="margin:8px 2px 0">Área: <b id="pa_${k}">${fmt(q.area,1)}</b> ha</div>`}
- </div>`).join('')}</div></div>`;
+  ${PIVOT(e)?`<div class="two" style="margin-top:8px"><label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de início</span><input inputmode="numeric" data-ang="ini" data-k="${k}" value="${q.ini??''}" placeholder="0"></label>
+   <label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>Ângulo de fim</span><input inputmode="numeric" data-ang="fim" data-k="${k}" value="${q.fim??''}" placeholder="180"></label></div>
+   <div class="hint" style="margin:6px 2px 0">${spanP(q)}° de volta · <b data-pa-lbl="${k}">${fmt(q.area,1)}</b> ha</div>`:
+   `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="hint" style="margin:0">${q.poly&&q.poly.length>=3?`Desenhada: <b data-pa-lbl="${k}">${fmt(q.area,1)}</b> ha`:'<b style="color:var(--orange)">Falta desenhar no mapa</b>'}</span><button class="chip sm ${S.pSel===k?'on':''}" data-a="pSel" data-v="${k}">${S.pSel===k?'✓ Desenhando':'✎ Desenhar'}</button></div>`}
+ </div>`).join('')}</div>
+ <h2>Onde fica cada parcela</h2>
+ <div class="map" id="map" aria-label="Mapa das parcelas"><div class="tiles" id="tiles"></div><svg class="ring" id="ring" aria-hidden="true"></svg>
+  <div class="mz"><button data-a="mz" data-v="1" aria-label="Aproximar">+</button><button data-a="mz" data-v="-1" aria-label="Afastar">−</button></div><span class="attr">Imagens © Esri</span></div>
+ ${PIVOT(e)?`<div id="sobreMsg">${msgSobre(e)}</div>
+  <h2>Ângulo zero do pivô</h2>
+  <p class="hint" style="margin-top:-4px">É para onde aponta o 0° do painel do pivô. A linha laranja no mapa mostra o zero.</p>
+  <div class="chips" style="margin-top:8px">${[['Norte',0],['Leste',90],['Sul',180],['Oeste',270]].map(([l,v])=>`<button class="chip sm ${(e.zero||0)===v?'on':''}" data-a="zero" data-v="${v}">${l}</button>`).join('')}</div>
+  <div class="rng" style="margin-top:10px"><div class="h"><span>Ajuste fino</span><b><output id="o_zero">${e.zero||0}</output>°</b></div><input type="range" data-zero="1" min="0" max="359" step="1" value="${e.zero||0}"><div class="s"><span>0° (norte)</span><span>359°</span></div></div>`
+ :`<p class="hint">Escolha a parcela em <b>Desenhar</b> e toque nos cantos dela no mapa. A área de cada parcela vem do desenho.</p><div class="chips" style="margin-top:6px"><button class="chip sm" id="pDesfaz" data-a="pDesfaz">Desfazer ponto</button><button class="chip sm" data-a="pApaga">Apagar parcela ${(S.pSel||0)+1}</button></div>`}
+ </div>`;
 }
-function okParc(){const e=S.eqs[pIdx];return e&&e.parcelas&&e.parcelas.every(q=>q.nome.trim().length>0)&&e.parcelas[e.parcelas.length-1].area>0}
+function okParc(){const e=S.eqs[pIdx];if(!e||!e.parcelas||!e.parcelas.every(q=>q.nome.trim().length>0))return false;if(PIVOT(e))return !!e.loc&&e.parcelas.every(q=>spanP(q)>0)&&!sobrepoe(e).over;return e.parcelas.every(q=>q.poly&&q.poly.length>=3)}
 
 /* cultura por parcela */
 let cultIdx=0;
@@ -923,7 +968,7 @@ function telaRev(){
  ${sec('Você','voce',row('Nome',esc(S.nome))+row('WhatsApp',esc(S.zap))+row('E-mail',esc(S.email)))}
  ${sec('Fazenda','faz',row('Nome',esc(S.fazenda))+row('Local',`${esc(S.cidade)} – ${S.uf}`)+row('Solo',soloN,'solo'))}
  ${sec('Equipamentos','',S.eqs.map((e,i)=>row(esc(e.nome),`${esc(marcaObj(e).nome)} ${esc(modeloObj(e).nome)} · ${resumoEq(e)}${e.loc?` · local marcado`:''}`,'eq:'+i)).join('')+`<div class="rr" data-a="ed" data-v="addEq" role="button" tabindex="0"><span></span><b style="color:var(--green)">+ Adicionar equipamento</b></div>`)}
- ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${fmt(q.area,1)} ha · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
+ ${sec('Parcelas e culturas','',S.eqs.map((e,i)=>row(esc(e.nome),`${e.parcelas.length} ${e.parcelas.length>1?'parcelas':'parcela'}`,'parc:'+i)+e.parcelas.map(q=>{const k=PL().findIndex(x=>x.p===q);const c=CULTURAS.find(x=>x.id===q.cultura);return row('&nbsp;&nbsp;'+esc(q.nome),`${c?c.n:'—'} · ${fmt(q.area,1)} ha${q.poly&&q.poly.length>=3||q.setor?' · no mapa':''} · ${q.plantio?dataBR(q.plantio):'a plantar'}`,'cult:'+k)}).join('')).join(''))}
  </div>`;
 }
 /* QR de exemplo (desenho, não é um PIX real) */
@@ -956,7 +1001,8 @@ function demo(){
    if(!e.loc)e.loc=locPadrao(S.eqs.length);if(S.editEq!=null){S.eqStep=4}else{S.eqs.push(e);S.cur=null;S.eqStep=0}}
   else if(!S.eqs.length){S.eqs.push(eqExemplo('pivo'),eqExemplo('gotejo'))}
  }
- if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Quadrante norte';e.parcelas[1].nome='Quadrante sul'}}
+ if(id==='parc'){const e=S.eqs[pIdx];if(e&&e.parcelas&&e.parcelas.length===1&&e.tipo==='pivo'){dividir(e,2);e.parcelas[0].nome='Soja';e.parcelas[1].nome='Milho';e.parcelas[0].ini=0;e.parcelas[0].fim=200;e.parcelas[1].ini=200;e.parcelas[1].fim=0;e.zero=30;areasPivo(e)}
+  if(e&&!PIVOT(e)){const cs=camposOk(e);const c=e.loc||locPadrao(pIdx);e.parcelas.forEach((q,k)=>{if(!q.poly||q.poly.length<3){q.poly=(cs[k]||demoCampo([c[0]-k*.0032,c[1]],k)).map(p=>p.slice());q.area=+areaPoli(q.poly).toFixed(1)}})}}
  if(id==='cult'){const cs=['soja','milho','cafe','feijao','tomate','batata'];PL().forEach((it,k)=>{if(!it.p.cultura)it.p.cultura=cs[k%cs.length];if(!it.p.plantioSet){it.p.plantio=iso(15+k*10);it.p.plantioSet=true}});cultIdx=PL().length-1}
  if(id==='plano'){S.pag=S.pag||'cartao'}
  if(id==='pag'){S.doc='123.456.789-09';if(S.pag==='cartao')S.cc={num:'4111 1111 1111 1111',nome:'JOAO R SILVA',val:'12/29',cvv:'123'}}
@@ -988,8 +1034,8 @@ document.addEventListener('click',ev=>{
   case 'next':{
    const id=SCREENS[S.i].id;
    if(S.ret!=null&&(id==='voce'||id==='solo'||S.only)){const r=S.ret;S.ret=null;S.only=null;go(r);return}
-   if(id==='eq'){S.eqs.forEach(q=>{if(!q.parcelas){const cs=camposOk(q);if(cs.length>1){q.parcelas=cs.map((c,k)=>novaParc(`Campo ${k+1}`,+areaPoli(c).toFixed(1)))}else dividir(q,1)}});pIdx=0}
-   if(id==='parc'&&pIdx<S.eqs.length-1){pIdx++;render();return}
+   if(id==='eq'){S.eqs.forEach(q=>{if(!q.parcelas){const cs=camposOk(q);if(cs.length>1){S.mv=null;S.pSel=0;MZ=15;q.parcelas=cs.map((c,k)=>Object.assign(novaParc(`Campo ${k+1}`,+areaPoli(c).toFixed(1)),{poly:c.map(p=>p.slice())}))}else dividir(q,1)}});pIdx=0;S.mv=null;S.pSel=0;MZ=15}
+   if(id==='parc'&&pIdx<S.eqs.length-1){pIdx++;S.mv=null;S.pSel=0;MZ=15;render();return}
    if(id==='parc')cultIdx=0;
    if(id==='cult'&&cultIdx<PL().length-1){cultIdx++;render();return}
    go(S.i+1);return;}
@@ -1002,7 +1048,7 @@ document.addEventListener('click',ev=>{
    if(id==='cult'){pIdx=S.eqs.length-1}
    if(id==='plano'||id==='rev'){cultIdx=Math.max(0,PL().length-1)}
    go(S.i-1);return;}
-  case 'nparc':{const q=S.eqs[pIdx];dividir(q,+v);PL().forEach(()=>{});render(true);return}
+  case 'nparc':{const q=S.eqs[pIdx];dividir(q,+v);S.pSel=Math.min(S.pSel||0,+v-1);render(true);return}
   case 'ed':{
    const [k,n]=v.split(':');const r=ix('rev');
    if(k==='voce'){S.ret=r;go(ix('voce'));return}
@@ -1010,7 +1056,7 @@ document.addEventListener('click',ev=>{
    if(k==='solo'){S.ret=r;go(ix('solo'));return}
    if(k==='eq'){S.ret=r;S.editEq=+n;S.cur=JSON.parse(JSON.stringify(S.eqs[+n]));S.eqStep=2;go(ix('eq'));return}
    if(k==='addEq'){S.cur=null;S.eqStep=0;go(ix('eq'));return}
-   if(k==='parc'){S.ret=r;S.only='parc';pIdx=+n;go(ix('parc'));return}
+   if(k==='parc'){S.ret=r;S.only='parc';pIdx=+n;S.mv=null;S.pSel=0;go(ix('parc'));return}
    if(k==='cult'){S.ret=r;S.only='cult';cultIdx=+n;go(ix('cult'));return}
    return;}
   case 'editarTudo':S.afterDone=true;go(ix('rev'));return;
@@ -1020,6 +1066,10 @@ document.addEventListener('click',ev=>{
   case 'reenvia':b.textContent='Código reenviado';return;
   case 'codteste':S.codigo='482915'.split('');render(true);return;
   case 'demo':demo();return;
+  case 'zero':{const e=S.eqs[pIdx];e.zero=+v;render(true);return}
+  case 'pSel':S.pSel=+v;render(true);return;
+  case 'pDesfaz':{const q=S.eqs[pIdx].parcelas[S.pSel||0];if(q.poly&&q.poly.length){q.poly.pop();if(q.poly.length>=3)q.area=+areaPoli(q.poly).toFixed(1)}render(true);return}
+  case 'pApaga':{const q=S.eqs[pIdx].parcelas[S.pSel||0];q.poly=[];render(true);return}
   case 'desenho':S.desenho=!S.desenho;render(true);return;
   case 'novoCampo':{const e=S.cur;e.fechado=true;S.desenho=true;render(true);return}
   case 'desfazPt':{const e=S.cur;const c=e.campos[e.campos.length-1];if(c&&c.length){c.pop();if(!c.length){e.campos.pop();e.fechado=true}}else if(e.campos.length){e.campos.pop()}syncCampos(e);render(true);return}
@@ -1106,9 +1156,12 @@ document.addEventListener('input',ev=>{
   const i=+t.dataset.ci;t.value=t.value.replace(/\D/g,'').slice(-1);S.codigo[i]=t.value;
   if(t.value&&i<5)document.querySelector(`[data-ci="${i+1}"]`).focus();
  }
+ if(t.dataset.zero){const e=S.eqs[pIdx];e.zero=+t.value;const o=$('#o_zero');if(o)o.textContent=t.value;document.querySelectorAll('[data-a=zero]').forEach(c=>c.classList.toggle('on',+c.dataset.v===e.zero));desenhaMapa();return}
+ if(t.dataset.ang){const e=S.eqs[pIdx];const q=e.parcelas[+t.dataset.k];let v=t.value.replace(/\D/g,'').slice(0,3);t.value=v;if(v!==''){v=Math.min(360,+v);q[t.dataset.ang]=v===360?0:v;q.full=(q.ini===q.fim)}areasPivo(e);desenhaMapa();
+  const lbl=t.closest('.spec').querySelector('.hint');if(lbl)lbl.innerHTML=`${spanP(q)}° de volta · <b data-pa-lbl="${t.dataset.k}">${fmt(q.area,1)}</b> ha`;const sm=$('#sobreMsg');if(sm)sm.innerHTML=msgSobre(e);refreshFoot();return}
  if(t.id==='lat'||t.id==='lon'){setLocFromInputs();return}
  if(t.dataset.pn!==undefined){S.eqs[pIdx].parcelas[+t.dataset.pn].nome=t.value}
- if(t.dataset.pa!==undefined){const e=S.eqs[pIdx],ps=e.parcelas,k=+t.dataset.pa,tot=areaEq(e);ps[k].area=+t.value;let rest=+(tot-ps.slice(0,-1).reduce((a,q)=>a+q.area,0)).toFixed(1);if(rest<0.1){ps[k].area=+(ps[k].area-(0.1-rest)).toFixed(1);rest=0.1}ps[ps.length-1].area=rest;const o=$('#pa_'+k);if(o)o.textContent=fmt(ps[k].area,1);const l=$('#pa_'+(ps.length-1));if(l)l.textContent=fmt(rest,1)}
+ if(t.dataset.pa!==undefined){const e=S.eqs[pIdx],ps=e.parcelas,k=+t.dataset.pa,tot=areaEq(e);ps[k].area=+t.value;let rest=+(tot-ps.slice(0,-1).reduce((a,q)=>a+q.area,0)).toFixed(1);if(rest<0.1){ps[k].area=+(ps[k].area-(0.1-rest)).toFixed(1);rest=0.1}ps[ps.length-1].area=rest;const o=$('#pa_'+k);if(o)o.textContent=fmt(ps[k].area,1);const l=$('#pa_'+(ps.length-1));if(l)l.textContent=fmt(rest,1);desenhaMapa()}
  if(t.dataset.r){
   const k=t.dataset.r;S.cur[k]=+t.value;
   const o=$('#o_'+k);if(o)o.textContent=fmt(+t.value,k==='area'?1:0);
