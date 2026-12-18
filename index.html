@@ -51,6 +51,15 @@ button{cursor:pointer}
 .scr.enter .greg{animation:cup .38s cubic-bezier(.2,.8,.2,1) both}
 .scr.enter .done{animation:cup .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cup{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+.scr>*{transition:transform .26s cubic-bezier(.5,0,.75,0),opacity .22s ease}
+.scr.leave>*{transform:translateY(-90px);opacity:0}
+.scr.leave-down>*{transform:translateY(90px);opacity:0}
+.scr.enter .greg{animation:entra .42s cubic-bezier(.2,.8,.2,1) both}
+.scr.enter.down .greg{animation-name:entraD}
+.scr.wait .body{opacity:0;transform:translateY(70px)}
+.scr.down.wait .body{transform:translateY(-40px)}
+@keyframes entra{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:none}}
+@keyframes entraD{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:none}}
 .bub.typing::after{content:'';display:inline-block;width:2px;height:1em;background:var(--lime);margin-left:2px;vertical-align:-2px;animation:blink .6s steps(2) infinite}
 @keyframes blink{to{opacity:0}}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -299,7 +308,7 @@ html[data-theme=dark] .pf-band .field input{color:#f6ead9}
 html[data-theme=dark] .pf-fd{background:color-mix(in srgb,var(--c),#000 55%);color:#f6ead9}
 .pf-card.er .field{box-shadow:0 0 0 2px var(--orange)!important}
 .pf-band.vz .pf-card{opacity:.75}
-.pf-fim{position:relative;background:#3a2a1c;background-image:radial-gradient(rgba(0,0,0,.3) 1.3px,transparent 1.7px);background-size:9px 9px;padding:36px 18px 14px;color:#e9dccb;font-size:12.5px;font-weight:800}
+.pf-fim{position:relative;background:color-mix(in srgb,var(--sc),#000 58%);background-image:radial-gradient(rgba(0,0,0,.3) 1.3px,transparent 1.7px);background-size:9px 9px;padding:16px 18px;box-shadow:inset 0 2px 0 rgba(0,0,0,.25);color:#e9dccb;font-size:12.5px;font-weight:800}
 .pf.anim .pf-band,.pf.anim .pf-fim{animation:cava .55s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--k,0)*.24s)}
 .pf.anim .pf-fim{animation-delay:1s}
 .pf.anim .pf-card{animation:cup .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*.24s + .2s)}
@@ -315,6 +324,8 @@ html[data-theme=dark] .pf-fd{background:color-mix(in srgb,var(--c),#000 55%);col
 .guia button:hover,.guia a:hover{background:var(--lime2);color:var(--green)}
 .guia button.on{background:var(--btn);color:var(--btnTxt)}
 .guia .g-app{display:block;margin:8px 6px 2px;padding:10px 12px;border-radius:12px;background:var(--lime2);color:var(--green);font-weight:900}
+.pf-add{display:block;width:100%;min-height:46px;border:0;border-radius:14px;background:color-mix(in srgb,var(--sc),#000 38%);color:color-mix(in srgb,var(--sc),#fff 55%);font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.pf-add:hover{background:color-mix(in srgb,var(--sc),#000 30%)}
 </style>
 </head>
 <body>
@@ -639,12 +650,11 @@ function telaCamadas(){
  return `<h2 id="camH" style="margin-top:24px">Camadas do solo</h2>
  <div class="fields"><label class="field"><span>Nome do solo</span><input data-sn="1" value="${esc(S.soloNome)}" placeholder="Ex.: Latossolo da sede"></label></div>
  <p class="hint">Características físico-hídricas. Vieram preenchidas com valores típicos de solo ${{arenoso:'arenoso',medio:'médio',argiloso:'argiloso'}[S.solo]}.</p>
- <div class="pf ${S.camAnim?'anim':''}">${S.camadas.map((c,k)=>{const vaz=linhaVazia(c);const ok=linhaOk(c);const ini=top;if(ok)top+=num(c.esp);
+ <div class="pf ${S.camAnim?'anim':''}" style="--sc:${SOLO_COR[S.solo]}">${S.camadas.map((c,k)=>{const vaz=linhaVazia(c);const ok=linhaOk(c);const ini=top;if(ok)top+=num(c.esp);
   return `<div class="pf-band ${vaz?'vz':''}" style="--k:${k};--c:color-mix(in srgb, ${SOLO_COR[S.solo]}, #000 ${k*14}%)">
   <div class="pf-card ${!vaz&&!ok?'er':''}"><div class="pf-h"><span class="pf-esq">${vaz?'sem esta camada':ok?`${fmt(ini*100)} a <input class="pf-fd" data-camfim="${k}" data-ini="${ini}" inputmode="numeric" value="${fmt((ini+num(c.esp))*100)}" aria-label="Profundidade final da camada ${k+1} em cm"> cm`:'<b class="pf-er">confira os valores</b>'}</span><b>Camada ${k+1}</b><span></span></div>
   <div class="two">${CAMP.map(([key,l,u])=>`<label class="field" style="padding:6px 12px;box-shadow:none;background:var(--bg)"><span>${l} <small>${u}</small></span><input data-cam="${k}" data-ck="${key}" inputmode="decimal" value="${esc(c[key])}" placeholder="—"></label>`).join('')}</div></div></div>`}).join('')}
-  <div class="pf-fim"><span class="pf-d">${fmt(top*100)} cm</span><span>Profundidade total do perfil</span></div></div>
- ${S.camadas.length<6?`<button class="chip" data-a="camAdd" style="border-style:dashed;margin-top:10px">+ Camada</button>`:''}
+  <div class="pf-fim">${S.camadas.length<6?`<button class="pf-add" data-a="camAdd">+ Camada</button>`:''}</div></div>
  <p class="hint">Se o solo não tem uma camada, apague os valores e deixe ela vazia. A capacidade de campo tem que ser maior que o ponto de murchamento.</p>
  <div class="spec" style="margin-top:10px;font-size:12.5px;line-height:1.55">${CAMP.map(([k,l])=>`<div><b>${l}:</b> ${INFO[k]}</div>`).join('')}</div>`;
 }
@@ -1154,7 +1164,7 @@ function render(keepScroll){
  const sc=SCREENS[S.i];
  $('#top').innerHTML=topo(sc.step,sc.label);
  const scr=$('#scr');const y=scr.scrollTop;
- if(!keepScroll){scr.classList.remove('enter');void scr.offsetWidth;scr.classList.add('enter','wait');clearTimeout(render._t);render._t=setTimeout(()=>scr.classList.remove('enter'),600)}
+ if(!keepScroll){scr.classList.remove('enter');void scr.offsetWidth;scr.classList.add('enter','wait');clearTimeout(render._t);render._t=setTimeout(()=>scr.classList.remove('enter','down'),700)}
  scr.innerHTML=sc.body();
  refreshFoot();
  if(keepScroll)scr.scrollTop=y;else scr.scrollTop=0;
@@ -1169,12 +1179,20 @@ function guia(){const g=document.getElementById('guia');if(!g)return;const cur=S
  g.innerHTML=`<button class="${cur==='ini'?'on':''}" data-g="ini" style="margin:0 6px">Boas-vindas</button>`+GUIA.map(([t,it],k)=>`<div class="g-t"><em>${k+1}</em>${t}</div><div class="g-l">${it.map(([id,n])=>`<button class="${cur===id?'on':''}" data-g="${id}">${n}</button>`).join('')}</div>`).join('')+`<a class="g-app" href="uso/">App de uso (timeline e menu) →</a>`}
 function pular(id){const alvo=ix(id);if(alvo<0)return;S.ret=null;S.only=null;S.editEq=null;S.afterDone=false;
  if(alvo<=S.i){S.cur=null;S.eqStep=0;go(alvo);return}
- let n=0;while(S.i<alvo&&n++<80){const d=document.querySelector('#foot .demo');if(d)d.click();const c=document.querySelector('#foot .cta');if(!c||c.disabled||c.tagName==='A')break;c.click()}
- if(S.i!==alvo)go(alvo);
+ NO_ANIM=true;let n=0;while(S.i<alvo&&n++<80){const d=document.querySelector('#foot .demo');if(d)d.click();const c=document.querySelector('#foot .cta');if(!c||c.disabled||c.tagName==='A')break;c.click()}
+ NO_ANIM=false;if(S.i!==alvo)go(alvo);
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(b){ev.stopPropagation();pular(b.dataset.g)}},true);
 function refreshFoot(){const sc=SCREENS[S.i];$('#foot').innerHTML=demoBtn()+(sc.foot?sc.foot():`<button class="cta" data-a="next" ${sc.ok()?'':'disabled'}>Continuar</button>`)}
-function go(i){S.i=Math.max(0,Math.min(SCREENS.length-1,i));render();if(S.i===SCREENS.length-1){const v=document.querySelector('.donev video');if(v){v.play().catch(()=>{})}}}
+let NO_ANIM=false,saindo=false;
+function go(i){const novo=Math.max(0,Math.min(SCREENS.length-1,i));
+ const scr=$('#scr');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(NO_ANIM||reduce||novo===S.i||!scr){fazGo(novo);return}
+ if(saindo)return;saindo=true;const sobe=novo>S.i;
+ scr.classList.remove('enter','wait','down');scr.classList.add(sobe?'leave':'leave-down');$('#foot').style.pointerEvents='none';
+ setTimeout(()=>{scr.classList.remove('leave','leave-down');if(!sobe)scr.classList.add('down');saindo=false;$('#foot').style.pointerEvents='';fazGo(novo)},260);
+}
+function fazGo(i){S.i=i;render();if(S.i===SCREENS.length-1){const v=document.querySelector('.donev video');if(v){v.play().catch(()=>{})}}}
 function confete(){const box=document.createElement('div');box.className='confetti';const cols=['#88B032','#F29F3D','#35c6f4','#002B4A','#d6f08f'];for(let k=0;k<40;k++){const i=document.createElement('i');i.style.left=Math.random()*100+'%';i.style.background=cols[k%5];i.style.animationDelay=Math.random()*.6+'s';box.appendChild(i)}$('#app').appendChild(box);setTimeout(()=>box.remove(),3200)}
 
 /* ===================== eventos ===================== */
@@ -1242,7 +1260,7 @@ document.addEventListener('click',ev=>{
   case 'trocacid':S.cidade='';S.busca='';render(true);setTimeout(()=>$('#busca')&&$('#busca').focus(),50);return;
   case 'solo':{const mud=S.solo!==v;S.solo=v;if(mud&&v!=='nsei'){S.camadas=camadasPad(v);S.camAnim=true;if(!S.soloNome.trim()||/^Solo (arenoso|médio|argiloso)$/.test(S.soloNome))S.soloNome='Solo '+{arenoso:'arenoso',medio:'médio',argiloso:'argiloso'}[v]}render(true);if(mud&&v!=='nsei'){const h=$('#camH'),sc=$('#scr');if(h)sc.scrollTo({top:h.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8,behavior:'smooth'})}return}
   case 'camDel':S.camadas[+v]={esp:'',cc:'',pmp:'',da:''};render(true);return;
-  case 'camAdd':S.camadas.push({esp:'',cc:'',pmp:'',da:''});render(true);return;
+  case 'camAdd':{const u=[...S.camadas].reverse().find(linhaOk);S.camadas.push(u?{esp:'0,1',cc:u.cc,pmp:u.pmp,da:u.da}:{esp:'',cc:'',pmp:'',da:''});render(true);return}
   case 'aSet':S.aguas[+b.dataset.k][b.dataset.c]=v;render(true);return;
   case 'aAdd':S.aguas.push(novaAgua());render(true);return;
   case 'aDel':{const w=S.aguas.splice(+v,1)[0];PL().forEach(it=>{if(it.p.agua===w.nome)it.p.agua=''});render(true);return}
