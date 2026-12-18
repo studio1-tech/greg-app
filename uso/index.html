@@ -363,6 +363,8 @@ html[data-theme=dark] .tl-t.warn .qb{color:#f6c58a}
 .perm div{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px;font-weight:700;color:var(--ink2);border-top:1px solid var(--sep)}.perm div:first-child{border-top:0}
 .perm svg{width:18px;height:18px;color:var(--green);flex:none}.perm i{width:18px;text-align:center;font-style:normal;color:var(--mute)}.perm .n span{color:var(--mute)}
 .field input:disabled{opacity:.6}
+.bub.typing::after{content:'';display:inline-block;width:2px;height:1em;background:var(--lime);margin-left:2px;vertical-align:-2px;animation:blink .6s steps(2) infinite}
+@keyframes blink{to{opacity:0}}
 </style>
 </head>
 <body>
@@ -498,7 +500,21 @@ const umid=p=>{const s=estado(p);return Math.max(8,Math.min(100,Math.round(100-(
 /* ===================== fala do Greg ===================== */
 let typed='';
 function fala(html){return `<div class="greg"><img src="../img/greg-head.png" alt="Greg"><div class="bub" id="bub" data-txt="${esc(html)}">${typed===html?html:'<span class="dots"><i></i><i></i><i></i></span>'}</div></div>`}
-function animaFala(){const b=$('#bub');if(!b)return;const html=b.dataset.txt;if(typed===html)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{b.innerHTML=html;typed=html},reduce?0:550)}
+let typeTok=0;
+function animaFala(){
+ const b=$('#bub');const scr=$('#scr');const solta=()=>scr&&scr.classList.remove('wait');
+ if(!b){solta();return}const html=b.dataset.txt;if(typed===html){solta();return}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const tok=++typeTok;
+ if(reduce){b.innerHTML=html;typed=html;solta();return}
+ setTimeout(()=>{if(tok!==typeTok)return;
+  b.innerHTML=html;const nodes=[];const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){nodes.push([n,n.nodeValue]);n.nodeValue=''}
+  const total=nodes.reduce((a,x)=>a+x[1].length,0);let shown=0;b.classList.add('typing');
+  const step=Math.max(2,Math.ceil(total/70));
+  const tick=()=>{if(tok!==typeTok)return;shown=Math.min(total,shown+step);let r=shown;for(const [nd,t] of nodes){const k=Math.min(t.length,r);nd.nodeValue=t.slice(0,k);r-=k}
+   if(shown>=total*.75)solta();
+   if(shown<total)setTimeout(tick,16);else{typed=html;b.classList.remove('typing')}};
+  tick()},420);
+}
 function resumoGreg(){
  const rs=allParc().map(({e,p})=>({e,p,r:recom(e,p)}));
  const irr=rs.filter(x=>x.r.acao==='irr'),nao=rs.filter(x=>x.r.acao==='nao'),feito=rs.filter(x=>x.r.acao==='feito');

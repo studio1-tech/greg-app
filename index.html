@@ -46,7 +46,13 @@ button{cursor:pointer}
 .dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9fb0bb;margin-right:4px;animation:dt 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dt{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
-.body{animation:up .35s ease both}
+.scr .body{transition:opacity .3s ease,transform .38s cubic-bezier(.2,.8,.2,1)}
+.scr.wait .body{opacity:0;transform:translateY(28px)}
+.scr.enter .greg{animation:cup .38s cubic-bezier(.2,.8,.2,1) both}
+.scr.enter .done{animation:cup .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cup{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+.bub.typing::after{content:'';display:inline-block;width:2px;height:1em;background:var(--lime);margin-left:2px;vertical-align:-2px;animation:blink .6s steps(2) infinite}
+@keyframes blink{to{opacity:0}}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 h2{font-size:15px;font-weight:900;color:var(--navy);margin:20px 0 10px}
@@ -485,11 +491,22 @@ let typed='';
 function fala(html){
  return `<div class="greg"><img src="img/greg-head.png" alt="Greg"><div class="bub" id="bub" data-txt="${esc(html)}">${typed===html?html:'<span class="dots"><i></i><i></i><i></i></span>'}</div></div>`;
 }
+let typeTok=0;
 function animaFala(){
- const b=$('#bub');if(!b)return;const html=b.dataset.txt;if(typed===html)return;
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- setTimeout(()=>{b.innerHTML=html;typed=html;},reduce?0:550);
+ const b=$('#bub');const scr=$('#scr');const solta=()=>scr&&scr.classList.remove('wait');
+ if(!b){solta();return}const html=b.dataset.txt;if(typed===html){solta();return}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const tok=++typeTok;
+ if(reduce){b.innerHTML=html;typed=html;solta();return}
+ setTimeout(()=>{if(tok!==typeTok)return;
+  b.innerHTML=html;const nodes=[];const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){nodes.push([n,n.nodeValue]);n.nodeValue=''}
+  const total=nodes.reduce((a,x)=>a+x[1].length,0);let shown=0;b.classList.add('typing');
+  const step=Math.max(2,Math.ceil(total/70));
+  const tick=()=>{if(tok!==typeTok)return;shown=Math.min(total,shown+step);let r=shown;for(const [nd,t] of nodes){const k=Math.min(t.length,r);nd.nodeValue=t.slice(0,k);r-=k}
+   if(shown>=total*.75)solta();
+   if(shown<total)setTimeout(tick,16);else{typed=html;b.classList.remove('typing')}};
+  tick()},420);
 }
+
 
 /* ===================== telas ===================== */
 const SCREENS=[];
@@ -1068,6 +1085,7 @@ function render(keepScroll){
  const sc=SCREENS[S.i];
  $('#top').innerHTML=topo(sc.step,sc.label);
  const scr=$('#scr');const y=scr.scrollTop;
+ if(!keepScroll){scr.classList.remove('enter');void scr.offsetWidth;scr.classList.add('enter','wait');clearTimeout(render._t);render._t=setTimeout(()=>scr.classList.remove('enter'),600)}
  scr.innerHTML=sc.body();
  refreshFoot();
  if(keepScroll)scr.scrollTop=y;else scr.scrollTop=0;
