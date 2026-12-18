@@ -336,7 +336,7 @@ html[data-theme=dark] .tl-t.warn{background:rgba(242,159,61,.14);color:#f6c58a}
 .mn{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line);overflow:hidden}
 .mi{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:0;border-top:1px solid var(--sep);padding:12px 14px;cursor:pointer;font-family:inherit}
 .mn .mi:first-child{border-top:0}.body>.mi{border-radius:18px;margin-bottom:10px;border:0;box-shadow:0 1px 0 var(--line)}
-.mi div{flex:1;min-width:0}.mi b{display:block;font-size:15.5px;font-weight:900;color:var(--navy)}.mi span:not(.oi){display:block;font-size:12.5px;color:var(--mute);font-weight:700;line-height:1.35;margin-top:1px}
+.mi div{flex:1;min-width:0}.mi b{display:block;font-size:15.5px;font-weight:900;color:var(--navy)}.mi span:not(.oi):not(.av){display:block;font-size:12.5px;color:var(--mute);font-weight:700;line-height:1.35;margin-top:1px}
 .mi i{font-style:normal;font-size:22px;color:var(--mute)}
 .linkb{display:block;margin:18px auto 0;background:transparent;border:0;color:#c2412d;font-weight:800;font-size:14px;cursor:pointer}
 
@@ -355,6 +355,14 @@ html[data-theme=dark] .tl-t.warn{background:rgba(242,159,61,.14);color:#f6c58a}
 .dsb.cal{flex:none;width:44px;justify-content:center;color:var(--green)}.dsb.cal svg{width:22px;height:22px}
 .tl-t.warn .qb{border-color:var(--orange);color:#7a4a0c}.tl-t.warn .qb.sim{background:var(--orange);border-color:var(--orange);color:#fff}
 html[data-theme=dark] .tl-t.warn .qb{color:#f6c58a}
+
+.av{width:44px;height:44px;border-radius:50%;background:var(--lime2);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex:none}
+.mi b small.me{font-size:11px;font-weight:800;color:var(--green);background:var(--lime2);border-radius:999px;padding:2px 7px;margin-left:4px;vertical-align:middle}
+.mi span.pend{color:var(--orange)!important;font-weight:800}
+.perm{background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line);padding:6px 14px;margin-top:10px}
+.perm div{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px;font-weight:700;color:var(--ink2);border-top:1px solid var(--sep)}.perm div:first-child{border-top:0}
+.perm svg{width:18px;height:18px;color:var(--green);flex:none}.perm i{width:18px;text-align:center;font-style:normal;color:var(--mute)}.perm .n span{color:var(--mute)}
+.field input:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -434,6 +442,10 @@ const U={
          {id:'b',nome:'Parcela 2',agua:'Represa da sede',cultura:'milho',area:23.1,ini:200,fim:0,kc:.85,fase:'V8 · 35 dias',D:.5}]},
   {id:'g1',nome:'Gotejo 1',tipo:'gotejo',marca:'Netafim DripNet PC',ef:.92,mmh:1.6,setores:4,
    parc:[{id:'c',nome:'Parcela 3',agua:'Poço 1',cultura:'cafe',area:6.2,kc:.95,fase:'Enchimento de grãos',D:1.5}]}],
+ users:[
+  {id:'u0',nome:'João Ribeiro',zap:'(34) 99999-0000',email:'joao@fazendaboavista.com.br',papel:'dono',eqs:'todos',alertas:true,st:'ativo',voce:true},
+  {id:'u1',nome:'Carlos Souza',zap:'(38) 99876-1234',email:'',papel:'irrigante',eqs:['p1'],alertas:true,st:'ativo'},
+  {id:'u2',nome:'Ana Lima',zap:'(34) 98765-4321',email:'ana@agrolima.com.br',papel:'agronomo',eqs:'todos',alertas:false,st:'convite'}],
  lanc:[],
  ontem:[{eq:'p1',p:'a',liq:10,pct:37,st:null,mm:0}],
  faltaG:null, // 'nao' quando o produtor diz que não irrigou o Gotejo 1 ontem // recomendação de ontem a confirmar // {tipo:'chuva'|'irr', dia:0|1|2, mm, alvo:[ids], eq, txt}
@@ -448,6 +460,9 @@ const U={
 const S={tab:'tl',stack:[],f:null,toast:''};
 const SOLOS=[['arenoso','Arenoso'],['medio','Médio'],['argiloso','Argiloso'],['nsei','Não sei']];
 const ALL_CULT=Object.keys(CULT);
+const PAPEIS=[['dono','Proprietário','Tudo, inclusive pagamento e usuários'],['gerente','Gerente','Vê e edita a fazenda, lança e recebe alertas. Não mexe no pagamento'],['irrigante','Irrigante','Vê a recomendação e lança chuva e irrigação dos equipamentos dele'],['agronomo','Agrônomo ou consultor','Vê tudo e comenta. Não lança nem edita'],['leitura','Só leitura','Vê a timeline e os relatórios']];
+const PERM={dono:[1,1,1,1],gerente:[1,1,1,0],irrigante:[1,1,0,0],agronomo:[1,0,0,0],leitura:[1,0,0,0]};
+const PERM_N=['Ver recomendações e alertas','Lançar chuva e irrigação','Editar fazenda e equipamentos','Pagamento e usuários'];
 const FONTES=[['rio','Rio ou córrego'],['represa','Represa ou barragem'],['poco','Poço tubular'],['acude','Açude'],['canal','Canal ou adutora'],['chuva','Reservatório de chuva']];
 const fmt=(n,d=0)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -513,6 +528,7 @@ const IC2={
  cult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 4 0 6 3 6 6zM12 11c0-4 2-6 6-6 0 4-2 6-6 6z"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke-linecap="round"/></svg>',
  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4 1.6 4.6 4.5"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 function topo(){
@@ -523,7 +539,7 @@ function topo(){
  <button class="ib" data-a="tema" aria-label="${dark?'Usar tema claro':'Usar tema escuro'}">${dark?IC.sun:IC.moon}</button></div>
  <div class="ttl"><b>${t}</b>${root&&S.tab==='tl'?`<span>${esc(U.fazenda)} · ${esc(U.cidade)}–${U.uf}</span>`:''}</div>`;
 }
-const TIT={eFaz:'Dados da fazenda',eCult:'Culturas',eEqs:'Equipamentos e parcelas',eEq:'Editar equipamento',eEst:'Estação meteorológica',eConta:'Meus dados',ePag:'Pagamento',consumo:'Água e custos',lanc:'Lançar',chuva:'Lançar chuva',irr:'Lançar irrigação',novo:'Novo equipamento',novoOk:'Novo equipamento'};
+const TIT={users:'Usuários da fazenda',user:'Usuário',eFaz:'Dados da fazenda',eCult:'Culturas',eEqs:'Equipamentos e parcelas',eEq:'Editar equipamento',eEst:'Estação meteorológica',eConta:'Meus dados',ePag:'Pagamento',consumo:'Água e custos',lanc:'Lançar',chuva:'Lançar chuva',irr:'Lançar irrigação',novo:'Novo equipamento',novoOk:'Novo equipamento'};
 
 function telaTL(){
  const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
@@ -584,7 +600,8 @@ function telaMenu(){
  ${r('eFaz',IC2.faz,'Dados da fazenda, solo e água',`${esc(U.fazenda)} · ${esc(U.cidade)}–${U.uf}`)}
  ${r('eCult',IC2.cult,'Culturas',U.culturas.map(c=>CULT[c].n).join(', '))}
  ${r('eEqs',IC2.eq,'Equipamentos e parcelas',`${U.eqs.length} equipamentos · ${allParc().length} parcelas`)}
- ${r('eEst',IC2.est,'Estação meteorológica',`${esc(U.est.nome)} · ${esc(U.est.marca)}`)}</div>
+ ${r('eEst',IC2.est,'Estação meteorológica',`${esc(U.est.nome)} · ${esc(U.est.marca)}`)}
+ ${r('users',IC2.users,'Usuários da fazenda',`${U.users.length} pessoas · ${U.users.filter(u=>u.st==='convite').length} convite pendente`)}</div>
  <button class="ghostb" data-a="ir" data-v="novo">+ Novo equipamento</button>
  <h2>Conta</h2><div class="mn">
  ${r('eConta',IC2.user,'Meus dados',`${esc(U.nome)} · ${esc(U.zap)}`)}
@@ -621,6 +638,23 @@ function telaEPag(){const f=S.f;return `<div class="body"><div class="grid g2">
  <button class="opt ${f.pag==='pix'?'on':''}" data-a="eSet" data-k="pag" data-v="pix">${IC.pixi}<div class="t">Créditos via PIX</div><div class="d">Compra um pacote e vai usando</div></button></div>
  <p class="hint">Para trocar o cartão, o app abre a tela segura do gateway de pagamento. O número do cartão não fica com o Smart Grower.</p></div>`}
 
+function telaUsers(){
+ return fala('Quem mais cuida da fazenda? Cada pessoa entra com o próprio WhatsApp e vê só o que o papel dela permite.')+`<div class="body"><div class="mn">${U.users.map(u=>`<button class="mi" data-a="uAbre" data-v="${u.id}"><span class="av">${esc(u.nome.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span><div><b>${esc(u.nome)}${u.voce?' <small class="me">você</small>':''}</b><span>${PAPEIS.find(x=>x[0]===u.papel)[1]} · ${u.eqs==='todos'?'todos os equipamentos':u.eqs.map(id=>(U.eqs.find(e=>e.id===id)||{nome:''}).nome).join(', ')}</span>${u.st==='convite'?'<span class="pend">Convite enviado, aguardando</span>':''}</div><i>›</i></button>`).join('')}</div>
+ <button class="ghostb" data-a="uNovo">+ Adicionar usuário</button></div>`;
+}
+function telaUser(){const f=S.f;const novo=!f.id;const pm=PERM[f.papel]||[0,0,0,0];
+ return `<div class="body">${novo?fala('Vou mandar um convite no WhatsApp dessa pessoa. Ela entra com o próprio número.'):''}
+ <div class="fields"><label class="field"><span>Nome</span><input data-uf="nome" value="${esc(f.nome)}" placeholder="Ex.: Carlos Souza" ${f.voce?'disabled':''}></label>
+ <label class="field"><span>WhatsApp com DDD</span><input data-uf="zap" inputmode="tel" value="${esc(f.zap)}" placeholder="(34) 99999-0000" ${f.voce?'disabled':''}></label>
+ <label class="field"><span>E-mail <small>opcional</small></span><input data-uf="email" type="email" value="${esc(f.email)}" ${f.voce?'disabled':''}></label></div>
+ <h2>Papel na fazenda</h2>${f.voce?`<p class="hint">Você é o proprietário da conta.</p>`:`<div class="list">${PAPEIS.filter(x=>x[0]!=='dono').map(([id,n,d])=>`<button class="opt row ${f.papel===id?'on':''}" data-a="uPapel" data-v="${id}"><div><div class="t">${n}</div><div class="d">${d}</div></div></button>`).join('')}</div>`}
+ ${f.papel?`<div class="perm">${PERM_N.map((n,k)=>`<div class="${pm[k]?'y':'n'}">${pm[k]?IC2.ok:'<i>—</i>'}<span>${n}</span></div>`).join('')}</div>`:''}
+ ${f.voce?'':`<h2>Quais equipamentos</h2><div class="chips"><button class="chip sm ${f.eqs==='todos'?'on':''}" data-a="uEqT">Todos</button>${U.eqs.map(e=>`<button class="chip sm ${f.eqs!=='todos'&&f.eqs.includes(e.id)?'on':''}" data-a="uEq" data-v="${e.id}">${esc(e.nome)}</button>`).join('')}</div>`}
+ <h2>Alertas no WhatsApp</h2><div class="chips"><button class="chip sm ${f.alertas?'on':''}" data-a="uAl" data-v="1">Recebe</button><button class="chip sm ${!f.alertas?'on':''}" data-a="uAl" data-v="0">Não recebe</button></div>
+ <p class="hint">Recomendação do dia, aviso de chuva e lembrete de lançamento.</p>
+ ${!novo&&!f.voce?`${f.st==='convite'?`<button class="ghostb" data-a="uReenvia">Reenviar convite</button>`:''}<button class="linkb" data-a="uDel">Remover da fazenda</button>`:''}</div>`;
+}
+function okUser(){const f=S.f;return f.nome.trim().length>1&&f.zap.replace(/\D/g,'').length>=10&&!!f.papel&&(f.eqs==='todos'||f.eqs.length>0)}
 function cardEq(e){
  const rs=e.parc.map(p=>({p,r:recom(e,p)}));
  const algum=rs.some(x=>x.r.acao==='irr');
@@ -725,11 +759,12 @@ function telaConsumo(){
 /* ---- fazenda ---- */
 /* ===================== render ===================== */
 function atual(){return S.stack.length?S.stack[S.stack.length-1]:S.tab}
-const BODY={tl:telaTL,menu:telaMenu,consumo:telaConsumo,eFaz:telaEFaz,eCult:telaECult,eEqs:telaEEqs,eEq:telaEEq,eEst:telaEEst,eConta:telaEConta,ePag:telaEPag,lanc:telaLanc,chuva:telaChuva,irr:telaIrr,novo:telaNovo,novoOk:telaNovoOk};
+const BODY={users:telaUsers,user:telaUser,tl:telaTL,menu:telaMenu,consumo:telaConsumo,eFaz:telaEFaz,eCult:telaECult,eEqs:telaEEqs,eEq:telaEEq,eEst:telaEEst,eConta:telaEConta,ePag:telaEPag,lanc:telaLanc,chuva:telaChuva,irr:telaIrr,novo:telaNovo,novoOk:telaNovoOk};
 function foot(){
  const a=atual();
  if(!S.stack.length)return `<nav class="tabs">${[['tl','Timeline',IC2.hoje],['lanc','Lançar',IC2.mais],['menu','Fazenda',IC2.faz]].map(([id,l,ic])=>id==='lanc'?`<button class="tb plus" data-a="ir" data-v="lanc" aria-label="Lançar">${ic}</button>`:`<button class="tb ${S.tab===id?'on':''}" data-a="tab" data-v="${id}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
  const demo=`<button class="demo" data-a="demo">⚡ Preencher exemplo <small>protótipo</small></button>`;
+ if(a==='user'){const novo=!S.f.id;return S.f.voce?`<button class="cta" data-a="uSalva">Salvar</button>`:(novo?demo:'')+`<button class="cta" data-a="uSalva" ${okUser()?'':'disabled'}>${novo?'Enviar convite':'Salvar'}</button>`}
  if(a==='chuva')return demo+`<button class="cta" data-a="salvaChuva" ${S.f.mm>0&&S.f.alvo.length?'':'disabled'}>Salvar chuva</button>`;
  if(a==='irr'){const e=U.eqs.find(x=>x.id===S.f.eq);return demo+`<button class="cta" data-a="salvaIrr" ${e&&S.f.alvo.length&&mmIrr(e,S.f)>0?'':'disabled'}>Salvar irrigação</button>`}
  if(a==='novo')return demo+(S.f.step<4?`<button class="cta" data-a="nNext" ${okNovo()?'':'disabled'}>Continuar</button>`:`<button class="cta g" data-a="nConf">Confirmar e adicionar</button>`);
@@ -760,6 +795,7 @@ function pickDia(cur,cb){const it=[];for(let d=0;d<30;d++)it.push(d===0?'Hoje':d
 function vaiDia(d){S.diaSel=d;if(S.tab!=='tl'||S.stack.length){S.tab='tl';S.stack=[];render()}else{document.querySelectorAll('.dsb').forEach(b=>{const on=+b.dataset.v===d&&b.dataset.v!==undefined;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
  const el=document.getElementById('d-'+d);const scr=$('#scr');
  if(el){const st=$('.dstrip');const y=el.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-(st?st.offsetHeight+10:0);scr.scrollTo({top:d===0?0:y,behavior:'smooth'})}else{toast('Sem registros nesse dia.')}}
+const maskZap=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<8)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
 function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=`${IC2.ok}<span>${t}</span>`;$('#app').appendChild(d);requestAnimationFrame(()=>d.classList.add('in'));setTimeout(()=>{d.classList.remove('in');setTimeout(()=>d.remove(),300)},2400)}
 function voltaHoje(msg){S.stack=[];S.tab='tl';render();if(msg)toast(msg)}
 function setTema(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('greg-tema',t)}catch(_){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0a1c29':'#002B4A'}
@@ -800,6 +836,15 @@ document.addEventListener('click',ev=>{
     parc:[{id:'n'+U.eqs.length+'p',nome:'Parcela '+(allParc().length+1),agua:f.agua,cultura:f.cultura,area:piv?48:+String(f.area).replace(',','.'),kc:.9,fase:f.dap<0?'A plantar':'Desde amanhã',D:0,ini:piv?0:undefined,fim:piv?0:undefined}]});
    S.stack=['novoOk'];render();return}
   case 'fim':voltaHoje();return;
+  case 'uAbre':S.f=cp(U.users.find(u=>u.id===v));S.stack.push('user');render();return;
+  case 'uNovo':S.f={nome:'',zap:'',email:'',papel:'',eqs:'todos',alertas:true};S.stack.push('user');render();return;
+  case 'uPapel':f.papel=v;render(true);return;
+  case 'uEqT':f.eqs='todos';render(true);return;
+  case 'uEq':{if(f.eqs==='todos')f.eqs=[];const i=f.eqs.indexOf(v);i>=0?f.eqs.splice(i,1):f.eqs.push(v);render(true);return}
+  case 'uAl':f.alertas=v==='1';render(true);return;
+  case 'uReenvia':toast(`Convite reenviado para ${f.zap}.`);return;
+  case 'uDel':U.users=U.users.filter(u=>u.id!==f.id);S.stack.pop();render();toast(`${f.nome.split(' ')[0]} não tem mais acesso à fazenda.`);return;
+  case 'uSalva':{if(!f.id){f.id='u'+Date.now();f.st='convite';U.users.push(f);S.stack.pop();render();toast(`Convite enviado para ${f.zap} no WhatsApp.`)}else{U.users[U.users.findIndex(u=>u.id===f.id)]=f;S.stack.pop();render();toast('Alterações salvas.')}return}
   case 'qSim':U.ontem[+v].st='sim';S.q=null;typed='';render(true);toast('Anotado. Obrigado!');return;
   case 'qNao':S.q={i:+v,m:'',pct:0,mm:''};render(true);return;
   case 'qModo':S.q.m=v;render(true);return;
@@ -831,6 +876,7 @@ document.addEventListener('input',ev=>{
  if(t.dataset.n){S.f.mm=+t.value.replace(',','.').replace(/[^\d.]/g,'')||0;refreshFoot();return}
  if(t.dataset.qmm){S.q.mm=t.value;const bt=document.querySelector('[data-a=qSalva]');if(bt)bt.disabled=!(+String(t.value).replace(',','.')>0);return}
  if(t.dataset.nf){S.f[t.dataset.nf]=t.value;refreshFoot();return}
+ if(t.dataset.uf){S.f[t.dataset.uf]=t.dataset.uf==='zap'?maskZap(t.value):t.value;if(t.dataset.uf==='zap')t.value=S.f.zap;refreshFoot();return}
  if(t.dataset.ea!==undefined){S.f.aguas[+t.dataset.ea].nome=t.value;refreshFoot();return}
  if(t.dataset.ef){S.f[t.dataset.ef]=t.dataset.ef==='uf'?t.value.toUpperCase():t.value;refreshFoot();return}
  if(t.dataset.ep){const p=S.f.parc[+t.dataset.ep],k=t.dataset.pk;p[k]=k==='nome'?t.value:(+t.value.replace(',','.')||0);refreshFoot();return}
@@ -838,6 +884,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('change',ev=>{if(ev.target.dataset.n)render(true)});
 function demo(){
  const a=atual();const f=S.f;
+ if(a==='user'&&!f.id){Object.assign(f,{nome:'Pedro Alves',zap:'(38) 99123-4567',papel:'irrigante',eqs:['g1'],alertas:true})}
  if(a==='chuva'){f.mm=18;f.dia=0;f.alvo=allParc().map(x=>x.p.id)}
  if(a==='irr'){f.eq=U.eqs[0].id;f.alvo=[U.eqs[0].parc[0].id];f.dia=0;f.pct=40}
  if(a==='novo'){[()=>{f.tipo='pivo';f.nome='Pivô 2'},()=>{f.marca='valley';f.modelo='8120'},()=>{f.lat='-16,5212';f.lon='-46,8702'},()=>{f.cultura=U.culturas[0];f.agua=U.aguas[0].nome;f.dap=15}][f.step]?.()}
