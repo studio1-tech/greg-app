@@ -412,6 +412,26 @@ html[data-theme=dark] .tl-t.warn .qb{color:#f6c58a}
 @keyframes aiPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.greg .ai-av::before,.greg .ai-av::after,.greg .ai-av img{animation:none}}
 .q-b .qb{margin:0!important}
+
+.novo{display:inline-block!important;font-size:10px!important;font-weight:900!important;background:#FFBE00;color:#042b47!important;border-radius:999px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.en-hero{background:linear-gradient(135deg,#0b3a5e,var(--panel));color:#fff;border-radius:20px;padding:16px;margin-top:4px}
+.en-hero h3{margin:10px 0 6px;font-size:20px;font-weight:900;line-height:1.2}.en-hero p{margin:0;font-size:14px;color:#cfdde6;line-height:1.45}
+.en-steps{display:flex;flex-direction:column;gap:8px}
+.en-steps div{background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line);padding:12px 14px 12px 50px;position:relative}
+.en-steps em{position:absolute;left:14px;top:12px;font-style:normal;width:26px;height:26px;border-radius:50%;background:#FFBE00;color:#042b47;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.en-steps b{display:block;color:var(--navy);font-weight:900;font-size:15px}.en-steps span{display:block;font-size:13px;color:var(--ink2);line-height:1.4;margin-top:2px;font-weight:600}
+.en-bar{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:40px}
+.en-h{border-radius:4px;opacity:.85}.en-h.n{background:#5fb63a}.en-h.f{background:#9fb3c2}.en-h.p{background:#e0533d}
+.en-h.on{box-shadow:inset 0 0 0 2px var(--navy);opacity:1}
+.en-ax{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--mute);margin-top:4px}
+
+.nd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nd-t{position:relative;border:2px solid transparent;background:var(--card);border-radius:16px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:inherit;box-shadow:0 1px 0 var(--line)}
+.nd-t svg{width:100%;height:auto;max-width:96px}.nd-t span{font-size:11.5px;font-weight:800;color:var(--navy);text-transform:capitalize}
+.nd-t.on{border-color:var(--lime)}.nd-t em{position:absolute;top:6px;right:6px;font-style:normal;font-size:9.5px;font-weight:900;background:var(--lime2);color:var(--green);border-radius:999px;padding:1px 6px}
+.nd-t.lock svg{filter:blur(4px) grayscale(.5);opacity:.6}.nd-lk{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);font-size:22px}
+.nd-big .nd-img{display:flex;justify-content:center}.nd-big svg{width:240px;height:240px;max-width:100%}
+.nd-leg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;font-weight:800;color:var(--mute)}.nd-leg i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#a30d0d,#d64550,#e4b436,#a9c72f,#1c6b2c)}
 </style>
 </head>
 <body>
@@ -594,6 +614,8 @@ const IC2={
  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4 1.6 4.6 4.5"/></svg>',
  mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+ energia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+ sat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(45 12 12)"/><path d="M4 4l4 4M16 16l4 4M7 3L3 7M21 17l-4 4"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 function topo(){
@@ -604,7 +626,7 @@ function topo(){
  <button class="ib" data-a="tema" aria-label="${dark?'Usar tema claro':'Usar tema escuro'}">${dark?IC.sun:IC.moon}</button></div>
  <div class="ttl"><b>${t}</b>${root&&S.tab==='tl'?`<span>${esc(U.fazenda)} · ${esc(U.cidade)}–${U.uf}</span>`:''}</div>`;
 }
-const TIT={mapa:'Mapa da fazenda',users:'Usuários da fazenda',user:'Usuário',eFaz:'Dados da fazenda',eCult:'Culturas',eEqs:'Equipamentos e parcelas',eEq:'Editar equipamento',eEst:'Estação meteorológica',eConta:'Meus dados',ePag:'Pagamento',consumo:'Água e custos',lanc:'Lançar',chuva:'Lançar chuva',irr:'Lançar irrigação',novo:'Novo equipamento',novoOk:'Novo equipamento'};
+const TIT={ndvi:'Imagens NDVI',energia:'Gestão de energia',mapa:'Mapa da fazenda',users:'Usuários da fazenda',user:'Usuário',eFaz:'Dados da fazenda',eCult:'Culturas',eEqs:'Equipamentos e parcelas',eEq:'Editar equipamento',eEst:'Estação meteorológica',eConta:'Meus dados',ePag:'Pagamento',consumo:'Água e custos',lanc:'Lançar',chuva:'Lançar chuva',irr:'Lançar irrigação',novo:'Novo equipamento',novoOk:'Novo equipamento'};
 
 const corU=u=>u>=60?'#5fb63a':u>=40?'#f2a93b':'#e0533d';
 function stories(){return `<div class="stories" role="list" aria-label="Água no solo de cada parcela">${allParc().map(({e,p})=>{const u=umid(p);const r=recom(e,p);return `<button class="st" role="listitem" data-a="story" data-v="${e.id}" aria-label="${esc(p.nome)}, ${u}% de água no solo"><span class="st-r" style="--p:${u};--cor:${corU(u)}"><span class="st-i"><b>${u}%</b><i style="background:${CULT[p.cultura].cor}"></i></span></span>${r.acao==='irr'?'<em class="st-b">irrigar</em>':''}<span class="st-n">${esc(p.nome)}</span><span class="st-e">${esc(e.nome)}</span></button>`}).join('')}</div>`}
@@ -701,6 +723,8 @@ function telaMenu(){
  ${r('eCult',IC2.cult,'Culturas',U.culturas.map(c=>CULT[c].n).join(', '))}
  ${r('eEqs',IC2.eq,'Equipamentos e parcelas',`${U.eqs.length} equipamentos · ${allParc().length} parcelas`)}
  ${r('eEst',IC2.est,'Estação meteorológica',`${esc(U.est.nome)} · ${esc(U.est.marca)}`)}
+ ${r('ndvi',IC2.sat,'Imagens NDVI',U.ndvi==='ativo'?'Pacote ativo · nova imagem a cada 5 dias':`<span class="novo">Novo</span> ${Math.max(0,4-NDVI_VISTAS.size)} imagens grátis para conferir`)}
+ ${r('energia',IC2.energia,'Gestão de energia',U.energia==='ativo'?'Pacote ativo · cadastre suas contas de luz':'<span class="novo">Novo</span> Contas de luz, painel solar e melhor horário')}
  ${r('users',IC2.users,'Usuários da fazenda',`${U.users.length} pessoas · ${U.users.filter(u=>u.st==='convite').length} convite pendente`)}</div>
  <button class="ghostb" data-a="ir" data-v="novo">+ Novo equipamento</button>
  <h2>Conta</h2><div class="mn">
@@ -738,6 +762,54 @@ function telaEPag(){const f=S.f;return `<div class="body"><div class="grid g2">
  <button class="opt ${f.pag==='pix'?'on':''}" data-a="eSet" data-k="pag" data-v="pix">${IC.pixi}<div class="t">Créditos via PIX</div><div class="d">Compra um pacote e vai usando</div></button></div>
  <p class="hint">Para trocar o cartão, o app abre a tela segura do gateway de pagamento. O número do cartão não fica com o Smart Grower.</p></div>`}
 
+const PRECO_EN=99,PRECO_ND=69;
+const NDVI_VISTAS=new Set();
+const NDVI_IMGS=[{d:2,seed:3,m:.74,baixa:6},{d:7,seed:7,m:.71,baixa:9},{d:12,seed:11,m:.66,baixa:14},{d:17,seed:5,m:.61,baixa:18},{d:22,seed:13,m:.57,baixa:23},{d:27,seed:17,m:.52,baixa:27}];
+const NDVI_COR=v=>{const st=[[.2,[163,13,13]],[.4,[214,69,80]],[.55,[228,180,54]],[.7,[169,199,47]],[.85,[28,107,44]]];if(v<=st[0][0])return`rgb(${st[0][1]})`;for(let i=1;i<st.length;i++)if(v<=st[i][0]){const [a,c1]=st[i-1],[b,c2]=st[i];const t=(v-a)/(b-a);return`rgb(${c1.map((x,k)=>Math.round(x+(c2[k]-x)*t)).join(',')})`}return`rgb(${st[4][1]})`};
+function ndviSvg(im,sz){const N=26,c=N/2;let g='';const rnd=(x,y)=>{const t=Math.sin(x*12.9898+y*78.233+im.seed*37.719)*43758.5453;return t-Math.floor(t)};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-c+.5,dy=y-c+.5;if(dx*dx+dy*dy>c*c)continue;
+  let v=im.m+.08*Math.sin(x*.45+im.seed)+.06*Math.cos(y*.5-im.seed*.7)+(rnd(x,y)-.5)*.08;
+  const ang=Math.atan2(dy,dx);if(ang>-2.4&&ang<-1.2&&Math.hypot(dx,dy)>c*.45)v-=.18*(1-(im.m-.5)*1.2);
+  if(Math.hypot(dx,dy)<1.5)v=.35;
+  g+=`<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${NDVI_COR(v)}"/>`}
+ return `<svg viewBox="0 0 ${N} ${N}" width="${sz}" height="${sz}" role="img" aria-label="Imagem NDVI do Pivô 1" shape-rendering="crispEdges"><circle cx="${c}" cy="${c}" r="${c}" fill="#203018"/>${g}<line x1="${c}" y1="${c}" x2="${c+c*.9}" y2="${c-c*.3}" stroke="#fff" stroke-width=".35" opacity=".7"/></svg>`}
+function telaNdvi(){
+ const ativo=U.ndvi==='ativo';const livres=4;const sel=S.ndSel!=null?NDVI_IMGS[S.ndSel]:null;
+ const aberto=i=>ativo||i<livres;
+ return `<div class="body">${fala(ativo?'Pacote ativo! A cada nova passagem do satélite eu mando a imagem e aviso se alguma área estiver ficando para trás.':'Separei <b>4 imagens de satélite</b> do Pivô 1 para você conferir. O NDVI mostra o vigor da lavoura: verde é planta forte, vermelho é planta com problema.')}
+ ${sel?`<div class="rc nd-big"><div class="nd-img">${ndviSvg(sel,240)}</div>
+  <div class="rc-h" style="margin-top:10px"><div><b>Pivô 1 · ${diaTxt(sel.d).replace(/^./,c=>c.toUpperCase())}</b><span>Sentinel-2 · resolução de 10 m</span></div></div>
+  <div class="kv"><div><span>NDVI médio</span><b>${fmt(sel.m,2)}</b></div><div><span>Área fraca</span><b style="color:${sel.baixa>15?'#e0533d':'var(--navy)'}">${sel.baixa}%</b></div><div><span>Tendência</span><b>${S.ndSel<NDVI_IMGS.length-1?(NDVI_IMGS[S.ndSel].m>NDVI_IMGS[S.ndSel+1].m?'↑ subindo':'↓ caindo'):'—'}</b></div></div>
+  <p class="rp-n">${sel.baixa>15?'A mancha no setor noroeste está crescendo. Vale conferir aspersores entupidos ou a pressão no fim da linha.':'Lavoura uniforme. Só uma faixa mais fraca no setor noroeste, perto da borda.'}</p>
+  <div class="nd-leg"><span>0</span><i></i><span>1</span></div></div>`:''}
+ <h2>${ativo?'Imagens':'Imagens para conferir'} <small>${ativo?'Pivô 1':`${Math.min(livres,NDVI_VISTAS.size)} de ${livres} vistas`}</small></h2>
+ <div class="nd-grid">${NDVI_IMGS.map((im,i)=>`<button class="nd-t ${S.ndSel===i?'on':''} ${aberto(i)?'':'lock'}" data-a="${aberto(i)?'ndVer':'ndContr'}" data-v="${i}" aria-label="${aberto(i)?'Ver imagem de '+diaTxt(im.d):'Imagem bloqueada, contrate o pacote'}">${ndviSvg(im,96)}<span>${diaTxt(im.d)}</span>${aberto(i)?(NDVI_VISTAS.has(i)&&!ativo?'<em>vista</em>':''):'<b class="nd-lk">🔒</b>'}</button>`).join('')}</div>
+ ${ativo?'':`<div class="price" style="margin-top:12px"><span class="badge">PACOTE NDVI</span><div class="big" style="margin-top:10px">R$ ${fmt(PRECO_ND)} <small>por mês, por fazenda</small></div><p>Imagem nova a cada passagem do satélite (cerca de 5 dias), para todos os equipamentos, com alerta do Greg quando uma área perde vigor. Cancele quando quiser.</p></div>
+ ${S.ndConf?`<div class="paym">${IC.card}<div><b>Cartão final ${U.cartao}</b><span>Primeira cobrança hoje: R$ ${fmt(PRECO_ND,2)}. Depois, todo dia ${new Date().getDate()}.</span></div></div>`:''}
+ <p class="sim">Valores de simulação para o protótipo.</p>`}</div>`;
+}
+function telaEnergia(){
+ const H=[...Array(24).keys()];const tipo=h=>h>=18&&h<21?'p':(h>=21||h<6)?'n':'f';
+ const bar=H.map(h=>`<i class="en-h ${tipo(h)} ${(h>=21||h<5)?'on':''}" title="${h}h"></i>`).join('');
+ const ativo=U.energia==='ativo';
+ return `<div class="body">${fala(ativo?'Pacote ativo! Agora me manda a <b>conta de luz</b> de cada padrão de energia que eu começo a planejar a irrigação pelo custo.':'Sabia que o mesmo milímetro de água pode custar até <b>3 vezes menos</b> dependendo da hora? Com a gestão de energia eu planejo a irrigação pelo custo da luz.')}
+ <div class="en-hero"><span class="badge">${ativo?'ATIVO':'PACOTE À PARTE'}</span><h3>Irrigar na hora certa, pagando menos luz</h3><p>O Greg cruza as suas contas de luz, a tarifa da concessionária e o que o painel solar gera para escolher o melhor horário de cada equipamento.</p></div>
+ <h2>Como funciona</h2>
+ <div class="en-steps">
+  <div><em>1</em><b>Cadastre as contas de luz</b><span>Tire foto da conta. Eu leio a concessionária, a modalidade (verde, azul, irrigante noturno) e a demanda contratada.</span></div>
+  <div><em>2</em><b>Painel solar e baterias</b><span>Informe a potência do painel (kWp) e a capacidade das baterias (kWh). Eu uso a previsão de sol para aproveitar a geração.</span></div>
+  <div><em>3</em><b>Recomendação com horário</b><span>Cada recomendação vem com a janela mais barata para ligar, fugindo do horário de ponta.</span></div>
+  <div><em>4</em><b>Relatório de economia</b><span>Todo mês você vê quanto gastou de energia por equipamento e quanto economizou.</span></div></div>
+ <h2>Exemplo no Pivô 1</h2>
+ <div class="rc"><div class="en-bar">${bar}</div><div class="en-ax"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+  <div class="leg" style="justify-content:flex-start;flex-wrap:wrap;margin-top:8px"><span><i style="background:#5fb63a"></i>Noturno (desconto irrigante)</span><span><i style="background:#9fb3c2"></i>Fora de ponta</span><span><i style="background:#e0533d"></i>Ponta</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--navy)"></i>Pivô ligado</span></div>
+  <div class="kv" style="margin-top:12px"><div><span>Hoje</span><b>R$ 4.820</b></div><div><span>Com gestão</span><b>R$ 3.390</b></div><div><span>Economia</span><b style="color:var(--green)">-30%</b></div></div>
+  <p class="rp-n">Simulação de um mês para um pivô de 52 ha com bomba de 150 cv, ligando no horário noturno com desconto de irrigante.</p></div>
+ ${ativo?`<div class="rev" style="margin-top:12px"><div class="rh"><b>Suas contas de luz</b></div><div class="rr"><span>Nenhuma conta ainda</span><b></b></div></div>`
+ :`<div class="price" style="margin-top:12px"><span class="badge">PACOTE GESTÃO DE ENERGIA</span><div class="big" style="margin-top:10px">R$ ${fmt(PRECO_EN)} <small>por mês, por fazenda</small></div><p>Contas de luz, painel solar e baterias sem limite. Cancele quando quiser. Cobrado à parte das recomendações.</p></div>
+ ${S.enConf?`<div class="paym">${IC.card}<div><b>Cartão final ${U.cartao}</b><span>Primeira cobrança hoje: R$ ${fmt(PRECO_EN,2)}. Depois, todo dia ${new Date().getDate()}.</span></div></div>`:''}
+ <p class="sim">Valores de simulação para o protótipo.</p>`}</div>`;
+}
 function telaUsers(){
  return fala('Quem mais cuida da fazenda? Cada pessoa entra com o próprio WhatsApp e vê só o que o papel dela permite.')+`<div class="body"><div class="mn">${U.users.map(u=>`<button class="mi" data-a="uAbre" data-v="${u.id}"><span class="av">${esc(u.nome.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span><div><b>${esc(u.nome)}${u.voce?' <small class="me">você</small>':''}</b><span>${PAPEIS.find(x=>x[0]===u.papel)[1]} · ${u.eqs==='todos'?'todos os equipamentos':u.eqs.map(id=>(U.eqs.find(e=>e.id===id)||{nome:''}).nome).join(', ')}</span>${u.st==='convite'?'<span class="pend">Convite enviado, aguardando</span>':''}</div><i>›</i></button>`).join('')}</div>
  <button class="ghostb" data-a="uNovo">+ Adicionar usuário</button></div>`;
@@ -860,7 +932,7 @@ function telaConsumo(){
 /* ---- fazenda ---- */
 /* ===================== render ===================== */
 function atual(){return S.stack.length?S.stack[S.stack.length-1]:S.tab}
-const BODY={mapa:telaMapa,users:telaUsers,user:telaUser,tl:telaTL,menu:telaMenu,consumo:telaConsumo,eFaz:telaEFaz,eCult:telaECult,eEqs:telaEEqs,eEq:telaEEq,eEst:telaEEst,eConta:telaEConta,ePag:telaEPag,lanc:telaLanc,chuva:telaChuva,irr:telaIrr,novo:telaNovo,novoOk:telaNovoOk};
+const BODY={ndvi:telaNdvi,energia:telaEnergia,mapa:telaMapa,users:telaUsers,user:telaUser,tl:telaTL,menu:telaMenu,consumo:telaConsumo,eFaz:telaEFaz,eCult:telaECult,eEqs:telaEEqs,eEq:telaEEq,eEst:telaEEst,eConta:telaEConta,ePag:telaEPag,lanc:telaLanc,chuva:telaChuva,irr:telaIrr,novo:telaNovo,novoOk:telaNovoOk};
 function foot(){
  const a=atual();
  if(!S.stack.length)return `<nav class="tabs">${[['tl','Timeline',IC2.hoje],['lanc','Lançar',IC2.mais],['menu','Fazenda',IC2.faz]].map(([id,l,ic])=>id==='lanc'?`<button class="tb plus" data-a="ir" data-v="lanc" aria-label="Lançar">${ic}</button>`:`<button class="tb ${S.tab===id?'on':''}" data-a="tab" data-v="${id}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
@@ -869,6 +941,8 @@ function foot(){
  if(a==='chuva')return demo+`<button class="cta" data-a="salvaChuva" ${S.f.mm>0&&S.f.alvo.length?'':'disabled'}>Salvar chuva</button>`;
  if(a==='irr'){const e=U.eqs.find(x=>x.id===S.f.eq);return demo+`<button class="cta" data-a="salvaIrr" ${e&&S.f.alvo.length&&mmIrr(e,S.f)>0?'':'disabled'}>Salvar irrigação</button>`}
  if(a==='novo')return demo+(S.f.step<4?`<button class="cta" data-a="nNext" ${okNovo()?'':'disabled'}>Continuar</button>`:`<button class="cta g" data-a="nConf">Confirmar e adicionar</button>`);
+ if(a==='ndvi'){if(U.ndvi==='ativo')return '';if(S.ndConf)return `<button class="cta g" data-a="ndOk">Confirmar contratação</button><button class="ghost" data-a="ndX" style="margin:0 auto">Agora não</button>`;return `<button class="cta" data-a="ndContr">Contratar pacote NDVI</button>`}
+ if(a==='energia'){if(U.energia==='ativo')return `<button class="cta" data-a="enConta">Cadastrar conta de luz</button>`;if(S.enConf)return `<button class="cta g" data-a="enOk">Confirmar contratação</button><button class="ghost" data-a="enX" style="margin:0 auto">Agora não</button>`;return `<button class="cta" data-a="enContr">Contratar pacote</button>`}
  if(['eFaz','eCult','eEq','eEst','eConta','ePag'].includes(a))return `<button class="cta" data-a="eSalva" ${okEdit()?'':'disabled'}>Salvar</button>`;
  if(a==='novoOk')return `<button class="cta" data-a="fim">Ver recomendação de hoje</button>`;
  return '';
@@ -876,7 +950,7 @@ function foot(){
 function render(keep){
  $('#top').innerHTML=topo();const scr=$('#scr');const y=scr.scrollTop;scr.innerHTML=BODY[atual()]();refreshFoot();scr.scrollTop=keep?y:0;animaFala();guia();if($('#fmap'))requestAnimationFrame(desenhaFmap);
 }
-const GUIA=[['Timeline',[['tl','Timeline do dia']]],['Lançar',[['chuva','Chuva'],['irr','Irrigação'],['novo','Novo equipamento']]],['Menu Fazenda',[['menu','Menu'],['mapa','Mapa da fazenda'],['eFaz','Fazenda, solo e água'],['eCult','Culturas'],['eEqs','Equipamentos e parcelas'],['eEst','Estação'],['users','Usuários']]],['Conta',[['eConta','Meus dados'],['ePag','Pagamento'],['consumo','Água e custos']]]];
+const GUIA=[['Timeline',[['tl','Timeline do dia']]],['Lançar',[['chuva','Chuva'],['irr','Irrigação'],['novo','Novo equipamento']]],['Menu Fazenda',[['menu','Menu'],['mapa','Mapa da fazenda'],['ndvi','Imagens NDVI'],['energia','Gestão de energia'],['eFaz','Fazenda, solo e água'],['eCult','Culturas'],['eEqs','Equipamentos e parcelas'],['eEst','Estação'],['users','Usuários']]],['Conta',[['eConta','Meus dados'],['ePag','Pagamento'],['consumo','Água e custos']]]];
 function guia(){const g=document.getElementById('guia');if(!g)return;const cur=atual();
  g.innerHTML=GUIA.map(([t,it],k)=>`<div class="g-t"><em>${k+1}</em>${t}</div><div class="g-l">${it.map(([id,n])=>`<button class="${cur===id?'on':''}" data-g="${id}">${n}</button>`).join('')}</div>`).join('')+`<a class="g-app" href="../">← Voltar ao cadastro</a>`}
 function pular(id){S.q=null;if(id==='tl'||id==='menu'){S.tab=id;S.stack=[];render();return}
@@ -930,6 +1004,14 @@ document.addEventListener('click',ev=>{
   case 'fmz':MP.z=Math.max(12,Math.min(18,MP.z+(+v)));desenhaFmap();return;
   case 'fFoco':{const e=U.eqs.find(x=>x.id===v);MP.c=eqLoc(e);MP.z=16;desenhaFmap();$('#fmap').scrollIntoView({behavior:'smooth',block:'center'});return}
   case 'story':{const el=document.getElementById('rc-'+v);const scr=$('#scr');if(el){const st=$('.dstrip');scr.scrollTo({top:el.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-(st?st.offsetHeight+12:12),behavior:'smooth'})}return}
+  case 'ndVer':S.ndSel=+v;NDVI_VISTAS.add(+v);render(true);const sc=$('#scr');sc.scrollTo({top:0,behavior:'smooth'});return;
+  case 'ndContr':S.ndConf=true;render(true);setTimeout(()=>{const sc=$('#scr');sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})},60);return;
+  case 'ndX':S.ndConf=false;render(true);return;
+  case 'ndOk':U.ndvi='ativo';S.ndConf=false;typed='';render();toast('Pacote NDVI contratado.');return;
+  case 'enContr':S.enConf=true;render(true);setTimeout(()=>{const sc=$('#scr');sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})},60);return;
+  case 'enX':S.enConf=false;render(true);return;
+  case 'enOk':U.energia='ativo';S.enConf=false;typed='';render();toast('Pacote de gestão de energia contratado.');return;
+  case 'enConta':toast('No app, aqui abre a câmera para fotografar a conta de luz.');return;
   case 'fModo':f.modo=v;render(true);return;
   case 'fMmI':f.mmI=+v;render(true);return;
   case 'pkPct':{const it=[];for(let p=10;p<=100;p+=1)it.push(p+'%');picker({title:'Percentímetro',cols:[{items:it,value:(f.pct||40)-10}],onDone:([k])=>{f.pct=k+10;render(true)}});return}
