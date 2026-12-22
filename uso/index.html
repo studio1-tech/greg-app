@@ -445,12 +445,35 @@ html[data-theme=dark] .tl-t.warn .qb{color:#f6c58a}
 .ev-ac{background:#FFBE00;color:#042b47}.ev-tag{background:#dff1fb;color:#0a5d84}
 html[data-theme=dark] .ev-tag{background:rgba(79,184,226,.18);color:#8fd3f0}
 .ev-ch{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:var(--mute);transition:transform .2s}
-.ev.ab .ev-ch{transform:translateY(-50%) rotate(90deg)}
+.ev-ch{transform:translateY(-50%) rotate(90deg)!important}.ev.ab .ev-ch{transform:translateY(-50%) rotate(-90deg)!important}
 .ev.acao .ev-t{box-shadow:inset 3px 0 0 #FFBE00,0 1px 0 var(--line)}
 .ev-t b,.ev-t span{padding-right:16px}.ev.tg .ev-t b{padding-right:86px}
 .ev-b{margin:8px 0 2px 50px;animation:up .25s ease both}.ev-b .rc{margin-bottom:0}
 .tl.so-acao .ev:not(.acao),.tl.so-acao .tl-d{display:none}
 .tl-ic.greg{padding:0;overflow:hidden;background:var(--lime)}.tl-ic.greg img{width:100%;height:100%;object-fit:cover}
+
+.ttl-r{display:flex;align-items:center;gap:10px;margin-right:-18px}.ttl-r .ttl{flex:1;min-width:0}
+.wx-tab{position:relative;display:flex;align-items:center;gap:6px;border:0;background:linear-gradient(135deg,#0b3a5e,var(--panel));color:#fff;border-radius:16px 0 0 16px;padding:8px 14px 8px 16px;font:inherit;cursor:pointer;box-shadow:-2px 3px 10px rgba(0,30,50,.18);touch-action:pan-y}
+.wx-tab svg{width:22px;height:22px}.wx-tab b{font-size:18px;font-weight:900}.wx-tab small{font-size:11.5px;color:#b8cad6;font-weight:800}
+.wx-tg{position:absolute;left:5px;top:50%;width:3px;height:20px;border-radius:2px;background:rgba(255,255,255,.35);transform:translateY(-50%)}
+.wxd{position:absolute;inset:0;z-index:40;pointer-events:none}
+.wxd-bg{position:absolute;inset:0;background:rgba(0,20,35,.45);opacity:0;transition:opacity .28s;pointer-events:auto}
+.wxd-p{position:absolute;top:0;right:0;bottom:0;width:86%;background:var(--bg);box-shadow:-10px 0 30px rgba(0,0,0,.25);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:auto;overflow-y:auto;padding:max(54px,calc(env(safe-area-inset-top) + 40px)) 16px 24px;touch-action:pan-y}
+.wxd.in .wxd-bg{opacity:1}.wxd.in .wxd-p{transform:none}
+.wxd-h{position:absolute;left:6px;top:50%;width:4px;height:44px;border-radius:2px;background:var(--track);transform:translateY(-50%)}
+.wxd-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}.wxd-top div{flex:1}.wxd-top b{display:block;font-size:19px;font-weight:900;color:var(--navy)}.wxd-top span{font-size:12.5px;font-weight:700;color:var(--mute)}
+.wxd-top .ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--card);color:var(--navy);font-size:15px;font-weight:900;box-shadow:0 1px 0 var(--line);cursor:pointer}
+.wxd-d{display:grid;grid-template-columns:64px 26px 1fr auto;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--sep)}.wxd-d:first-child{border-top:0}
+.wxd-d b{font-weight:900;color:var(--navy);font-size:14px}.wxd-d svg{width:24px;height:24px}.wxd-d .t{font-weight:900;color:var(--navy)}.wxd-d .t i{font-style:normal;color:var(--mute);font-weight:700;margin-left:4px}.wxd-d .c{font-size:12.5px;font-weight:800;color:var(--sky)}
+
+.ttl-dt{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;cursor:pointer;color:var(--navy)}
+.ttl-dt b{font-size:21px;font-weight:900}.ttl-dt i{font-style:normal;font-size:22px;color:var(--green);transform:rotate(90deg);transition:transform .2s;line-height:1}
+.ttl-dt.ab i{transform:rotate(-90deg)}
+.dstrip{animation:up .25s ease both}
+
+.wx-tab i{font-style:normal;font-size:18px;color:#d6f08f;transform:rotate(90deg);transition:transform .2s;line-height:1;margin-left:2px}
+.wx-tab.ab i{transform:rotate(-90deg)}
+.clima-p{margin:2px 0 10px;animation:up .25s ease both}
 </style>
 </head>
 <body>
@@ -637,13 +660,38 @@ const IC2={
  sat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(45 12 12)"/><path d="M4 4l4 4M16 16l4 4M7 3L3 7M21 17l-4 4"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
+const PREV=[['Hoje','sol',31,19,0,20],['Amanhã','chuva',27,18,15,70],['Qui','nuvem',29,18,2,30],['Sex','sol',32,19,0,10],['Sáb','sol',33,20,0,5]];
+const WXI={sol:'<svg viewBox="0 0 24 24" fill="none" stroke="#FFBE00" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+ chuva:'<svg viewBox="0 0 24 24" fill="none" stroke="#35a6d4" stroke-width="2.1" stroke-linecap="round"><path d="M7 15a4.5 4.5 0 01-.6-9A6 6 0 0118 7.5 3.8 3.8 0 0117.5 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
+ nuvem:'<svg viewBox="0 0 24 24" fill="none" stroke="#9fb3c2" stroke-width="2.1" stroke-linecap="round"><path d="M7 17a4.5 4.5 0 01-.6-9A6 6 0 0118 9.5 3.8 3.8 0 0117.5 17z"/></svg>'};
+function climaTab(){const w=U.est;return `<button class="wx-tab ${S.climaAb?'ab':''}" data-a="clima" aria-expanded="${!!S.climaAb}" aria-label="${S.climaAb?'Fechar':'Abrir'} o clima da fazenda">${WXI.sol}<b>${w.temp}°</b><small>${fmt(w.chuva24)} mm</small><i aria-hidden="true">›</i></button>`}
+function climaPainel(){const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
+ return `<div class="clima-p"><div class="wx"><div class="wx-h">${IC2.est}<b>${esc(w.nome)}</b><span>leitura há 5 min</span></div>
+  <div class="wx-g"><div><b>${w.temp}°</b><span>Temp.</span></div><div><b>${w.ur}%</b><span>Umidade</span></div><div><b>${fmt(w.chuva24+ch)}<small>mm</small></b><span>Chuva 24 h</span></div><div><b>${fmt(w.et0,1)}<small>mm</small></b><span>Evapotransp.</span></div></div>
+  <p>Vento ${w.vento} km/h · ${w.prev}% de chance de chuva nas próximas 24 h.</p></div>
+  <div class="mn" style="margin-top:8px">${PREV.map(([dd,ic,mx,mn,mm,pc])=>`<div class="wxd-d"><b>${dd}</b>${WXI[ic]}<span class="t">${mx}° <i>${mn}°</i></span><span class="c">${mm?`${mm} mm · ${pc}%`:`${pc}%`}</span></div>`).join('')}</div></div>`}
+function abreClima(){if($('#wxd'))return;const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
+ const d=document.createElement('div');d.className='wxd';d.id='wxd';
+ d.innerHTML=`<div class="wxd-bg" data-a="climaX"></div><aside class="wxd-p" role="dialog" aria-label="Clima da fazenda"><span class="wxd-h" aria-hidden="true"></span>
+  <div class="wxd-top"><div><b>Clima da fazenda</b><span>${esc(w.nome)} · leitura há 5 min</span></div><button class="ib" data-a="climaX" aria-label="Fechar">✕</button></div>
+  <div class="wx"><div class="wx-h">${IC2.est}<b>Agora</b><span>${esc(U.cidade)}–${U.uf}</span></div>
+  <div class="wx-g"><div><b>${w.temp}°</b><span>Temp.</span></div><div><b>${w.ur}%</b><span>Umidade</span></div><div><b>${fmt(w.chuva24+ch)}<small>mm</small></b><span>Chuva 24 h</span></div><div><b>${fmt(w.et0,1)}<small>mm</small></b><span>Evapotransp.</span></div></div>
+  <p>Vento ${w.vento} km/h · ${w.prev}% de chance de chuva nas próximas 24 h.</p></div>
+  <h2>Próximos dias</h2><div class="mn">${PREV.map(([dd,ic,mx,mn,mm,pc])=>`<div class="wxd-d"><b>${dd}</b>${WXI[ic]}<span class="t">${mx}° <i>${mn}°</i></span><span class="c">${mm?`${mm} mm · ${pc}%`:`${pc}%`}</span></div>`).join('')}</div>
+  <p class="hint">A chuva prevista já entra na recomendação do dia.</p></aside>`;
+ $('#app').appendChild(d);requestAnimationFrame(()=>d.classList.add('in'));
+ const p=d.querySelector('.wxd-p');let x0=null;p.addEventListener('pointerdown',e=>{x0=e.clientX});p.addEventListener('pointermove',e=>{if(x0==null)return;const dx=Math.max(0,e.clientX-x0);p.style.transform=`translateX(${dx}px)`});
+ const solta=e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;p.style.transform='';if(dx>70)fechaClima()};p.addEventListener('pointerup',solta);p.addEventListener('pointercancel',solta);
+}
+function fechaClima(){const d=$('#wxd');if(!d)return;d.classList.remove('in');setTimeout(()=>d.remove(),280)}
+
 function topo(){
  const root=!S.stack.length;const dark=document.documentElement.dataset.theme==='dark';
  const t=root?{tl:`${DIAS[new Date().getDay()].replace(/^./,c=>c.toUpperCase())}, ${new Date().getDate()} de ${MES[new Date().getMonth()]}`,menu:'Minha fazenda'}[S.tab]:TIT[S.stack[S.stack.length-1]];
  return `<div class="row"><button class="ib" data-a="back" aria-label="Voltar" ${root?'hidden':''}>${IC.back}</button>
  <img class="lg-l" src="../img/logo-smart-grower.svg" alt="Smart Grower"><img class="lg-d" src="../img/logo-smart-grower-branco.svg" alt="Smart Grower">
  <button class="ib" data-a="tema" aria-label="${dark?'Usar tema claro':'Usar tema escuro'}">${dark?IC.sun:IC.moon}</button></div>
- <div class="ttl"><b>${t}</b>${root&&S.tab==='tl'?`<span>${esc(U.fazenda)} · ${esc(U.cidade)}–${U.uf}</span>`:''}</div>`;
+ <div class="ttl-r"><div class="ttl">${root&&S.tab==='tl'?`<button class="ttl-dt ${S.diasAb?'ab':''}" data-a="diasT" aria-expanded="${!!S.diasAb}" aria-label="Escolher o dia"><b>${S.diaSel?diaTxt(S.diaSel).replace(/^./,c=>c.toUpperCase()):t}</b><i aria-hidden="true">›</i></button>`:`<b>${t}</b>`}${root&&S.tab==='tl'?`<span>${esc(U.fazenda)} · ${esc(U.cidade)}–${U.uf}</span>`:''}</div>${root&&S.tab==='tl'?climaTab():''}</div>`;
 }
 const TIT={ndvi:'Imagens NDVI',energia:'Gestão de energia',mapa:'Mapa da fazenda',users:'Usuários da fazenda',user:'Usuário',eFaz:'Dados da fazenda',eCult:'Culturas',eEqs:'Equipamentos e parcelas',eEq:'Editar equipamento',eEst:'Estação meteorológica',eConta:'Meus dados',ePag:'Pagamento',consumo:'Água e custos',lanc:'Lançar',chuva:'Lançar chuva',irr:'Lançar irrigação',novo:'Novo equipamento',novoOk:'Novo equipamento'};
 
@@ -683,15 +731,14 @@ function telaTL0(){
  const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
  let D0=0;
  const lancDia=d=>U.lanc.filter(l=>l.dia===d).slice().reverse().map((l,k)=>ev(`l${d}-${k}-${l.hora}`,l.tipo==='chuva'?'chuva':'irr','',l.tipo==='chuva'?`Chuva lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`:`Irrigação lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`,esc(l.txt),d===0?l.hora:'',`<div class="tl-t">${esc(l.txt)} · <b>${fmt(l.mm,l.mm%1?1:0)} mm</b>${d===0?'. Recalculei a recomendação.':''}</div>`)).join('');
- const novos=U.eqs.filter(e=>e.novo).map(e=>ev('novo-'+e.id,'eq','',`${esc(e.nome)} cadastrado`,'Entra na recomendação amanhã','',`<div class="tl-t">Entra na recomendação a partir de amanhã. R$ ${fmt(PRECO,2)} por recomendação no cartão final ${U.cartao}.</div>`)).join('');
+ const novos=U.eqs.filter(e=>e.novo).map(e=>ev('novo-'+e.id,'eq','',`${esc(e.nome)} cadastrado`,'Entra na recomendação amanhã','',`<div class="tl-t">Entra na recomendação a partir de amanhã.</div>`)).join('');
  const cab=d=>`<div class="tl-d" id="d-${d}">${d<2?diaTxt(d):diaTxt(d).replace(/^./,c=>c.toUpperCase())}</div>`;
  const faltou=!U.lanc.some(l=>l.tipo==='irr'&&l.eq==='g1'&&l.dia===1)?ev('faltou','alerta','warn','Faltou lançar a irrigação de ontem','Gotejo 1 · Parcela 3','07:00',`<div class="tl-t warn">Ontem eu recomendei <b>6 mm</b> na <b>Parcela 3</b> do <b>Gotejo 1</b>, mas não recebi o lançamento da irrigação. Se você irrigou, lance agora para eu acertar a conta de água.<div class="q-b"><button class="qb sim" data-a="lancOntem">Lançar agora</button><button class="qb" data-a="naoIrrOntem">Não irriguei</button></div></div>`,'Responder'):'';
  const recTit=e=>{const ir=e.parc.filter(p=>recom(e,p).acao==='irr'),ft=e.parc.filter(p=>recom(e,p).acao==='feito');return ir.length?`${esc(e.nome)}: irrigar ${ir.length>1?'parcelas':'parcela'} ${ir.map(p=>esc(p.nome.replace(/^Parcela /,''))).join(' e ')}`:ft.length?`${esc(e.nome)}: irrigação feita`:`${esc(e.nome)}: não irrigar`};
  const recSub=e=>{const ir=e.parc.map(p=>recom(e,p)).filter(r=>r.acao==='irr');return ir.length?`Recomendação do dia · ${fmt(Math.max(...ir.map(r=>r.liq)))} mm`:'Recomendação do dia'};
- const antigos=[3,4,5,6].map(d=>{const [c,ir]=U.serie[6-d];const pa=d%2?1:2;return cab(d)+lancDia(d)+(c?ev(`ch${d}`,'chuva','',`Choveu ${c} mm`,esc(w.nome),'16:10',`<div class="tl-t">A ${esc(w.nome)} mediu <b>${c} mm</b>.</div>`):'')+(ir?ev(`ir${d}`,'irr','',`Irrigação lançada · ${ir} mm`,`Pivô 1 · Parcela ${pa}`,'21:40',`<div class="tl-t">Pivô 1 · Parcela ${pa} · <b>${ir} mm</b></div>`):'')+ev(`rc${d}`,'rec','',ir?`Recomendação: irrigar parcela ${pa}`:'Recomendação: não irrigar',`2 recomendações · R$ ${fmt(PRECO*2,2)}`,'06:00',`<div class="tl-t">${ir?`Pivô 1: irrigar a parcela ${pa} (${ir} mm). Gotejo 1: não irrigar.`:'Não irrigar nos dois equipamentos.'} <span class="cob">2 recomendações · R$ ${fmt(PRECO*2,2)}</span></div>`)}).join('');
+ const antigos=[3,4,5,6].map(d=>{const [c,ir]=U.serie[6-d];const pa=d%2?1:2;return cab(d)+lancDia(d)+(c?ev(`ch${d}`,'chuva','',`Choveu ${c} mm`,esc(w.nome),'16:10',`<div class="tl-t">A ${esc(w.nome)} mediu <b>${c} mm</b>.</div>`):'')+(ir?ev(`ir${d}`,'irr','',`Irrigação lançada · ${ir} mm`,`Pivô 1 · Parcela ${pa}`,'21:40',`<div class="tl-t">Pivô 1 · Parcela ${pa} · <b>${ir} mm</b></div>`):'')+ev(`rc${d}`,'rec','',ir?`Recomendação: irrigar parcela ${pa}`:'Recomendação: não irrigar','Pivô 1 e Gotejo 1','06:00',`<div class="tl-t">${ir?`Pivô 1: irrigar a parcela ${pa} (${ir} mm). Gotejo 1: não irrigar.`:'Não irrigar nos dois equipamentos.'}</div>`)}).join('');
  const strip=`<div class="dstrip" role="tablist" aria-label="Escolher o dia">${[6,5,4,3,2,1,0].map(d=>{const x=dia(d);return `<button class="dsb ${(S.diaSel||0)===d?'on':''}" data-a="dSel" data-v="${d}" role="tab" aria-selected="${(S.diaSel||0)===d}"><span>${d===0?'Hoje':DIAS[x.getDay()].slice(0,3)}</span><b>${x.getDate()}</b></button>`}).join('')}<button class="dsb cal" data-a="pkDia" aria-label="Escolher outra data">${IC2.cal}</button></div>`;
- return strip+`<div class="wx" style="margin:6px 0 4px"><div class="wx-h">${IC2.est}<b>${esc(w.nome)}</b><span>agora</span></div>
-  <div class="wx-g"><div><b>${w.temp}°</b><span>Temp.</span></div><div><b>${w.ur}%</b><span>Umidade</span></div><div><b>${fmt(w.chuva24+ch)}<small>mm</small></b><span>Chuva 24 h</span></div><div><b>${fmt(w.et0,1)}<small>mm</small></b><span>Evapotransp.</span></div></div></div>`+stories()+fala(resumoGreg())+`<div class="body">
+ return (S.diasAb?strip:'')+(S.climaAb?climaPainel():'')+``+stories()+fala(resumoGreg())+`<div class="body">
  ${filtroTL()}<div class="tl ${S.soAcao?'so-acao':''}">
  ${cab(0)}
  ${faltou}
@@ -702,11 +749,11 @@ function telaTL0(){
  ${ev('flor','alerta','info','Parcela 1 em florescimento','Fase mais sensível à falta de água','06:00','<div class="tl-t">A Soja da parcela 1 está na fase em que mais sente falta de água. Não deixe passar a irrigação desta semana.</div>')}
  ${cab(1)}
  ${lancDia(1)}
- ${ev('rc1','rec','','Recomendação: irrigar parcelas 1 e 3','2 recomendações · R$ 9,80','06:00','<div class="tl-t">Pivô 1: irrigar a parcela 1 (10 mm). Gotejo 1: irrigar a parcela 3 (6 mm). <span class="cob">2 recomendações · R$ 9,80</span></div>')}
+ ${ev('rc1','rec','','Recomendação: irrigar parcelas 1 e 3','Pivô 1 e Gotejo 1','06:00','<div class="tl-t">Pivô 1: irrigar a parcela 1 (10 mm). Gotejo 1: irrigar a parcela 3 (6 mm).</div>')}
  ${cab(2)}
  ${lancDia(2)}
  ${ev('ch2','chuva','','Choveu 12 mm',esc(w.nome),'15:30',`<div class="tl-t">A ${esc(w.nome)} mediu <b>12 mm</b>. Não precisou irrigar nada.</div>`)}
- ${ev('rc2','rec','','Recomendação: não irrigar','A chuva repôs a água','06:00','<div class="tl-t">Não irrigar: a chuva repôs a água. <span class="cob">2 recomendações · R$ 9,80</span></div>')}
+ ${ev('rc2','rec','','Recomendação: não irrigar','A chuva repôs a água','06:00','<div class="tl-t">Não irrigar: a chuva repôs a água.</div>')}
  ${antigos}
  </div>
  <button class="ghostb" data-a="ir" data-v="consumo">Ver água e custos do mês</button></div>`;
@@ -1000,7 +1047,7 @@ function abrir(t){
 const agora=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 function pickDia(cur,cb){const it=[];for(let d=0;d<30;d++)it.push(d===0?'Hoje':d===1?'Ontem':`${DIAS[dia(d).getDay()]}, ${dia(d).getDate()} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][dia(d).getMonth()]}`);
  picker({title:'Escolher data',cols:[{items:it,value:cur}],onDone:([d])=>cb(d)})}
-function vaiDia(d){S.diaSel=d;if(S.tab!=='tl'||S.stack.length){S.tab='tl';S.stack=[];render()}else{document.querySelectorAll('.dsb').forEach(b=>{const on=+b.dataset.v===d&&b.dataset.v!==undefined;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
+function vaiDia(d){S.diaSel=d;S.diasAb=false;$('#top').innerHTML=topo();if($('.dstrip')){const sc=$('#scr'),y=sc.scrollTop;sc.innerHTML=BODY[atual()]();sc.scrollTop=y;animaFala()}if(S.tab!=='tl'||S.stack.length){S.tab='tl';S.stack=[];render()}else{document.querySelectorAll('.dsb').forEach(b=>{const on=+b.dataset.v===d&&b.dataset.v!==undefined;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
  const el=document.getElementById('d-'+d);const scr=$('#scr');
  if(el){const st=$('.dstrip');const y=el.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-(st?st.offsetHeight+10:0);scr.scrollTo({top:d===0?0:y,behavior:'smooth'})}else{toast('Sem registros nesse dia.')}}
 const maskZap=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<8)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
@@ -1041,6 +1088,9 @@ document.addEventListener('click',ev=>{
   case 'enConta':toast('No app, aqui abre a câmera para fotografar a conta de luz.');return;
   case 'evT':S.evAb.has(v)?S.evAb.delete(v):S.evAb.add(v);render(true);return;
   case 'soAcao':S.soAcao=v==='1';if(S.soAcao){['faltou','perg0'].forEach(k=>S.evAb.add(k))}render(true);return;
+  case 'diasT':S.diasAb=!S.diasAb;if(S.diasAb)S.climaAb=false;render(true);return;
+  case 'clima':S.climaAb=!S.climaAb;if(S.climaAb)S.diasAb=false;render(true);if(S.climaAb)$('#scr').scrollTo({top:0,behavior:'smooth'});return;
+  case 'climaX':fechaClima();return;
   case 'fModo':f.modo=v;render(true);return;
   case 'fMmI':f.mmI=+v;render(true);return;
   case 'pkPct':{const it=[];for(let p=10;p<=100;p+=1)it.push(p+'%');picker({title:'Percentímetro',cols:[{items:it,value:(f.pct||40)-10}],onDone:([k])=>{f.pct=k+10;render(true)}});return}
