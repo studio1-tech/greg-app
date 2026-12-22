@@ -802,10 +802,10 @@ SCREENS.push({id:'plano',step:5,label:'Plano',
  body:()=>{
   const n=S.eqs.length;const ha=S.eqs.reduce((a,e)=>a+areaEq(e),0);
   const preco=4.9;const mes=preco*30*n;
-  return fala(`Pronto, ${esc(first())}! São <b>${n} ${n>1?'equipamentos':'equipamento'}</b> em ${fmt(ha,1)} ha. Você só paga pelos dias em que pedir recomendação.`)+
+  return fala(`Pronto, ${esc(first())}! São <b>${n} ${n>1?'equipamentos':'equipamento'}</b> em ${fmt(ha,1)} ha. Todo dia eu mando a recomendação de cada equipamento, inclusive quando é para não irrigar.`)+
  `<div class="body"><div class="price"><span class="badge">7 DIAS GRÁTIS</span>
   <div class="big" style="margin-top:10px">R$ ${fmt(preco,2)} <small>por recomendação</small></div>
-  <p>Uma recomendação é um equipamento em um dia. Com ${n} ${n>1?'equipamentos':'equipamento'} recebendo recomendação todo dia, dá cerca de <b>R$ ${fmt(mes,0)} por mês</b>. Em dia de chuva ou sem irrigação, não cobra.</p></div>
+  <p>Uma recomendação é um equipamento em um dia, seja para irrigar ou para não irrigar. Com ${n} ${n>1?'equipamentos':'equipamento'}, dá cerca de <b>R$ ${fmt(mes,0)} por mês</b>.</p></div>
   <h2>Como você prefere pagar?</h2>
   <div class="grid">
    <button class="opt ${S.pag==='cartao'?'on':''}" data-a="pag" data-v="cartao">${IC.card}<div class="t">Cartão de crédito</div><div class="d">Cobra no fim do mês só o que usou</div></button>

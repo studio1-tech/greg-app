@@ -432,6 +432,25 @@ html[data-theme=dark] .tl-t.warn .qb{color:#f6c58a}
 .nd-t.lock svg{filter:blur(4px) grayscale(.5);opacity:.6}.nd-lk{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);font-size:22px}
 .nd-big .nd-img{display:flex;justify-content:center}.nd-big svg{width:240px;height:240px;max-width:100%}
 .nd-leg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;font-weight:800;color:var(--mute)}.nd-leg i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#a30d0d,#d64550,#e4b436,#a9c72f,#1c6b2c)}
+
+.tl-f{margin:4px 0 6px}.tl-f .nb{display:inline-flex;min-width:18px;height:18px;border-radius:9px;background:#FFBE00;color:#042b47;font-size:11px;font-weight:900;align-items:center;justify-content:center;padding:0 5px;margin-left:4px}
+.ev{position:relative;padding-bottom:8px}
+.ev::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--track)}
+.ev-h{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;font:inherit;cursor:pointer}
+.ev-h .tl-ic{position:relative;z-index:1}
+.ev-t{flex:1;min-width:0;background:var(--card);border-radius:14px;padding:9px 12px;box-shadow:0 1px 0 var(--line);display:block}
+.ev-t b{display:block;font-size:14.5px;font-weight:900;color:var(--navy);line-height:1.25}.ev-t span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-top:1px}
+.ev-h{position:relative}
+.ev-ac,.ev-tag{position:absolute;right:30px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px}
+.ev-ac{background:#FFBE00;color:#042b47}.ev-tag{background:#dff1fb;color:#0a5d84}
+html[data-theme=dark] .ev-tag{background:rgba(79,184,226,.18);color:#8fd3f0}
+.ev-ch{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:var(--mute);transition:transform .2s}
+.ev.ab .ev-ch{transform:translateY(-50%) rotate(90deg)}
+.ev.acao .ev-t{box-shadow:inset 3px 0 0 #FFBE00,0 1px 0 var(--line)}
+.ev-t b,.ev-t span{padding-right:16px}.ev.tg .ev-t b{padding-right:86px}
+.ev-b{margin:8px 0 2px 50px;animation:up .25s ease both}.ev-b .rc{margin-bottom:0}
+.tl.so-acao .ev:not(.acao),.tl.so-acao .tl-d{display:none}
+.tl-ic.greg{padding:0;overflow:hidden;background:var(--lime)}.tl-ic.greg img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -521,13 +540,13 @@ const U={
  faltaG:null, // 'nao' quando o produtor diz que não irrigou o Gotejo 1 ontem // recomendação de ontem a confirmar // {tipo:'chuva'|'irr', dia:0|1|2, mm, alvo:[ids], eq, txt}
  hist:[ // dias anteriores (para o histórico)
   {d:1,itens:[['irr','Pivô 1 · Parcela 1','10 mm'],['rec','Recomendações','2 × R$ 4,90']]},
-  {d:2,itens:[['chuva','Chuva na fazenda','12 mm'],['rec','Recomendações','sem cobrança (choveu)']]},
+  {d:2,itens:[['chuva','Chuva na fazenda','12 mm'],['rec','Recomendações','2 × R$ 4,90']]},
   {d:3,itens:[['irr','Gotejo 1 · Parcela 3','6 mm'],['irr','Pivô 1 · Parcela 2','9 mm'],['rec','Recomendações','2 × R$ 4,90']]}],
  serie:[ // últimos 7 dias: [chuva, irrigação, consumo]
   [0,9,5.2],[0,0,5.5],[18,0,3.1],[0,10,5.4],[12,0,3.8],[0,6,5.0],[0,10,5.6]],
- mesRec:38
+ mesRec:(new Date().getDate()-1)*2
 };
-const S={tab:'tl',stack:[],f:null,toast:''};
+const S={evAb:new Set(),soAcao:false,tab:'tl',stack:[],f:null,toast:''};
 const SOLOS=[['arenoso','Arenoso'],['medio','Médio'],['argiloso','Argiloso'],['nsei','Não sei']];
 const ALL_CULT=Object.keys(CULT);
 const PAPEIS=[['dono','Proprietário','Tudo, inclusive pagamento e usuários'],['gerente','Gerente','Vê e edita a fazenda, lança e recebe alertas. Não mexe no pagamento'],['irrigante','Pivozeiro','Vê a recomendação e lança chuva e irrigação dos equipamentos dele'],['agronomo','Agrônomo ou consultor','Vê tudo e comenta. Não lança nem edita'],['leitura','Só leitura','Vê a timeline e os relatórios']];
@@ -662,29 +681,32 @@ function desenhaFmap(){const m=$('#fmap');if(!m)return;const W=m.clientWidth,H=m
  document.addEventListener('pointerup',()=>{d=null});document.addEventListener('pointercancel',()=>{d=null});})();
 function telaTL0(){
  const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
- const lancDia=d=>U.lanc.filter(l=>l.dia===d).slice().reverse().map(l=>item(l.tipo==='chuva'?'chuva':'irr',d===0?l.hora:'',l.tipo==='chuva'?'Você lançou chuva':'Você lançou irrigação',`${esc(l.txt)} · <b>${fmt(l.mm,l.mm%1?1:0)} mm</b>${d===0?'. Recalculei a recomendação.':''}`)).join('');
- const novos=U.eqs.filter(e=>e.novo).map(e=>item('eq','',`${esc(e.nome)} cadastrado`,`Entra na recomendação a partir de amanhã. R$ ${fmt(PRECO,2)} por recomendação no cartão final ${U.cartao}.`)).join('');
+ let D0=0;
+ const lancDia=d=>U.lanc.filter(l=>l.dia===d).slice().reverse().map((l,k)=>ev(`l${d}-${k}-${l.hora}`,l.tipo==='chuva'?'chuva':'irr','',l.tipo==='chuva'?`Chuva lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`:`Irrigação lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`,esc(l.txt),d===0?l.hora:'',`<div class="tl-t">${esc(l.txt)} · <b>${fmt(l.mm,l.mm%1?1:0)} mm</b>${d===0?'. Recalculei a recomendação.':''}</div>`)).join('');
+ const novos=U.eqs.filter(e=>e.novo).map(e=>ev('novo-'+e.id,'eq','',`${esc(e.nome)} cadastrado`,'Entra na recomendação amanhã','',`<div class="tl-t">Entra na recomendação a partir de amanhã. R$ ${fmt(PRECO,2)} por recomendação no cartão final ${U.cartao}.</div>`)).join('');
  const cab=d=>`<div class="tl-d" id="d-${d}">${d<2?diaTxt(d):diaTxt(d).replace(/^./,c=>c.toUpperCase())}</div>`;
- const faltou=!U.lanc.some(l=>l.tipo==='irr'&&l.eq==='g1'&&l.dia===1)?`<div class="tl-i"><span class="tl-ic greg"><img src="../img/greg-head.png" alt=""></span><div class="tl-c"><div class="tl-m"><b>Greg avisou</b><span>07:00</span></div><div class="tl-t warn">Ontem eu recomendei <b>6 mm</b> na <b>Parcela 3</b> do <b>Gotejo 1</b>, mas não recebi o lançamento da irrigação. Se você irrigou, lance agora para eu acertar a conta de água.<div class="q-b"><button class="qb sim" data-a="lancOntem">Lançar agora</button><button class="qb" data-a="naoIrrOntem">Não irriguei</button></div></div></div></div>`:'';
- const antigos=[3,4,5,6].map(d=>{const [c,ir]=U.serie[6-d];return cab(d)+lancDia(d)+(c?item('chuva','16:10','Choveu na fazenda',`A ${esc(w.nome)} mediu <b>${c} mm</b>.`):'')+(ir?item('irr','21:40','Irrigação lançada',`Pivô 1 · Parcela ${d%2?1:2} · <b>${ir} mm</b>`):'')+item('rec','06:00','Recomendação do dia',ir?`Pivô 1: irrigar a parcela ${d%2?1:2} (${ir} mm). <span class="cob">1 recomendação · R$ ${fmt(PRECO,2)}</span>`:`Nada para irrigar. <span class="cob">Sem cobrança</span>`)}).join('');
+ const faltou=!U.lanc.some(l=>l.tipo==='irr'&&l.eq==='g1'&&l.dia===1)?ev('faltou','alerta','warn','Faltou lançar a irrigação de ontem','Gotejo 1 · Parcela 3','07:00',`<div class="tl-t warn">Ontem eu recomendei <b>6 mm</b> na <b>Parcela 3</b> do <b>Gotejo 1</b>, mas não recebi o lançamento da irrigação. Se você irrigou, lance agora para eu acertar a conta de água.<div class="q-b"><button class="qb sim" data-a="lancOntem">Lançar agora</button><button class="qb" data-a="naoIrrOntem">Não irriguei</button></div></div>`,'Responder'):'';
+ const recTit=e=>{const ir=e.parc.filter(p=>recom(e,p).acao==='irr'),ft=e.parc.filter(p=>recom(e,p).acao==='feito');return ir.length?`${esc(e.nome)}: irrigar ${ir.length>1?'parcelas':'parcela'} ${ir.map(p=>esc(p.nome.replace(/^Parcela /,''))).join(' e ')}`:ft.length?`${esc(e.nome)}: irrigação feita`:`${esc(e.nome)}: não irrigar`};
+ const recSub=e=>{const ir=e.parc.map(p=>recom(e,p)).filter(r=>r.acao==='irr');return ir.length?`Recomendação do dia · ${fmt(Math.max(...ir.map(r=>r.liq)))} mm`:'Recomendação do dia'};
+ const antigos=[3,4,5,6].map(d=>{const [c,ir]=U.serie[6-d];const pa=d%2?1:2;return cab(d)+lancDia(d)+(c?ev(`ch${d}`,'chuva','',`Choveu ${c} mm`,esc(w.nome),'16:10',`<div class="tl-t">A ${esc(w.nome)} mediu <b>${c} mm</b>.</div>`):'')+(ir?ev(`ir${d}`,'irr','',`Irrigação lançada · ${ir} mm`,`Pivô 1 · Parcela ${pa}`,'21:40',`<div class="tl-t">Pivô 1 · Parcela ${pa} · <b>${ir} mm</b></div>`):'')+ev(`rc${d}`,'rec','',ir?`Recomendação: irrigar parcela ${pa}`:'Recomendação: não irrigar',`2 recomendações · R$ ${fmt(PRECO*2,2)}`,'06:00',`<div class="tl-t">${ir?`Pivô 1: irrigar a parcela ${pa} (${ir} mm). Gotejo 1: não irrigar.`:'Não irrigar nos dois equipamentos.'} <span class="cob">2 recomendações · R$ ${fmt(PRECO*2,2)}</span></div>`)}).join('');
  const strip=`<div class="dstrip" role="tablist" aria-label="Escolher o dia">${[6,5,4,3,2,1,0].map(d=>{const x=dia(d);return `<button class="dsb ${(S.diaSel||0)===d?'on':''}" data-a="dSel" data-v="${d}" role="tab" aria-selected="${(S.diaSel||0)===d}"><span>${d===0?'Hoje':DIAS[x.getDay()].slice(0,3)}</span><b>${x.getDate()}</b></button>`}).join('')}<button class="dsb cal" data-a="pkDia" aria-label="Escolher outra data">${IC2.cal}</button></div>`;
  return strip+`<div class="wx" style="margin:6px 0 4px"><div class="wx-h">${IC2.est}<b>${esc(w.nome)}</b><span>agora</span></div>
   <div class="wx-g"><div><b>${w.temp}°</b><span>Temp.</span></div><div><b>${w.ur}%</b><span>Umidade</span></div><div><b>${fmt(w.chuva24+ch)}<small>mm</small></b><span>Chuva 24 h</span></div><div><b>${fmt(w.et0,1)}<small>mm</small></b><span>Evapotransp.</span></div></div></div>`+stories()+fala(resumoGreg())+`<div class="body">
- <div class="tl">
+ ${filtroTL()}<div class="tl ${S.soAcao?'so-acao':''}">
  ${cab(0)}
  ${faltou}
  ${U.ontem.map(perg).join('')}
  ${lancDia(0)}${novos}
- ${item('alerta','05:40','Chuva prevista amanhã',`${w.prev}% de chance de chuva nas próximas 24 h, até 15 mm à tarde. Se vier, eu seguro a irrigação da parcela 2.`,'warn')}
- ${U.eqs.filter(e=>!e.novo).map(e=>`<div class="tl-i"><span class="tl-ic rec">${IC2.irr}</span><div class="tl-c"><div class="tl-m"><b>Recomendação do dia</b><span>06:00</span></div>${cardEq(e)}</div></div>`).join('')}
- ${item('alerta','06:00','Parcela 1 em florescimento','A Soja da parcela 1 está na fase em que mais sente falta de água. Não deixe passar a irrigação desta semana.','info')}
+ ${U.eqs.filter(e=>!e.novo).map(e=>ev('rec-'+e.id,'rec','',recTit(e),recSub(e),'06:00',cardEq(e),'',e.parc.some(p=>recom(e,p).acao==='irr')?'Irrigar':'')).join('')}
+ ${ev('prev','alerta','warn','Chuva prevista amanhã',`até 15 mm · ${w.prev}% de chance`,'05:40',`<div class="tl-t">${w.prev}% de chance de chuva nas próximas 24 h, até 15 mm à tarde. Se vier, eu seguro a irrigação da parcela 2.</div>`)}
+ ${ev('flor','alerta','info','Parcela 1 em florescimento','Fase mais sensível à falta de água','06:00','<div class="tl-t">A Soja da parcela 1 está na fase em que mais sente falta de água. Não deixe passar a irrigação desta semana.</div>')}
  ${cab(1)}
  ${lancDia(1)}
- ${item('rec','06:00','Recomendação do dia','Pivô 1: irrigar a parcela 1 (10 mm). Gotejo 1: irrigar a parcela 3 (6 mm). <span class="cob">2 recomendações · R$ 9,80</span>')}
+ ${ev('rc1','rec','','Recomendação: irrigar parcelas 1 e 3','2 recomendações · R$ 9,80','06:00','<div class="tl-t">Pivô 1: irrigar a parcela 1 (10 mm). Gotejo 1: irrigar a parcela 3 (6 mm). <span class="cob">2 recomendações · R$ 9,80</span></div>')}
  ${cab(2)}
  ${lancDia(2)}
- ${item('chuva','15:30','Choveu na fazenda',`A ${esc(w.nome)} mediu <b>12 mm</b>. Não precisou irrigar nada.`)}
- ${item('rec','06:00','Recomendação do dia','Nada para irrigar. <span class="cob">Sem cobrança (choveu)</span>')}
+ ${ev('ch2','chuva','','Choveu 12 mm',esc(w.nome),'15:30',`<div class="tl-t">A ${esc(w.nome)} mediu <b>12 mm</b>. Não precisou irrigar nada.</div>`)}
+ ${ev('rc2','rec','','Recomendação: não irrigar','A chuva repôs a água','06:00','<div class="tl-t">Não irrigar: a chuva repôs a água. <span class="cob">2 recomendações · R$ 9,80</span></div>')}
  ${antigos}
  </div>
  <button class="ghostb" data-a="ir" data-v="consumo">Ver água e custos do mês</button></div>`;
@@ -708,8 +730,13 @@ function perg(o,i){
    ${ab.m?`<div class="q-b"><button class="qb sim" data-a="qSalva" data-v="${i}" ${ab.m==='dif'&&!(ab.modo==='tempo'?ab.min:ab.mm)?'disabled':''}>Salvar</button><button class="qb" data-a="qCancela">Cancelar</button></div>`:''}</div>`}
   </div>`;
  }
- return `<div class="tl-i"><span class="tl-ic greg"><img src="../img/greg-head.png" alt=""></span><div class="tl-c"><div class="tl-m"><b>Greg perguntou</b><span>06:00</span></div>${c}</div></div>`;
+ const tt={sim:'Irrigação de ontem confirmada',nao:'Ontem não irrigou',dif:'Irrigação de ontem ajustada'}[o.st]||'Confirme a irrigação de ontem';
+ return ev('perg'+i,'greg','',tt,`${esc(e.nome)} · ${esc(p.nome)}`,'06:00',c,o.st==null?'Responder':'');
 }
+function ev(key,t,cls,tit,sub,hora,corpo,acao,tag){const ic={chuva:IC2.chuva,irr:IC2.irr,alerta:IC2.alerta,rec:IC2.irr,eq:IC2.eq,greg:'<img src="../img/greg-head.png" alt="">'}[t];const ab=S.evAb.has(key);
+ return `<div class="ev ${ab?'ab':''} ${acao?'acao':''} ${acao||tag?'tg':''}" id="ev-${key}"><button class="ev-h" data-a="evT" data-v="${key}" aria-expanded="${ab}"><span class="tl-ic ${t} ${cls||''}">${ic}</span><span class="ev-t"><b>${tit}</b><span>${sub?sub+(hora?' · ':''):''}${hora}</span></span>${acao?`<em class="ev-ac">${acao}</em>`:tag?`<em class="ev-tag">${tag}</em>`:''}<i class="ev-ch" aria-hidden="true">›</i></button>${ab?`<div class="ev-b">${corpo}</div>`:''}</div>`}
+function nAcao(){return (U.lanc.some(l=>l.tipo==='irr'&&l.eq==='g1'&&l.dia===1)?0:1)+U.ontem.filter(o=>o.st==null).length}
+function filtroTL(){const n=nAcao();return `<div class="chips tl-f"><button class="chip sm ${!S.soAcao?'on':''}" data-a="soAcao" data-v="0">Tudo</button><button class="chip sm ${S.soAcao?'on':''}" data-a="soAcao" data-v="1">Pede sua ação${n?` <span class="nb">${n}</span>`:''}</button></div>${S.soAcao&&!n?'<p class="hint">Nada pendente. Tudo em dia!</p>':''}`}
 function item(t,h,tit,txt,cls){const ic={chuva:IC2.chuva,irr:IC2.irr,alerta:IC2.alerta,rec:IC2.irr,eq:IC2.eq}[t];
  return `<div class="tl-i"><span class="tl-ic ${t} ${cls||''}">${ic}</span><div class="tl-c"><div class="tl-m"><b>${tit}</b><span>${h||''}</span></div><div class="tl-t ${cls||''}">${txt}</div></div></div>`}
 
@@ -831,7 +858,7 @@ function cardEq(e){
  const rs=e.parc.map(p=>({p,r:recom(e,p)}));
  const algum=rs.some(x=>x.r.acao==='irr');
  return `<div class="rc" id="rc-${e.id}"><div class="rc-h"><span class="ic">${e.tipo==='pivo'?IC2.eq:IC2.irr}</span><div><b>${esc(e.nome)}</b><span>${esc(e.marca)}</span></div>
- ${algum?`<em class="tag t-irr">Irrigar</em>`:rs.every(x=>x.r.acao==='feito')?`<em class="tag t-ok">Irrigado</em>`:`<em class="tag t-nao">Desligado</em>`}</div>
+ ${algum?`<em class="tag t-irr">Irrigar</em>`:rs.every(x=>x.r.acao==='feito')?`<em class="tag t-ok">Irrigado</em>`:`<em class="tag t-nao">Não irrigar</em>`}</div>
  ${rs.map(({p,r})=>`<div class="rp"><div class="rp-t"><i style="background:${CULT[p.cultura].cor}"></i><b>${esc(p.nome)}</b><span>${CULT[p.cultura].n} · ${fmt(p.area,1)} ha · ${esc(p.fase)} · ${esc(p.agua||'')}</span></div>
   <div class="um"><span style="width:${umid(p)}%"></span></div><div class="um-l"><span>Água no solo</span><b>${umid(p)}%</b></div>
   ${r.acao==='irr'?(e.tipo==='pivo'?`<div class="kv"><div><span>Lâmina</span><b>${fmt(r.liq)} mm</b></div><div><span>Percentímetro</span><b>${r.pct}%</b></div><div><span>Tempo no setor</span><b>${hm(r.h)}</b></div></div><p class="rp-n">Setor de ${p.ini}° a ${p.fim}°. Melhor ligar das 21 h às 6 h, na tarifa mais barata.</p>`
@@ -903,7 +930,7 @@ function telaNovo(){
    <div class="rr"><span>Água</span><b>${esc(f.agua)}</b></div>
    <div class="rr"><span>Local</span><b>${esc(f.lat)}, ${esc(f.lon)}</b></div></div>
   <div class="price"><span class="badge">CUSTO ADICIONAL</span><div class="big" style="margin-top:10px">R$ ${fmt(PRECO,2)} <small>por recomendação</small></div>
-   <p>Só nos dias em que o ${esc(f.nome)} receber recomendação. Todo dia dá cerca de <b>R$ ${fmt(mes,0)} por mês</b>. Em dia de chuva, não cobra.</p></div>
+   <p>O ${esc(f.nome)} recebe recomendação todo dia, inclusive quando é para não irrigar. Dá cerca de <b>R$ ${fmt(mes,0)} por mês</b>.</p></div>
   <div class="paym">${IC.card}<div><b>Cartão final ${U.cartao}</b><span>O mesmo do cadastro. Cobrado no fim do mês.</span></div></div>
   <p class="sim">Valores de simulação para o protótipo.</p></div>`;
 }
@@ -922,7 +949,7 @@ function telaConsumo(){
  const line=s.map((x,k)=>`${k?'L':'M'}${k*(bw+gap)+bw/2},${ys(x[2])}`).join('');
  const hoje=U.lanc.map(l=>[l.tipo==='chuva'?'chuva':'irr',l.txt,`${fmt(l.mm,l.mm%1?1:0)} mm`]);
  const dias=[{d:0,itens:hoje.length?hoje:[['rec','Nenhum lançamento ainda','']]},...U.hist];
- const nRec=U.eqs.filter(e=>e.parc.some(p=>recom(e,p).acao==='irr')).length;
+ const nRec=U.eqs.length;
  return `<div class="body"><div class="rc"><div class="rc-h"><div><b>Água nos últimos 7 dias</b><span>Chuva, irrigação e consumo da lavoura</span></div></div>
  <svg class="ch" viewBox="-4 -6 ${W+8} ${H+24}" role="img" aria-label="Gráfico de água dos últimos 7 dias">${bars}<path d="${line}" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round"/>${s.map((x,k)=>`<circle cx="${k*(bw+gap)+bw/2}" cy="${ys(x[2])}" r="3" fill="var(--orange)"/>`).join('')}</svg>
  <div class="leg"><span><i style="background:var(--sky)"></i>Chuva</span><span><i style="background:var(--lime)"></i>Irrigação</span><span><i style="background:var(--orange);height:3px"></i>Consumo</span></div></div>
@@ -1003,7 +1030,7 @@ document.addEventListener('click',ev=>{
   case 'nMenos':case 'nMais':{const k=atual()==='irr'?'mmI':'mm';f[k]=Math.max(0,Math.round((+String(f[k]||0).replace(',','.')||0)+(a==='nMais'?1:-1)));render(true);return}
   case 'fmz':MP.z=Math.max(12,Math.min(18,MP.z+(+v)));desenhaFmap();return;
   case 'fFoco':{const e=U.eqs.find(x=>x.id===v);MP.c=eqLoc(e);MP.z=16;desenhaFmap();$('#fmap').scrollIntoView({behavior:'smooth',block:'center'});return}
-  case 'story':{const el=document.getElementById('rc-'+v);const scr=$('#scr');if(el){const st=$('.dstrip');scr.scrollTo({top:el.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-(st?st.offsetHeight+12:12),behavior:'smooth'})}return}
+  case 'story':{S.evAb.add('rec-'+v);render(true);const el=document.getElementById('ev-rec-'+v);const scr=$('#scr');if(el){const st=$('.dstrip');scr.scrollTo({top:el.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop-(st?st.offsetHeight+12:12),behavior:'smooth'})}return}
   case 'ndVer':S.ndSel=+v;NDVI_VISTAS.add(+v);render(true);const sc=$('#scr');sc.scrollTo({top:0,behavior:'smooth'});return;
   case 'ndContr':S.ndConf=true;render(true);setTimeout(()=>{const sc=$('#scr');sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})},60);return;
   case 'ndX':S.ndConf=false;render(true);return;
@@ -1012,6 +1039,8 @@ document.addEventListener('click',ev=>{
   case 'enX':S.enConf=false;render(true);return;
   case 'enOk':U.energia='ativo';S.enConf=false;typed='';render();toast('Pacote de gestão de energia contratado.');return;
   case 'enConta':toast('No app, aqui abre a câmera para fotografar a conta de luz.');return;
+  case 'evT':S.evAb.has(v)?S.evAb.delete(v):S.evAb.add(v);render(true);return;
+  case 'soAcao':S.soAcao=v==='1';if(S.soAcao){['faltou','perg0'].forEach(k=>S.evAb.add(k))}render(true);return;
   case 'fModo':f.modo=v;render(true);return;
   case 'fMmI':f.mmI=+v;render(true);return;
   case 'pkPct':{const it=[];for(let p=10;p<=100;p+=1)it.push(p+'%');picker({title:'Percentímetro',cols:[{items:it,value:(f.pct||40)-10}],onDone:([k])=>{f.pct=k+10;render(true)}});return}
