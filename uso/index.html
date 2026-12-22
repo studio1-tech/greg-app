@@ -474,6 +474,19 @@ html[data-theme=dark] .ev-tag{background:rgba(79,184,226,.18);color:#8fd3f0}
 .wx-tab i{font-style:normal;font-size:18px;color:#d6f08f;transform:rotate(90deg);transition:transform .2s;line-height:1;margin-left:2px}
 .wx-tab.ab i{transform:rotate(-90deg)}
 .clima-p{margin:2px 0 10px;animation:up .25s ease both}
+
+.clima-ov{position:absolute;left:0;right:0;top:var(--y);bottom:var(--b,0);z-index:35;pointer-events:none}
+.clima-bg{position:absolute;inset:0;background:rgba(0,20,35,.35);opacity:0;transition:opacity .2s;pointer-events:auto}
+.clima-box{position:relative;margin:0 14px;max-height:calc(100% - 20px);overflow-y:auto;background:var(--bg);border-radius:20px;padding:10px;box-shadow:0 14px 34px rgba(0,20,35,.3);transform:translateY(-12px);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .2s;pointer-events:auto}
+.clima-ov.in .clima-bg{opacity:1}.clima-ov.in .clima-box{transform:none;opacity:1}
+.clima-box .clima-p{margin:0}
+
+.ev-t{position:relative;padding:9px 40px 9px 12px!important}
+.ev-t b{padding-right:58px!important}.ev.tg .ev-t b{padding-right:84px!important}
+.ev-t>span:not(.ev-r){padding-right:48px!important}
+.ev-r{position:absolute!important;right:34px;top:9px;display:flex!important;flex-direction:column;align-items:flex-end;gap:5px;margin:0!important;padding:0!important}
+.ev-r time{font-size:12px;font-weight:900;color:var(--mute);line-height:1}
+.ev-r .ev-ac,.ev-r .ev-tag{position:static;transform:none}
 </style>
 </head>
 <body>
@@ -642,7 +655,7 @@ function resumoGreg(){
 
 /* ===================== telas ===================== */
 const IC2={
- hoje:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',
+ hoje:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 4v16" stroke-width="1.8"/><circle cx="5" cy="6" r="2.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="2.2" fill="currentColor" stroke="none"/><rect x="10" y="3.6" width="11" height="4.8" rx="1.6"/><rect x="10" y="9.6" width="8" height="4.8" rx="1.6"/><rect x="10" y="15.6" width="10" height="4.8" rx="1.6"/></svg>',
  hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  faz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
  mais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -665,6 +678,9 @@ const WXI={sol:'<svg viewBox="0 0 24 24" fill="none" stroke="#FFBE00" stroke-wid
  chuva:'<svg viewBox="0 0 24 24" fill="none" stroke="#35a6d4" stroke-width="2.1" stroke-linecap="round"><path d="M7 15a4.5 4.5 0 01-.6-9A6 6 0 0118 7.5 3.8 3.8 0 0117.5 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
  nuvem:'<svg viewBox="0 0 24 24" fill="none" stroke="#9fb3c2" stroke-width="2.1" stroke-linecap="round"><path d="M7 17a4.5 4.5 0 01-.6-9A6 6 0 0118 9.5 3.8 3.8 0 0117.5 17z"/></svg>'};
 function climaTab(){const w=U.est;return `<button class="wx-tab ${S.climaAb?'ab':''}" data-a="clima" aria-expanded="${!!S.climaAb}" aria-label="${S.climaAb?'Fechar':'Abrir'} o clima da fazenda">${WXI.sol}<b>${w.temp}°</b><small>${fmt(w.chuva24)} mm</small><i aria-hidden="true">›</i></button>`}
+function pintaClima(){const old=$('#climaOv');if(old){old.classList.remove('in');setTimeout(()=>old.remove(),200)}
+ if(!S.climaAb||S.tab!=='tl'||S.stack.length)return;const app=$('#app'),top=$('#top');const y=top.getBoundingClientRect().bottom-app.getBoundingClientRect().top;
+ const d=document.createElement('div');d.id='climaOv';d.className='clima-ov';d.style.setProperty('--y',y+'px');const ft=$('#foot');d.style.setProperty('--b',(app.getBoundingClientRect().bottom-ft.getBoundingClientRect().top)+'px');d.innerHTML=`<div class="clima-bg" data-a="climaF"></div><div class="clima-box">${climaPainel()}</div>`;app.appendChild(d);requestAnimationFrame(()=>d.classList.add('in'))}
 function climaPainel(){const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
  return `<div class="clima-p"><div class="wx"><div class="wx-h">${IC2.est}<b>${esc(w.nome)}</b><span>leitura há 5 min</span></div>
   <div class="wx-g"><div><b>${w.temp}°</b><span>Temp.</span></div><div><b>${w.ur}%</b><span>Umidade</span></div><div><b>${fmt(w.chuva24+ch)}<small>mm</small></b><span>Chuva 24 h</span></div><div><b>${fmt(w.et0,1)}<small>mm</small></b><span>Evapotransp.</span></div></div>
@@ -730,15 +746,15 @@ function desenhaFmap(){const m=$('#fmap');if(!m)return;const W=m.clientWidth,H=m
 function telaTL0(){
  const w=U.est;const ch=U.lanc.filter(l=>l.tipo==='chuva'&&l.dia===0).reduce((a,l)=>a+l.mm,0);
  let D0=0;
- const lancDia=d=>U.lanc.filter(l=>l.dia===d).slice().reverse().map((l,k)=>ev(`l${d}-${k}-${l.hora}`,l.tipo==='chuva'?'chuva':'irr','',l.tipo==='chuva'?`Chuva lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`:`Irrigação lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`,esc(l.txt),d===0?l.hora:'',`<div class="tl-t">${esc(l.txt)} · <b>${fmt(l.mm,l.mm%1?1:0)} mm</b>${d===0?'. Recalculei a recomendação.':''}</div>`)).join('');
- const novos=U.eqs.filter(e=>e.novo).map(e=>ev('novo-'+e.id,'eq','',`${esc(e.nome)} cadastrado`,'Entra na recomendação amanhã','',`<div class="tl-t">Entra na recomendação a partir de amanhã.</div>`)).join('');
+ const lancDia=d=>U.lanc.filter(l=>l.dia===d).slice().reverse().map((l,k)=>ev(`l${d}-${k}-${l.hora}`,l.tipo==='chuva'?'chuva':'irr','',l.tipo==='chuva'?`Chuva lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`:`Irrigação lançada · ${fmt(l.mm,l.mm%1?1:0)} mm`,esc(l.txt),l.hora,`<div class="tl-t">${esc(l.txt)} · <b>${fmt(l.mm,l.mm%1?1:0)} mm</b>${d===0?'. Recalculei a recomendação.':''}</div>`)).join('');
+ const novos=U.eqs.filter(e=>e.novo).map(e=>ev('novo-'+e.id,'eq','',`${esc(e.nome)} cadastrado`,'Entra na recomendação amanhã',e.hora||agora(),`<div class="tl-t">Entra na recomendação a partir de amanhã.</div>`)).join('');
  const cab=d=>`<div class="tl-d" id="d-${d}">${d<2?diaTxt(d):diaTxt(d).replace(/^./,c=>c.toUpperCase())}</div>`;
  const faltou=!U.lanc.some(l=>l.tipo==='irr'&&l.eq==='g1'&&l.dia===1)?ev('faltou','alerta','warn','Faltou lançar a irrigação de ontem','Gotejo 1 · Parcela 3','07:00',`<div class="tl-t warn">Ontem eu recomendei <b>6 mm</b> na <b>Parcela 3</b> do <b>Gotejo 1</b>, mas não recebi o lançamento da irrigação. Se você irrigou, lance agora para eu acertar a conta de água.<div class="q-b"><button class="qb sim" data-a="lancOntem">Lançar agora</button><button class="qb" data-a="naoIrrOntem">Não irriguei</button></div></div>`,'Responder'):'';
  const recTit=e=>{const ir=e.parc.filter(p=>recom(e,p).acao==='irr'),ft=e.parc.filter(p=>recom(e,p).acao==='feito');return ir.length?`${esc(e.nome)}: irrigar ${ir.length>1?'parcelas':'parcela'} ${ir.map(p=>esc(p.nome.replace(/^Parcela /,''))).join(' e ')}`:ft.length?`${esc(e.nome)}: irrigação feita`:`${esc(e.nome)}: não irrigar`};
  const recSub=e=>{const ir=e.parc.map(p=>recom(e,p)).filter(r=>r.acao==='irr');return ir.length?`Recomendação do dia · ${fmt(Math.max(...ir.map(r=>r.liq)))} mm`:'Recomendação do dia'};
  const antigos=[3,4,5,6].map(d=>{const [c,ir]=U.serie[6-d];const pa=d%2?1:2;return cab(d)+lancDia(d)+(c?ev(`ch${d}`,'chuva','',`Choveu ${c} mm`,esc(w.nome),'16:10',`<div class="tl-t">A ${esc(w.nome)} mediu <b>${c} mm</b>.</div>`):'')+(ir?ev(`ir${d}`,'irr','',`Irrigação lançada · ${ir} mm`,`Pivô 1 · Parcela ${pa}`,'21:40',`<div class="tl-t">Pivô 1 · Parcela ${pa} · <b>${ir} mm</b></div>`):'')+ev(`rc${d}`,'rec','',ir?`Recomendação: irrigar parcela ${pa}`:'Recomendação: não irrigar','Pivô 1 e Gotejo 1','06:00',`<div class="tl-t">${ir?`Pivô 1: irrigar a parcela ${pa} (${ir} mm). Gotejo 1: não irrigar.`:'Não irrigar nos dois equipamentos.'}</div>`)}).join('');
  const strip=`<div class="dstrip" role="tablist" aria-label="Escolher o dia">${[6,5,4,3,2,1,0].map(d=>{const x=dia(d);return `<button class="dsb ${(S.diaSel||0)===d?'on':''}" data-a="dSel" data-v="${d}" role="tab" aria-selected="${(S.diaSel||0)===d}"><span>${d===0?'Hoje':DIAS[x.getDay()].slice(0,3)}</span><b>${x.getDate()}</b></button>`}).join('')}<button class="dsb cal" data-a="pkDia" aria-label="Escolher outra data">${IC2.cal}</button></div>`;
- return (S.diasAb?strip:'')+(S.climaAb?climaPainel():'')+``+stories()+fala(resumoGreg())+`<div class="body">
+ return (S.diasAb?strip:'')+``+stories()+fala(resumoGreg())+`<div class="body">
  ${filtroTL()}<div class="tl ${S.soAcao?'so-acao':''}">
  ${cab(0)}
  ${faltou}
@@ -781,7 +797,7 @@ function perg(o,i){
  return ev('perg'+i,'greg','',tt,`${esc(e.nome)} · ${esc(p.nome)}`,'06:00',c,o.st==null?'Responder':'');
 }
 function ev(key,t,cls,tit,sub,hora,corpo,acao,tag){const ic={chuva:IC2.chuva,irr:IC2.irr,alerta:IC2.alerta,rec:IC2.irr,eq:IC2.eq,greg:'<img src="../img/greg-head.png" alt="">'}[t];const ab=S.evAb.has(key);
- return `<div class="ev ${ab?'ab':''} ${acao?'acao':''} ${acao||tag?'tg':''}" id="ev-${key}"><button class="ev-h" data-a="evT" data-v="${key}" aria-expanded="${ab}"><span class="tl-ic ${t} ${cls||''}">${ic}</span><span class="ev-t"><b>${tit}</b><span>${sub?sub+(hora?' · ':''):''}${hora}</span></span>${acao?`<em class="ev-ac">${acao}</em>`:tag?`<em class="ev-tag">${tag}</em>`:''}<i class="ev-ch" aria-hidden="true">›</i></button>${ab?`<div class="ev-b">${corpo}</div>`:''}</div>`}
+ return `<div class="ev ${ab?'ab':''} ${acao?'acao':''} ${acao||tag?'tg':''}" id="ev-${key}"><button class="ev-h" data-a="evT" data-v="${key}" aria-expanded="${ab}"><span class="tl-ic ${t} ${cls||''}">${ic}</span><span class="ev-t"><b>${tit}</b>${sub?`<span>${sub}</span>`:''}<span class="ev-r"><time>${hora||''}</time>${acao?`<em class="ev-ac">${acao}</em>`:tag?`<em class="ev-tag">${tag}</em>`:''}</span></span><i class="ev-ch" aria-hidden="true">›</i></button>${ab?`<div class="ev-b">${corpo}</div>`:''}</div>`}
 function nAcao(){return (U.lanc.some(l=>l.tipo==='irr'&&l.eq==='g1'&&l.dia===1)?0:1)+U.ontem.filter(o=>o.st==null).length}
 function filtroTL(){const n=nAcao();return `<div class="chips tl-f"><button class="chip sm ${!S.soAcao?'on':''}" data-a="soAcao" data-v="0">Tudo</button><button class="chip sm ${S.soAcao?'on':''}" data-a="soAcao" data-v="1">Pede sua ação${n?` <span class="nb">${n}</span>`:''}</button></div>${S.soAcao&&!n?'<p class="hint">Nada pendente. Tudo em dia!</p>':''}`}
 function item(t,h,tit,txt,cls){const ic={chuva:IC2.chuva,irr:IC2.irr,alerta:IC2.alerta,rec:IC2.irr,eq:IC2.eq}[t];
@@ -1022,7 +1038,7 @@ function foot(){
  return '';
 }
 function render(keep){
- $('#top').innerHTML=topo();const scr=$('#scr');const y=scr.scrollTop;scr.innerHTML=BODY[atual()]();refreshFoot();scr.scrollTop=keep?y:0;animaFala();guia();if($('#fmap'))requestAnimationFrame(desenhaFmap);
+ $('#top').innerHTML=topo();const scr=$('#scr');const y=scr.scrollTop;scr.innerHTML=BODY[atual()]();refreshFoot();scr.scrollTop=keep?y:0;animaFala();guia();if(!keep||S.tab!=='tl'||S.stack.length){if(S.tab!=='tl'||S.stack.length)S.climaAb=false;pintaClima()}if($('#fmap'))requestAnimationFrame(desenhaFmap);
 }
 const GUIA=[['Timeline',[['tl','Timeline do dia']]],['Lançar',[['chuva','Chuva'],['irr','Irrigação'],['novo','Novo equipamento']]],['Menu Fazenda',[['menu','Menu'],['mapa','Mapa da fazenda'],['ndvi','Imagens NDVI'],['energia','Gestão de energia'],['eFaz','Fazenda, solo e água'],['eCult','Culturas'],['eEqs','Equipamentos e parcelas'],['eEst','Estação'],['users','Usuários']]],['Conta',[['eConta','Meus dados'],['ePag','Pagamento'],['consumo','Água e custos']]]];
 function guia(){const g=document.getElementById('guia');if(!g)return;const cur=atual();
@@ -1088,8 +1104,9 @@ document.addEventListener('click',ev=>{
   case 'enConta':toast('No app, aqui abre a câmera para fotografar a conta de luz.');return;
   case 'evT':S.evAb.has(v)?S.evAb.delete(v):S.evAb.add(v);render(true);return;
   case 'soAcao':S.soAcao=v==='1';if(S.soAcao){['faltou','perg0'].forEach(k=>S.evAb.add(k))}render(true);return;
-  case 'diasT':S.diasAb=!S.diasAb;if(S.diasAb)S.climaAb=false;render(true);return;
-  case 'clima':S.climaAb=!S.climaAb;if(S.climaAb)S.diasAb=false;render(true);if(S.climaAb)$('#scr').scrollTo({top:0,behavior:'smooth'});return;
+  case 'diasT':S.diasAb=!S.diasAb;if(S.diasAb)S.climaAb=false;render(true);pintaClima();return;
+  case 'clima':S.climaAb=!S.climaAb;if(S.climaAb&&S.diasAb){S.diasAb=false;render(true)}else $('#top').innerHTML=topo();pintaClima();return;
+  case 'climaF':S.climaAb=false;$('#top').innerHTML=topo();pintaClima();return;
   case 'climaX':fechaClima();return;
   case 'fModo':f.modo=v;render(true);return;
   case 'fMmI':f.mmI=+v;render(true);return;
